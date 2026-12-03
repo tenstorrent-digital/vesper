@@ -213,7 +213,9 @@ export function Select(props: SelectProps) {
                   className="vesper-select-item"
                 >
                   {!isEmptyReactNode(o.icon) && (
-                    <span className="vesper-select-item-icon">{o.icon}</span>
+                    <span aria-hidden className="vesper-select-item-icon">
+                      {o.icon}
+                    </span>
                   )}
                   <BaseSelect.ItemText
                     render={
