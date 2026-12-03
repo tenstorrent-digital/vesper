@@ -45,6 +45,7 @@ export default function ComboboxDemo() {
 | `options` | `(ComboboxItem \| string)[]` | The list of selectable options displayed in the dropdown. Strings are treated as both the label and the value. | — |
 | `size` | `"sm" \| "md" \| "lg"` | The size of the combobox. Affects padding and typography. | `"md"` |
 | `variant` | `"default" \| "warning" \| "success" \| "error"` | The visual variant which determines color scheme. | `"default"` |
+| `icon` | `ReactNode` | An icon rendered at the leading edge of the input. Falls back to a search icon when empty. | `<Search />` |
 | `placeholder` | `string` | Placeholder text shown in the input when it is empty. | `"Search..."` |
 | `emptyStateText` | `string` | The text displayed in the dropdown when no options match the input's value. | `"No results"` |
 | `value` | `string \| null` | The currently selected value (controlled mode). Pass `null` to represent no selection. | — |
@@ -75,6 +76,7 @@ Form props (`value`, `disabled`, `name`, `form`, etc.) are forwarded to the hidd
 | --- | --- | --- |
 | `label` | `string` | The text displayed for this option in the dropdown, and used to filter options as the user types. |
 | `value` | `string` | The underlying value submitted with form data and passed to `onValueChange`. Must be unique. |
+| `icon` | `ReactNode` | An optional icon rendered to the left of the option's label in the dropdown. |
 
 ## Examples
 
@@ -117,6 +119,43 @@ export default function StringOptionsCombobox() {
 ```
 
 Both shapes can be mixed in the same `options` array. Options are filtered against their `label` as the user types, and selecting an option fills the input with that option's `label` while reporting its `value`.
+
+### Adding icons to options
+
+Each `ComboboxItem` can render an `icon` to the left of its label in the dropdown. Icons are optional, so options with and without one can be mixed in the same list:
+
+```tsx demo
+import { Combobox } from "@tenstorrent/vesper/combobox";
+import {
+  ModelDeepSeek,
+  ModelFalcon,
+  ModelGoogle,
+  ModelLlama,
+  ModelQwen,
+} from "@tenstorrent/vesper/icons";
+
+export default function ComboboxWithOptionIcons() {
+  return (
+    <Combobox
+      aria-label="Model"
+      placeholder="Search models"
+      options={[
+        { label: "DeepSeek", value: "deepseek", icon: <ModelDeepSeek /> },
+        { label: "Falcon", value: "falcon", icon: <ModelFalcon /> },
+        { label: "Gemma", value: "gemma", icon: <ModelGoogle /> },
+        { label: "Llama", value: "llama", icon: <ModelLlama /> },
+        { label: "Qwen", value: "qwen", icon: <ModelQwen /> },
+      ]}
+    />
+  );
+}
+```
+
+Option icons are only rendered in the dropdown. Options are still filtered against their `label` alone, and selecting an option fills the input with its `label`.
+
+> [!NOTE]
+>
+> Option icons are decorative, and don't contribute to an option's accessible name. Make sure each `label` describes its option on its own.
 
 ### Uncontrolled vs controlled
 
@@ -295,6 +334,32 @@ export default function ComboboxSizes() {
   );
 }
 ```
+
+### Rendering a custom icon
+
+A `Combobox` renders a search icon at the leading edge of its input by default. Pass an `icon` to replace it with one that better describes the options being searched:
+
+```tsx demo
+import { Combobox } from "@tenstorrent/vesper/combobox";
+import { Globe } from "@tenstorrent/vesper/icons";
+
+export default function ComboboxWithIcon() {
+  return (
+    <Combobox
+      aria-label="Country"
+      icon={<Globe />}
+      placeholder="Select your country"
+      options={["Canada", "Japan", "Norway"]}
+    />
+  );
+}
+```
+
+The icon is decorative, and stays in place as the user types and selects options. Passing an empty value, like `null`, `false`, or an empty string, renders the default search icon.
+
+> [!NOTE]
+>
+> The trailing clear button and caret are rendered by the component itself. Only the leading icon is configurable.
 
 ### Variants
 

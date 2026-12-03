@@ -7,8 +7,10 @@ import {
   Combobox,
   COMBOBOX_SIZES,
   COMBOBOX_VARIANTS,
+  type ComboboxItem,
   type ComboboxProps,
 } from "@/components/combobox/combobox";
+import { Globe, Search, Server } from "@/components/icons/icons";
 import {
   emulateHighContrast,
   runAxeWcag2aaa,
@@ -22,6 +24,19 @@ const OPTIONS = [
 
 /** A mix of both supported option shapes: string options are their own label and value */
 const MIXED_OPTIONS = ["Canada", { value: "jp", label: "Japan" }];
+
+/** Options with a mix of leading icons, missing icons, and empty icons */
+const OPTIONS_WITH_ICONS: (ComboboxItem | string)[] = [
+  { value: "ca", label: "Canada", icon: <Globe data-testid="canada-icon" /> },
+  { value: "jp", label: "Japan" },
+  { value: "no", label: "Norway", icon: null },
+  {
+    value: "us",
+    label: "United States",
+    icon: <Server data-testid="us-icon" />,
+  },
+  "Mexico",
+];
 
 type ComboboxPermutation = ComboboxProps & { permutationName: string };
 
@@ -55,6 +70,23 @@ const COMBOBOX_PERMUTATIONS: ComboboxPermutation[] = COMBOBOX_SIZES.flatMap(
         placeholder: "Placeholder text",
         name: "field-name",
       },
+      {
+        permutationName: `${size}, ${variant}, with icon`,
+        ["aria-label"]: "Fruit",
+        size,
+        variant,
+        options: OPTIONS,
+        icon: <Globe />,
+      },
+      {
+        permutationName: `${size}, ${variant}, open, with option icons`,
+        ["aria-label"]: "Country",
+        size,
+        variant,
+        options: OPTIONS_WITH_ICONS,
+        defaultValue: "ca",
+        defaultOpen: true,
+      },
     ]),
 );
 
@@ -82,6 +114,14 @@ async function openPopup(element: Element) {
 /** The option elements currently rendered in the dropdown */
 function getItems() {
   return Array.from(document.querySelectorAll(".vesper-combobox-item"));
+}
+
+/** The combobox, and its popup when open. The popup is portalled outside of the render `container`, so it gets checked separately */
+function getComboboxAndPopup(container: HTMLElement): Node[] {
+  return [
+    container.firstChild!,
+    ...document.querySelectorAll(".vesper-combobox-positioner"),
+  ];
 }
 
 afterEach(cleanup);
@@ -165,6 +205,49 @@ describe("combobox [unit]", () => {
       ).toHaveTextContent("Nothing here");
     });
   });
+
+  test("renders a search icon by default", () => {
+    const { container } = renderCombobox();
+    const { container: search } = render(<Search />);
+
+    const icon = container.querySelector(".vesper-combobox-icon");
+    expect(icon?.innerHTML).toBe(search.innerHTML);
+  });
+
+  test("renders a custom icon in place of the search icon", () => {
+    const result = renderCombobox({
+      icon: <Globe data-testid="custom-icon" />,
+    });
+
+    const icon = result.container.querySelector(".vesper-combobox-icon")!;
+    expect(icon.children).toHaveLength(1);
+    expect(icon).toContainElement(result.getByTestId("custom-icon"));
+  });
+
+  test.each([
+    ["null", null],
+    ["false", false],
+    ["an empty string", ""],
+    ["an array of empty nodes", [null, false]],
+  ])("falls back to the search icon when icon is %s", (_, emptyIcon) => {
+    const { container } = renderCombobox({ icon: emptyIcon });
+    const { container: search } = render(<Search />);
+
+    const icon = container.querySelector(".vesper-combobox-icon");
+    expect(icon?.innerHTML).toBe(search.innerHTML);
+  });
+
+  test("renders a leading icon for options that have one", async () => {
+    const result = renderCombobox({ options: OPTIONS_WITH_ICONS });
+    await openPopup(result.trigger);
+
+    const items = getItems();
+    const canadaIcon = items[0]!.querySelector(".vesper-combobox-item-icon");
+    const usIcon = items[3]!.querySelector(".vesper-combobox-item-icon");
+
+    expect(canadaIcon).toContainElement(result.getByTestId("canada-icon"));
+    expect(usIcon).toContainElement(result.getByTestId("us-icon"));
+  });
 });
 
 describe("combobox [snapshot]", () => {
@@ -199,7 +282,9 @@ describe("combobox [a11y]", () => {
 
       test(`wcag2aa (${permutationName}, ${theme})`, async () => {
         const { container } = render(<Combobox {...props} />);
-        expect(await axe.run(container.firstChild!)).toHaveNoViolations();
+        expect(
+          await axe.run(getComboboxAndPopup(container)),
+        ).toHaveNoViolations();
       });
     });
   });
@@ -228,7 +313,7 @@ describe("combobox [a11y, high contrast]", () => {
       test(`wcag2aaa (${permutationName}, ${theme})`, async () => {
         const { container } = render(<Combobox {...props} />);
         expect(
-          await runAxeWcag2aaa(container.firstChild!),
+          await runAxeWcag2aaa(getComboboxAndPopup(container)),
         ).toHaveNoViolations();
       });
     });

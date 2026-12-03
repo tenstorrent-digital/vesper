@@ -5,17 +5,38 @@ import {
   COMBOBOX_SIZES,
   COMBOBOX_VARIANTS,
 } from "@/components/combobox/combobox";
+import { Icon, ICON_KINDS, type IconKind } from "@/components/icons/icons";
+
+// the `icon` control selects an icon kind (instead of the `ReactNode` the prop expects)
+const isIconKind = (value: unknown): value is IconKind =>
+  ICON_KINDS.some((kind) => kind === value);
 
 const meta = {
   component: Combobox,
   parameters: {
     controls: {
-      include: ["size", "variant", "placeholder", "disabled", "emptyStateText"],
+      include: [
+        "size",
+        "variant",
+        "placeholder",
+        "disabled",
+        "emptyStateText",
+        "icon",
+      ],
     },
   },
   argTypes: {
     size: { control: "radio", options: COMBOBOX_SIZES },
     variant: { control: "radio", options: COMBOBOX_VARIANTS },
+    icon: { control: "select", options: ICON_KINDS },
+  },
+  render: function Render(props) {
+    return (
+      <Combobox
+        {...props}
+        icon={isIconKind(props.icon) ? <Icon kind={props.icon} /> : undefined}
+      />
+    );
   },
 } satisfies Meta<typeof Combobox>;
 
@@ -30,9 +51,10 @@ export const Playground: Story = {
     placeholder: "e.g. Apple",
     disabled: false,
     emptyStateText: "No results",
+    icon: false,
     style: { width: "min(calc(100vw - 4rem), 400px)" },
     options: [
-      { label: "Apple", value: "apple" },
+      { icon: <Icon kind="warning" />, label: "Apple", value: "apple" },
       { label: "Banana", value: "banana" },
       { label: "Orange", value: "orange" },
       { label: "Pineapple", value: "pineapple" },
