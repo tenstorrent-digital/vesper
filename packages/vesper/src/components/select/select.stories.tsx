@@ -42,7 +42,7 @@ export const Playground: Story = {
       { value: "lions", label: "Lions" },
       { value: "tigers", label: "Tigers" },
       { value: "bears", label: "Bears" },
-      { value: "oh_my", label: "Oh my" },
+      { icon: <Icon kind="warning" />, value: "oh_my", label: "Oh my" },
     ],
     icon: false,
     required: false,

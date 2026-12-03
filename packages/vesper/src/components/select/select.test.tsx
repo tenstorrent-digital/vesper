@@ -4,11 +4,12 @@ import { createRef } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
-import { Server } from "@/components/icons/icons";
+import { Globe, Server } from "@/components/icons/icons";
 import {
   Select,
   SELECT_SIZES,
   SELECT_VARIANTS,
+  type SelectItem,
   type SelectProps,
 } from "@/components/select/select";
 import {
@@ -23,6 +24,22 @@ const OPTIONS = [
   { value: "bears", label: "Bears" },
   { value: "oh_my", label: "Oh my" },
 ];
+
+/** Options with a mix of leading icons, missing icons, and empty icons */
+const OPTIONS_WITH_ICONS: SelectItem[] = [
+  { value: "lions", label: "Lions", icon: <Server data-testid="lions-icon" /> },
+  { value: "tigers", label: "Tigers" },
+  { value: "bears", label: "Bears", icon: null },
+  { value: "oh_my", label: "Oh my", icon: <Globe data-testid="oh-my-icon" /> },
+];
+
+/** Opens the dropdown by clicking the supplied trigger, and resolves once the popup is rendered */
+async function openPopup(trigger: Element) {
+  await userEvent.click(trigger);
+  await waitFor(() => {
+    expect(document.querySelector(".vesper-select-popup")).not.toBeNull();
+  });
+}
 
 type SelectPermutation = SelectProps & { permutationName: string };
 
@@ -55,8 +72,21 @@ const SELECT_PERMUTATIONS: SelectPermutation[] = SELECT_SIZES.flatMap((size) =>
       options: OPTIONS,
       defaultValue: "tigers",
     },
+    {
+      permutationName: `${size}, ${variant}, open, with option icons`,
+      size,
+      variant,
+      options: OPTIONS_WITH_ICONS,
+      defaultValue: "lions",
+      defaultOpen: true,
+    },
   ]),
 );
+
+/** The select, and its popup when open. The popup is portalled outside of the render `container`, so it gets checked separately */
+function getSelectAndPopup(container: HTMLElement): Node[] {
+  return [container, ...document.querySelectorAll(".vesper-select-positioner")];
+}
 
 afterEach(cleanup);
 
@@ -316,6 +346,18 @@ describe("select [unit]", () => {
     expect(items[3]).not.toHaveAttribute("data-selected");
   });
 
+  test("renders a leading icon for options that have one", async () => {
+    const result = render(<Select options={OPTIONS_WITH_ICONS} />);
+    await openPopup(result.getByRole("combobox"));
+
+    const items = document.querySelectorAll(".vesper-select-item");
+    const lionsIcon = items[0]!.querySelector(".vesper-select-item-icon");
+    const ohMyIcon = items[3]!.querySelector(".vesper-select-item-icon");
+
+    expect(lionsIcon).toContainElement(result.getByTestId("lions-icon"));
+    expect(ohMyIcon).toContainElement(result.getByTestId("oh-my-icon"));
+  });
+
   test("keyboard open with Enter", async () => {
     const result = render(<Select options={OPTIONS} />);
     const trigger = result.getByRole("combobox");
@@ -528,7 +570,9 @@ describe("select [a11y]", () => {
         const { container } = render(
           <Select {...props} aria-label="Select label" />,
         );
-        expect(await axe.run(container)).toHaveNoViolations();
+        expect(
+          await axe.run(getSelectAndPopup(container)),
+        ).toHaveNoViolations();
       });
     });
   });
@@ -556,7 +600,9 @@ describe("select [a11y, high contrast]", () => {
         const { container } = render(
           <Select {...props} aria-label="Select label" />,
         );
-        expect(await runAxeWcag2aaa(container)).toHaveNoViolations();
+        expect(
+          await runAxeWcag2aaa(getSelectAndPopup(container)),
+        ).toHaveNoViolations();
       });
     });
   });
