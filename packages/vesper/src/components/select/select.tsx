@@ -15,6 +15,7 @@ import {
   type PortalContainer,
 } from "@/utils/get-portal-container";
 import { useBaseRemSize } from "@/utils/hooks/use-base-rem-size";
+import { isEmptyReactNode } from "@/utils/is-empty-react-node";
 import {
   FormInputProps,
   splitFormInputProps,
@@ -38,6 +39,8 @@ export interface SelectItem {
   value: string;
   /** The human-readable text displayed for this option in the dropdown list. */
   label: string;
+  /** A leading icon, rendered to the left of the item's label. */
+  icon?: ReactNode;
 }
 
 export interface SelectProps extends FormInputProps<
@@ -61,6 +64,12 @@ export interface SelectProps extends FormInputProps<
   value?: string | null;
   /** Callback invoked with the new value whenever the selection changes, or `null` when the selection is cleared. */
   onValueChange?: (value: string | null) => void;
+  /** Controls the open state of the dropdown (controlled mode). */
+  open?: boolean;
+  /** Whether the dropdown is open by default (uncontrolled mode). */
+  defaultOpen?: boolean;
+  /** Callback fired when the open state changes. Receives the new open state as an argument. */
+  onOpenChange?: (value: boolean) => void;
   /** When `true`, marks the underlying select as required for form validation */
   required?: boolean;
   /** Specify the element or shadow root to portal the dropdown into */
@@ -123,6 +132,9 @@ export function Select(props: SelectProps) {
     className,
     options,
     onValueChange,
+    open,
+    defaultOpen,
+    onOpenChange,
     size = "md",
     variant = "default",
     icon,
@@ -155,6 +167,9 @@ export function Select(props: SelectProps) {
     <BaseSelect.Root
       {...formProps}
       items={items}
+      open={open}
+      defaultOpen={defaultOpen}
+      onOpenChange={onOpenChange}
       onValueChange={(next) => onValueChange?.(next)}
     >
       <Typography
@@ -197,6 +212,11 @@ export function Select(props: SelectProps) {
                   value={o.value}
                   className="vesper-select-item"
                 >
+                  {!isEmptyReactNode(o.icon) && (
+                    <span aria-hidden className="vesper-select-item-icon">
+                      {o.icon}
+                    </span>
+                  )}
                   <BaseSelect.ItemText
                     render={
                       <Typography

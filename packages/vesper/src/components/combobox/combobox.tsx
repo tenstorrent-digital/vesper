@@ -1,7 +1,7 @@
 "use client";
 
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
-import { useCallback, useMemo, useState } from "react";
+import { type ReactNode, useCallback, useMemo, useState } from "react";
 
 import { CaretDown, Checkmark, Close, Search } from "@/components/icons/icons";
 import {
@@ -14,6 +14,7 @@ import {
   type PortalContainer,
 } from "@/utils/get-portal-container";
 import { useBaseRemSize } from "@/utils/hooks/use-base-rem-size";
+import { isEmptyReactNode } from "@/utils/is-empty-react-node";
 import {
   type FormInputProps,
   splitFormInputProps,
@@ -43,6 +44,8 @@ export interface ComboboxItem {
   label: string;
   /** The underlying value submitted with form data and passed to `onValueChange`. Must be unique across all options. */
   value: string;
+  /** A leading icon, rendered to the left of the item's label. */
+  icon?: ReactNode;
 }
 
 export interface ComboboxProps extends FormInputProps<
@@ -52,6 +55,8 @@ export interface ComboboxProps extends FormInputProps<
 > {
   /** The list of selectable options displayed in the dropdown. Strings are treated as both the label and the value of an option. */
   options: readonly (ComboboxItem | string)[];
+  /** An icon rendered at the leading edge of the input. Falls back to a search icon when empty. @default <Search /> */
+  icon?: ReactNode;
   /** When `true`, marks the underlying input as required for form validation. */
   required?: boolean;
   /** When `true`, prevents interaction with the input and dropdown. */
@@ -103,6 +108,7 @@ export interface ComboboxProps extends FormInputProps<
  * @param {readonly (ComboboxItem | string)[]} props.options - The list of selectable options displayed in the dropdown. Strings are treated as both the label and the value of an option. See {@link ComboboxItem} for the properties of each option
  * @param {ComboboxSize} [props.size] - (optional) The size of the combobox. Affects padding and typography. @default md
  * @param {ComboboxVariant} [props.variant] - (optional) The visual variant determining color scheme. @default default
+ * @param {ReactNode} [props.icon] - (optional) An icon rendered at the leading edge of the input. Falls back to a search icon when empty. @default <Search />
  * @param {string} [props.placeholder] - (optional) Placeholder text shown when the input is empty. @default Search...
  * @param {string} [props.emptyStateText] - (optional) Text displayed when no options match the input's value. @default No results
  * @param {string | null} [props.value] - (optional) The currently selected value for controlled usage
@@ -134,6 +140,7 @@ export interface ComboboxProps extends FormInputProps<
  * <Combobox
  *   size="sm"
  *   variant="error"
+ *   icon={<Globe />}
  *   aria-label="Country"
  *   options={["Canada", "Japan", "Norway"]}
  *   value={country}
@@ -143,6 +150,7 @@ export interface ComboboxProps extends FormInputProps<
 export function Combobox(props: ComboboxProps) {
   const {
     options,
+    icon,
     size = "md",
     variant = "default",
     emptyStateText = "No results",
@@ -168,26 +176,23 @@ export function Combobox(props: ComboboxProps) {
 
   const baseRemSize = useBaseRemSize();
 
-  const { values, labels } = useMemo(() => {
-    const labels: Map<string, string> = new Map();
+  const { values, items } = useMemo(() => {
+    const items: Map<string, ComboboxItem> = new Map();
     const values: string[] = [];
 
     for (const option of options) {
-      if (typeof option === "string") {
-        values.push(option);
-        labels.set(option, option);
-        continue;
-      }
-      values.push(option.value);
-      labels.set(option.value, option.label);
+      const item =
+        typeof option === "string" ? { value: option, label: option } : option;
+      values.push(item.value);
+      items.set(item.value, item);
     }
 
-    return { values, labels };
+    return { values, items };
   }, [options]);
 
   const itemToStringLabel = useCallback(
-    (itemValue: string) => labels.get(itemValue) ?? itemValue,
-    [labels],
+    (itemValue: string) => items.get(itemValue)?.label ?? itemValue,
+    [items],
   );
 
   const portalContainer = getPortalContainer(container, innerRef);
@@ -220,7 +225,9 @@ export function Combobox(props: ComboboxProps) {
           className,
         )}
       >
-        <Search className="vesper-combobox-search-icon" />
+        <span className="vesper-combobox-icon">
+          {isEmptyReactNode(icon) ? <Search /> : icon}
+        </span>
         <Typography
           {...ariaProps}
           {...controlProps}
@@ -260,20 +267,33 @@ export function Combobox(props: ComboboxProps) {
               </Typography>
             </BaseCombobox.Empty>
             <BaseCombobox.List className="vesper-combobox-viewport">
-              {(itemValue: string) => (
-                <BaseCombobox.Item
-                  key={itemValue}
-                  value={itemValue}
-                  className="vesper-combobox-item"
-                >
-                  <Typography as="span" variant="label-md">
-                    {itemToStringLabel(itemValue)}
-                  </Typography>
-                  <BaseCombobox.ItemIndicator>
-                    <Checkmark className="vesper-combobox-item-checkmark" />
-                  </BaseCombobox.ItemIndicator>
-                </BaseCombobox.Item>
-              )}
+              {(itemValue: string) => {
+                const icon = items.get(itemValue)?.icon;
+
+                return (
+                  <BaseCombobox.Item
+                    key={itemValue}
+                    value={itemValue}
+                    className="vesper-combobox-item"
+                  >
+                    {!isEmptyReactNode(icon) && (
+                      <span aria-hidden className="vesper-combobox-item-icon">
+                        {icon}
+                      </span>
+                    )}
+                    <Typography
+                      as="span"
+                      variant="label-md"
+                      className="vesper-combobox-item-label"
+                    >
+                      {itemToStringLabel(itemValue)}
+                    </Typography>
+                    <BaseCombobox.ItemIndicator>
+                      <Checkmark className="vesper-combobox-item-checkmark" />
+                    </BaseCombobox.ItemIndicator>
+                  </BaseCombobox.Item>
+                );
+              }}
             </BaseCombobox.List>
           </BaseCombobox.Popup>
         </BaseCombobox.Positioner>

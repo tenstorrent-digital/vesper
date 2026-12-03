@@ -63,13 +63,6 @@
   text-overflow: ellipsis;
 }
 
-.vesper-select-item-checkmark {
-  color: var(--vesper-color-icon-secondary);
-  display: block;
-  width: 1.25rem;
-  height: 1.25rem;
-}
-
 .vesper-select-state-indicator {
   flex-shrink: 0;
   margin-left: auto;
@@ -180,4 +173,17 @@
       font-weight: 500;
     }
   }
+}
+
+.vesper-select-item-label {
+  flex-grow: 1;
+}
+
+.vesper-select-item-icon,
+.vesper-select-item-checkmark {
+  flex-shrink: 0;
+  color: var(--vesper-color-icon-secondary);
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
 }

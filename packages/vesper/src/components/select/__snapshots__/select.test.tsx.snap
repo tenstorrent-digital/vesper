@@ -6,7 +6,7 @@ exports[`select [snapshot] > lg, default 1`] = `
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-md vesper-select vesper-select-lg vesper-select-default"
   data-placeholder=""
-  id="base-ui-_r_7i_"
+  id="base-ui-_r_8m_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -54,7 +54,7 @@ exports[`select [snapshot] > lg, default, disabled 1`] = `
   data-disabled=""
   data-placeholder=""
   disabled=""
-  id="base-ui-_r_7l_"
+  id="base-ui-_r_8p_"
   role="combobox"
   tabindex="-1"
   type="button"
@@ -94,13 +94,61 @@ exports[`select [snapshot] > lg, default, disabled 1`] = `
 </button>
 `;
 
+exports[`select [snapshot] > lg, default, open, with option icons 1`] = `
+<button
+  aria-controls="base-ui-_r_92_-list"
+  aria-expanded="true"
+  aria-haspopup="listbox"
+  class="vesper-typography vesper-typography-copy-md vesper-select vesper-select-lg vesper-select-default"
+  data-popup-open=""
+  data-popup-side="bottom"
+  data-pressed=""
+  id="base-ui-_r_92_"
+  role="combobox"
+  tabindex="0"
+  type="button"
+>
+  <span
+    class="vesper-select-value-text"
+  >
+    Lions
+  </span>
+  <span
+    class="vesper-select-state-indicator"
+  >
+    <svg
+      class="vesper-select-state-indicator-closed"
+      fill="none"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M4.05859 8L10.8984 14.8291L13.1016 14.8291L19.9414 8L21 9.05664L13.7217 16.3242L10.2783 16.3242L3 9.05664L4.05859 8Z"
+        fill="currentColor"
+      />
+    </svg>
+    <svg
+      class="vesper-select-state-indicator-open"
+      fill="none"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M19.9414 16.3242L13.1016 9.49512L10.8984 9.49512L4.05859 16.3242L3 15.2676L10.2783 8L13.7217 8L21 15.2676L19.9414 16.3242Z"
+        fill="currentColor"
+      />
+    </svg>
+  </span>
+</button>
+`;
+
 exports[`select [snapshot] > lg, default, with icon 1`] = `
 <button
   aria-expanded="false"
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-md vesper-select vesper-select-lg vesper-select-default"
   data-placeholder=""
-  id="base-ui-_r_7o_"
+  id="base-ui-_r_8s_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -197,7 +245,7 @@ exports[`select [snapshot] > lg, default, with value 1`] = `
   aria-expanded="false"
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-md vesper-select vesper-select-lg vesper-select-default"
-  id="base-ui-_r_7r_"
+  id="base-ui-_r_8v_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -242,7 +290,7 @@ exports[`select [snapshot] > lg, error 1`] = `
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-md vesper-select vesper-select-lg vesper-select-error"
   data-placeholder=""
-  id="base-ui-_r_8a_"
+  id="base-ui-_r_9m_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -290,7 +338,7 @@ exports[`select [snapshot] > lg, error, disabled 1`] = `
   data-disabled=""
   data-placeholder=""
   disabled=""
-  id="base-ui-_r_8d_"
+  id="base-ui-_r_9p_"
   role="combobox"
   tabindex="-1"
   type="button"
@@ -330,13 +378,61 @@ exports[`select [snapshot] > lg, error, disabled 1`] = `
 </button>
 `;
 
+exports[`select [snapshot] > lg, error, open, with option icons 1`] = `
+<button
+  aria-controls="base-ui-_r_a2_-list"
+  aria-expanded="true"
+  aria-haspopup="listbox"
+  class="vesper-typography vesper-typography-copy-md vesper-select vesper-select-lg vesper-select-error"
+  data-popup-open=""
+  data-popup-side="bottom"
+  data-pressed=""
+  id="base-ui-_r_a2_"
+  role="combobox"
+  tabindex="0"
+  type="button"
+>
+  <span
+    class="vesper-select-value-text"
+  >
+    Lions
+  </span>
+  <span
+    class="vesper-select-state-indicator"
+  >
+    <svg
+      class="vesper-select-state-indicator-closed"
+      fill="none"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M4.05859 8L10.8984 14.8291L13.1016 14.8291L19.9414 8L21 9.05664L13.7217 16.3242L10.2783 16.3242L3 9.05664L4.05859 8Z"
+        fill="currentColor"
+      />
+    </svg>
+    <svg
+      class="vesper-select-state-indicator-open"
+      fill="none"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M19.9414 16.3242L13.1016 9.49512L10.8984 9.49512L4.05859 16.3242L3 15.2676L10.2783 8L13.7217 8L21 15.2676L19.9414 16.3242Z"
+        fill="currentColor"
+      />
+    </svg>
+  </span>
+</button>
+`;
+
 exports[`select [snapshot] > lg, error, with icon 1`] = `
 <button
   aria-expanded="false"
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-md vesper-select vesper-select-lg vesper-select-error"
   data-placeholder=""
-  id="base-ui-_r_8g_"
+  id="base-ui-_r_9s_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -433,7 +529,7 @@ exports[`select [snapshot] > lg, error, with value 1`] = `
   aria-expanded="false"
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-md vesper-select vesper-select-lg vesper-select-error"
-  id="base-ui-_r_8j_"
+  id="base-ui-_r_9v_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -478,7 +574,7 @@ exports[`select [snapshot] > lg, success 1`] = `
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-md vesper-select vesper-select-lg vesper-select-success"
   data-placeholder=""
-  id="base-ui-_r_8m_"
+  id="base-ui-_r_a6_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -526,7 +622,7 @@ exports[`select [snapshot] > lg, success, disabled 1`] = `
   data-disabled=""
   data-placeholder=""
   disabled=""
-  id="base-ui-_r_8p_"
+  id="base-ui-_r_a9_"
   role="combobox"
   tabindex="-1"
   type="button"
@@ -566,13 +662,61 @@ exports[`select [snapshot] > lg, success, disabled 1`] = `
 </button>
 `;
 
+exports[`select [snapshot] > lg, success, open, with option icons 1`] = `
+<button
+  aria-controls="base-ui-_r_ai_-list"
+  aria-expanded="true"
+  aria-haspopup="listbox"
+  class="vesper-typography vesper-typography-copy-md vesper-select vesper-select-lg vesper-select-success"
+  data-popup-open=""
+  data-popup-side="bottom"
+  data-pressed=""
+  id="base-ui-_r_ai_"
+  role="combobox"
+  tabindex="0"
+  type="button"
+>
+  <span
+    class="vesper-select-value-text"
+  >
+    Lions
+  </span>
+  <span
+    class="vesper-select-state-indicator"
+  >
+    <svg
+      class="vesper-select-state-indicator-closed"
+      fill="none"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M4.05859 8L10.8984 14.8291L13.1016 14.8291L19.9414 8L21 9.05664L13.7217 16.3242L10.2783 16.3242L3 9.05664L4.05859 8Z"
+        fill="currentColor"
+      />
+    </svg>
+    <svg
+      class="vesper-select-state-indicator-open"
+      fill="none"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M19.9414 16.3242L13.1016 9.49512L10.8984 9.49512L4.05859 16.3242L3 15.2676L10.2783 8L13.7217 8L21 15.2676L19.9414 16.3242Z"
+        fill="currentColor"
+      />
+    </svg>
+  </span>
+</button>
+`;
+
 exports[`select [snapshot] > lg, success, with icon 1`] = `
 <button
   aria-expanded="false"
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-md vesper-select vesper-select-lg vesper-select-success"
   data-placeholder=""
-  id="base-ui-_r_8s_"
+  id="base-ui-_r_ac_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -669,7 +813,7 @@ exports[`select [snapshot] > lg, success, with value 1`] = `
   aria-expanded="false"
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-md vesper-select vesper-select-lg vesper-select-success"
-  id="base-ui-_r_8v_"
+  id="base-ui-_r_af_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -714,7 +858,7 @@ exports[`select [snapshot] > lg, warning 1`] = `
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-md vesper-select vesper-select-lg vesper-select-warning"
   data-placeholder=""
-  id="base-ui-_r_7u_"
+  id="base-ui-_r_96_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -762,7 +906,7 @@ exports[`select [snapshot] > lg, warning, disabled 1`] = `
   data-disabled=""
   data-placeholder=""
   disabled=""
-  id="base-ui-_r_81_"
+  id="base-ui-_r_99_"
   role="combobox"
   tabindex="-1"
   type="button"
@@ -802,13 +946,61 @@ exports[`select [snapshot] > lg, warning, disabled 1`] = `
 </button>
 `;
 
+exports[`select [snapshot] > lg, warning, open, with option icons 1`] = `
+<button
+  aria-controls="base-ui-_r_9i_-list"
+  aria-expanded="true"
+  aria-haspopup="listbox"
+  class="vesper-typography vesper-typography-copy-md vesper-select vesper-select-lg vesper-select-warning"
+  data-popup-open=""
+  data-popup-side="bottom"
+  data-pressed=""
+  id="base-ui-_r_9i_"
+  role="combobox"
+  tabindex="0"
+  type="button"
+>
+  <span
+    class="vesper-select-value-text"
+  >
+    Lions
+  </span>
+  <span
+    class="vesper-select-state-indicator"
+  >
+    <svg
+      class="vesper-select-state-indicator-closed"
+      fill="none"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M4.05859 8L10.8984 14.8291L13.1016 14.8291L19.9414 8L21 9.05664L13.7217 16.3242L10.2783 16.3242L3 9.05664L4.05859 8Z"
+        fill="currentColor"
+      />
+    </svg>
+    <svg
+      class="vesper-select-state-indicator-open"
+      fill="none"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M19.9414 16.3242L13.1016 9.49512L10.8984 9.49512L4.05859 16.3242L3 15.2676L10.2783 8L13.7217 8L21 15.2676L19.9414 16.3242Z"
+        fill="currentColor"
+      />
+    </svg>
+  </span>
+</button>
+`;
+
 exports[`select [snapshot] > lg, warning, with icon 1`] = `
 <button
   aria-expanded="false"
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-md vesper-select vesper-select-lg vesper-select-warning"
   data-placeholder=""
-  id="base-ui-_r_84_"
+  id="base-ui-_r_9c_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -905,7 +1097,7 @@ exports[`select [snapshot] > lg, warning, with value 1`] = `
   aria-expanded="false"
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-md vesper-select vesper-select-lg vesper-select-warning"
-  id="base-ui-_r_87_"
+  id="base-ui-_r_9f_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -950,7 +1142,7 @@ exports[`select [snapshot] > md, default 1`] = `
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-sm vesper-select vesper-select-md vesper-select-default"
   data-placeholder=""
-  id="base-ui-_r_62_"
+  id="base-ui-_r_6m_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -998,7 +1190,7 @@ exports[`select [snapshot] > md, default, disabled 1`] = `
   data-disabled=""
   data-placeholder=""
   disabled=""
-  id="base-ui-_r_65_"
+  id="base-ui-_r_6p_"
   role="combobox"
   tabindex="-1"
   type="button"
@@ -1038,13 +1230,61 @@ exports[`select [snapshot] > md, default, disabled 1`] = `
 </button>
 `;
 
+exports[`select [snapshot] > md, default, open, with option icons 1`] = `
+<button
+  aria-controls="base-ui-_r_72_-list"
+  aria-expanded="true"
+  aria-haspopup="listbox"
+  class="vesper-typography vesper-typography-copy-sm vesper-select vesper-select-md vesper-select-default"
+  data-popup-open=""
+  data-popup-side="bottom"
+  data-pressed=""
+  id="base-ui-_r_72_"
+  role="combobox"
+  tabindex="0"
+  type="button"
+>
+  <span
+    class="vesper-select-value-text"
+  >
+    Lions
+  </span>
+  <span
+    class="vesper-select-state-indicator"
+  >
+    <svg
+      class="vesper-select-state-indicator-closed"
+      fill="none"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M4.05859 8L10.8984 14.8291L13.1016 14.8291L19.9414 8L21 9.05664L13.7217 16.3242L10.2783 16.3242L3 9.05664L4.05859 8Z"
+        fill="currentColor"
+      />
+    </svg>
+    <svg
+      class="vesper-select-state-indicator-open"
+      fill="none"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M19.9414 16.3242L13.1016 9.49512L10.8984 9.49512L4.05859 16.3242L3 15.2676L10.2783 8L13.7217 8L21 15.2676L19.9414 16.3242Z"
+        fill="currentColor"
+      />
+    </svg>
+  </span>
+</button>
+`;
+
 exports[`select [snapshot] > md, default, with icon 1`] = `
 <button
   aria-expanded="false"
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-sm vesper-select vesper-select-md vesper-select-default"
   data-placeholder=""
-  id="base-ui-_r_68_"
+  id="base-ui-_r_6s_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -1141,7 +1381,7 @@ exports[`select [snapshot] > md, default, with value 1`] = `
   aria-expanded="false"
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-sm vesper-select vesper-select-md vesper-select-default"
-  id="base-ui-_r_6b_"
+  id="base-ui-_r_6v_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -1186,7 +1426,7 @@ exports[`select [snapshot] > md, error 1`] = `
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-sm vesper-select vesper-select-md vesper-select-error"
   data-placeholder=""
-  id="base-ui-_r_6q_"
+  id="base-ui-_r_7m_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -1234,7 +1474,7 @@ exports[`select [snapshot] > md, error, disabled 1`] = `
   data-disabled=""
   data-placeholder=""
   disabled=""
-  id="base-ui-_r_6t_"
+  id="base-ui-_r_7p_"
   role="combobox"
   tabindex="-1"
   type="button"
@@ -1274,13 +1514,61 @@ exports[`select [snapshot] > md, error, disabled 1`] = `
 </button>
 `;
 
+exports[`select [snapshot] > md, error, open, with option icons 1`] = `
+<button
+  aria-controls="base-ui-_r_82_-list"
+  aria-expanded="true"
+  aria-haspopup="listbox"
+  class="vesper-typography vesper-typography-copy-sm vesper-select vesper-select-md vesper-select-error"
+  data-popup-open=""
+  data-popup-side="bottom"
+  data-pressed=""
+  id="base-ui-_r_82_"
+  role="combobox"
+  tabindex="0"
+  type="button"
+>
+  <span
+    class="vesper-select-value-text"
+  >
+    Lions
+  </span>
+  <span
+    class="vesper-select-state-indicator"
+  >
+    <svg
+      class="vesper-select-state-indicator-closed"
+      fill="none"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M4.05859 8L10.8984 14.8291L13.1016 14.8291L19.9414 8L21 9.05664L13.7217 16.3242L10.2783 16.3242L3 9.05664L4.05859 8Z"
+        fill="currentColor"
+      />
+    </svg>
+    <svg
+      class="vesper-select-state-indicator-open"
+      fill="none"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M19.9414 16.3242L13.1016 9.49512L10.8984 9.49512L4.05859 16.3242L3 15.2676L10.2783 8L13.7217 8L21 15.2676L19.9414 16.3242Z"
+        fill="currentColor"
+      />
+    </svg>
+  </span>
+</button>
+`;
+
 exports[`select [snapshot] > md, error, with icon 1`] = `
 <button
   aria-expanded="false"
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-sm vesper-select vesper-select-md vesper-select-error"
   data-placeholder=""
-  id="base-ui-_r_70_"
+  id="base-ui-_r_7s_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -1377,7 +1665,7 @@ exports[`select [snapshot] > md, error, with value 1`] = `
   aria-expanded="false"
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-sm vesper-select vesper-select-md vesper-select-error"
-  id="base-ui-_r_73_"
+  id="base-ui-_r_7v_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -1422,7 +1710,7 @@ exports[`select [snapshot] > md, success 1`] = `
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-sm vesper-select vesper-select-md vesper-select-success"
   data-placeholder=""
-  id="base-ui-_r_76_"
+  id="base-ui-_r_86_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -1470,7 +1758,7 @@ exports[`select [snapshot] > md, success, disabled 1`] = `
   data-disabled=""
   data-placeholder=""
   disabled=""
-  id="base-ui-_r_79_"
+  id="base-ui-_r_89_"
   role="combobox"
   tabindex="-1"
   type="button"
@@ -1510,13 +1798,61 @@ exports[`select [snapshot] > md, success, disabled 1`] = `
 </button>
 `;
 
+exports[`select [snapshot] > md, success, open, with option icons 1`] = `
+<button
+  aria-controls="base-ui-_r_8i_-list"
+  aria-expanded="true"
+  aria-haspopup="listbox"
+  class="vesper-typography vesper-typography-copy-sm vesper-select vesper-select-md vesper-select-success"
+  data-popup-open=""
+  data-popup-side="bottom"
+  data-pressed=""
+  id="base-ui-_r_8i_"
+  role="combobox"
+  tabindex="0"
+  type="button"
+>
+  <span
+    class="vesper-select-value-text"
+  >
+    Lions
+  </span>
+  <span
+    class="vesper-select-state-indicator"
+  >
+    <svg
+      class="vesper-select-state-indicator-closed"
+      fill="none"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M4.05859 8L10.8984 14.8291L13.1016 14.8291L19.9414 8L21 9.05664L13.7217 16.3242L10.2783 16.3242L3 9.05664L4.05859 8Z"
+        fill="currentColor"
+      />
+    </svg>
+    <svg
+      class="vesper-select-state-indicator-open"
+      fill="none"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M19.9414 16.3242L13.1016 9.49512L10.8984 9.49512L4.05859 16.3242L3 15.2676L10.2783 8L13.7217 8L21 15.2676L19.9414 16.3242Z"
+        fill="currentColor"
+      />
+    </svg>
+  </span>
+</button>
+`;
+
 exports[`select [snapshot] > md, success, with icon 1`] = `
 <button
   aria-expanded="false"
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-sm vesper-select vesper-select-md vesper-select-success"
   data-placeholder=""
-  id="base-ui-_r_7c_"
+  id="base-ui-_r_8c_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -1613,7 +1949,7 @@ exports[`select [snapshot] > md, success, with value 1`] = `
   aria-expanded="false"
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-sm vesper-select vesper-select-md vesper-select-success"
-  id="base-ui-_r_7f_"
+  id="base-ui-_r_8f_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -1658,7 +1994,7 @@ exports[`select [snapshot] > md, warning 1`] = `
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-sm vesper-select vesper-select-md vesper-select-warning"
   data-placeholder=""
-  id="base-ui-_r_6e_"
+  id="base-ui-_r_76_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -1706,7 +2042,7 @@ exports[`select [snapshot] > md, warning, disabled 1`] = `
   data-disabled=""
   data-placeholder=""
   disabled=""
-  id="base-ui-_r_6h_"
+  id="base-ui-_r_79_"
   role="combobox"
   tabindex="-1"
   type="button"
@@ -1746,13 +2082,61 @@ exports[`select [snapshot] > md, warning, disabled 1`] = `
 </button>
 `;
 
+exports[`select [snapshot] > md, warning, open, with option icons 1`] = `
+<button
+  aria-controls="base-ui-_r_7i_-list"
+  aria-expanded="true"
+  aria-haspopup="listbox"
+  class="vesper-typography vesper-typography-copy-sm vesper-select vesper-select-md vesper-select-warning"
+  data-popup-open=""
+  data-popup-side="bottom"
+  data-pressed=""
+  id="base-ui-_r_7i_"
+  role="combobox"
+  tabindex="0"
+  type="button"
+>
+  <span
+    class="vesper-select-value-text"
+  >
+    Lions
+  </span>
+  <span
+    class="vesper-select-state-indicator"
+  >
+    <svg
+      class="vesper-select-state-indicator-closed"
+      fill="none"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M4.05859 8L10.8984 14.8291L13.1016 14.8291L19.9414 8L21 9.05664L13.7217 16.3242L10.2783 16.3242L3 9.05664L4.05859 8Z"
+        fill="currentColor"
+      />
+    </svg>
+    <svg
+      class="vesper-select-state-indicator-open"
+      fill="none"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M19.9414 16.3242L13.1016 9.49512L10.8984 9.49512L4.05859 16.3242L3 15.2676L10.2783 8L13.7217 8L21 15.2676L19.9414 16.3242Z"
+        fill="currentColor"
+      />
+    </svg>
+  </span>
+</button>
+`;
+
 exports[`select [snapshot] > md, warning, with icon 1`] = `
 <button
   aria-expanded="false"
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-sm vesper-select vesper-select-md vesper-select-warning"
   data-placeholder=""
-  id="base-ui-_r_6k_"
+  id="base-ui-_r_7c_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -1849,7 +2233,7 @@ exports[`select [snapshot] > md, warning, with value 1`] = `
   aria-expanded="false"
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-sm vesper-select vesper-select-md vesper-select-warning"
-  id="base-ui-_r_6n_"
+  id="base-ui-_r_7f_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -1894,7 +2278,7 @@ exports[`select [snapshot] > sm, default 1`] = `
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-xs vesper-select vesper-select-sm vesper-select-default"
   data-placeholder=""
-  id="base-ui-_r_4i_"
+  id="base-ui-_r_4m_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -1942,7 +2326,7 @@ exports[`select [snapshot] > sm, default, disabled 1`] = `
   data-disabled=""
   data-placeholder=""
   disabled=""
-  id="base-ui-_r_4l_"
+  id="base-ui-_r_4p_"
   role="combobox"
   tabindex="-1"
   type="button"
@@ -1982,13 +2366,61 @@ exports[`select [snapshot] > sm, default, disabled 1`] = `
 </button>
 `;
 
+exports[`select [snapshot] > sm, default, open, with option icons 1`] = `
+<button
+  aria-controls="base-ui-_r_52_-list"
+  aria-expanded="true"
+  aria-haspopup="listbox"
+  class="vesper-typography vesper-typography-copy-xs vesper-select vesper-select-sm vesper-select-default"
+  data-popup-open=""
+  data-popup-side="bottom"
+  data-pressed=""
+  id="base-ui-_r_52_"
+  role="combobox"
+  tabindex="0"
+  type="button"
+>
+  <span
+    class="vesper-select-value-text"
+  >
+    Lions
+  </span>
+  <span
+    class="vesper-select-state-indicator"
+  >
+    <svg
+      class="vesper-select-state-indicator-closed"
+      fill="none"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M4.05859 8L10.8984 14.8291L13.1016 14.8291L19.9414 8L21 9.05664L13.7217 16.3242L10.2783 16.3242L3 9.05664L4.05859 8Z"
+        fill="currentColor"
+      />
+    </svg>
+    <svg
+      class="vesper-select-state-indicator-open"
+      fill="none"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M19.9414 16.3242L13.1016 9.49512L10.8984 9.49512L4.05859 16.3242L3 15.2676L10.2783 8L13.7217 8L21 15.2676L19.9414 16.3242Z"
+        fill="currentColor"
+      />
+    </svg>
+  </span>
+</button>
+`;
+
 exports[`select [snapshot] > sm, default, with icon 1`] = `
 <button
   aria-expanded="false"
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-xs vesper-select vesper-select-sm vesper-select-default"
   data-placeholder=""
-  id="base-ui-_r_4o_"
+  id="base-ui-_r_4s_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -2085,7 +2517,7 @@ exports[`select [snapshot] > sm, default, with value 1`] = `
   aria-expanded="false"
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-xs vesper-select vesper-select-sm vesper-select-default"
-  id="base-ui-_r_4r_"
+  id="base-ui-_r_4v_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -2130,7 +2562,7 @@ exports[`select [snapshot] > sm, error 1`] = `
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-xs vesper-select vesper-select-sm vesper-select-error"
   data-placeholder=""
-  id="base-ui-_r_5a_"
+  id="base-ui-_r_5m_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -2178,7 +2610,7 @@ exports[`select [snapshot] > sm, error, disabled 1`] = `
   data-disabled=""
   data-placeholder=""
   disabled=""
-  id="base-ui-_r_5d_"
+  id="base-ui-_r_5p_"
   role="combobox"
   tabindex="-1"
   type="button"
@@ -2218,13 +2650,61 @@ exports[`select [snapshot] > sm, error, disabled 1`] = `
 </button>
 `;
 
+exports[`select [snapshot] > sm, error, open, with option icons 1`] = `
+<button
+  aria-controls="base-ui-_r_62_-list"
+  aria-expanded="true"
+  aria-haspopup="listbox"
+  class="vesper-typography vesper-typography-copy-xs vesper-select vesper-select-sm vesper-select-error"
+  data-popup-open=""
+  data-popup-side="bottom"
+  data-pressed=""
+  id="base-ui-_r_62_"
+  role="combobox"
+  tabindex="0"
+  type="button"
+>
+  <span
+    class="vesper-select-value-text"
+  >
+    Lions
+  </span>
+  <span
+    class="vesper-select-state-indicator"
+  >
+    <svg
+      class="vesper-select-state-indicator-closed"
+      fill="none"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M4.05859 8L10.8984 14.8291L13.1016 14.8291L19.9414 8L21 9.05664L13.7217 16.3242L10.2783 16.3242L3 9.05664L4.05859 8Z"
+        fill="currentColor"
+      />
+    </svg>
+    <svg
+      class="vesper-select-state-indicator-open"
+      fill="none"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M19.9414 16.3242L13.1016 9.49512L10.8984 9.49512L4.05859 16.3242L3 15.2676L10.2783 8L13.7217 8L21 15.2676L19.9414 16.3242Z"
+        fill="currentColor"
+      />
+    </svg>
+  </span>
+</button>
+`;
+
 exports[`select [snapshot] > sm, error, with icon 1`] = `
 <button
   aria-expanded="false"
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-xs vesper-select vesper-select-sm vesper-select-error"
   data-placeholder=""
-  id="base-ui-_r_5g_"
+  id="base-ui-_r_5s_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -2321,7 +2801,7 @@ exports[`select [snapshot] > sm, error, with value 1`] = `
   aria-expanded="false"
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-xs vesper-select vesper-select-sm vesper-select-error"
-  id="base-ui-_r_5j_"
+  id="base-ui-_r_5v_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -2366,7 +2846,7 @@ exports[`select [snapshot] > sm, success 1`] = `
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-xs vesper-select vesper-select-sm vesper-select-success"
   data-placeholder=""
-  id="base-ui-_r_5m_"
+  id="base-ui-_r_66_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -2414,7 +2894,7 @@ exports[`select [snapshot] > sm, success, disabled 1`] = `
   data-disabled=""
   data-placeholder=""
   disabled=""
-  id="base-ui-_r_5p_"
+  id="base-ui-_r_69_"
   role="combobox"
   tabindex="-1"
   type="button"
@@ -2454,13 +2934,61 @@ exports[`select [snapshot] > sm, success, disabled 1`] = `
 </button>
 `;
 
+exports[`select [snapshot] > sm, success, open, with option icons 1`] = `
+<button
+  aria-controls="base-ui-_r_6i_-list"
+  aria-expanded="true"
+  aria-haspopup="listbox"
+  class="vesper-typography vesper-typography-copy-xs vesper-select vesper-select-sm vesper-select-success"
+  data-popup-open=""
+  data-popup-side="bottom"
+  data-pressed=""
+  id="base-ui-_r_6i_"
+  role="combobox"
+  tabindex="0"
+  type="button"
+>
+  <span
+    class="vesper-select-value-text"
+  >
+    Lions
+  </span>
+  <span
+    class="vesper-select-state-indicator"
+  >
+    <svg
+      class="vesper-select-state-indicator-closed"
+      fill="none"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M4.05859 8L10.8984 14.8291L13.1016 14.8291L19.9414 8L21 9.05664L13.7217 16.3242L10.2783 16.3242L3 9.05664L4.05859 8Z"
+        fill="currentColor"
+      />
+    </svg>
+    <svg
+      class="vesper-select-state-indicator-open"
+      fill="none"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M19.9414 16.3242L13.1016 9.49512L10.8984 9.49512L4.05859 16.3242L3 15.2676L10.2783 8L13.7217 8L21 15.2676L19.9414 16.3242Z"
+        fill="currentColor"
+      />
+    </svg>
+  </span>
+</button>
+`;
+
 exports[`select [snapshot] > sm, success, with icon 1`] = `
 <button
   aria-expanded="false"
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-xs vesper-select vesper-select-sm vesper-select-success"
   data-placeholder=""
-  id="base-ui-_r_5s_"
+  id="base-ui-_r_6c_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -2557,7 +3085,7 @@ exports[`select [snapshot] > sm, success, with value 1`] = `
   aria-expanded="false"
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-xs vesper-select vesper-select-sm vesper-select-success"
-  id="base-ui-_r_5v_"
+  id="base-ui-_r_6f_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -2602,7 +3130,7 @@ exports[`select [snapshot] > sm, warning 1`] = `
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-xs vesper-select vesper-select-sm vesper-select-warning"
   data-placeholder=""
-  id="base-ui-_r_4u_"
+  id="base-ui-_r_56_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -2650,7 +3178,7 @@ exports[`select [snapshot] > sm, warning, disabled 1`] = `
   data-disabled=""
   data-placeholder=""
   disabled=""
-  id="base-ui-_r_51_"
+  id="base-ui-_r_59_"
   role="combobox"
   tabindex="-1"
   type="button"
@@ -2690,13 +3218,61 @@ exports[`select [snapshot] > sm, warning, disabled 1`] = `
 </button>
 `;
 
+exports[`select [snapshot] > sm, warning, open, with option icons 1`] = `
+<button
+  aria-controls="base-ui-_r_5i_-list"
+  aria-expanded="true"
+  aria-haspopup="listbox"
+  class="vesper-typography vesper-typography-copy-xs vesper-select vesper-select-sm vesper-select-warning"
+  data-popup-open=""
+  data-popup-side="bottom"
+  data-pressed=""
+  id="base-ui-_r_5i_"
+  role="combobox"
+  tabindex="0"
+  type="button"
+>
+  <span
+    class="vesper-select-value-text"
+  >
+    Lions
+  </span>
+  <span
+    class="vesper-select-state-indicator"
+  >
+    <svg
+      class="vesper-select-state-indicator-closed"
+      fill="none"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M4.05859 8L10.8984 14.8291L13.1016 14.8291L19.9414 8L21 9.05664L13.7217 16.3242L10.2783 16.3242L3 9.05664L4.05859 8Z"
+        fill="currentColor"
+      />
+    </svg>
+    <svg
+      class="vesper-select-state-indicator-open"
+      fill="none"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M19.9414 16.3242L13.1016 9.49512L10.8984 9.49512L4.05859 16.3242L3 15.2676L10.2783 8L13.7217 8L21 15.2676L19.9414 16.3242Z"
+        fill="currentColor"
+      />
+    </svg>
+  </span>
+</button>
+`;
+
 exports[`select [snapshot] > sm, warning, with icon 1`] = `
 <button
   aria-expanded="false"
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-xs vesper-select vesper-select-sm vesper-select-warning"
   data-placeholder=""
-  id="base-ui-_r_54_"
+  id="base-ui-_r_5c_"
   role="combobox"
   tabindex="0"
   type="button"
@@ -2793,7 +3369,7 @@ exports[`select [snapshot] > sm, warning, with value 1`] = `
   aria-expanded="false"
   aria-haspopup="listbox"
   class="vesper-typography vesper-typography-copy-xs vesper-select vesper-select-sm vesper-select-warning"
-  id="base-ui-_r_57_"
+  id="base-ui-_r_5f_"
   role="combobox"
   tabindex="0"
   type="button"
