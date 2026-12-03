@@ -277,7 +277,9 @@ export function Combobox(props: ComboboxProps) {
                     className="vesper-combobox-item"
                   >
                     {!isEmptyReactNode(icon) && (
-                      <span className="vesper-combobox-item-icon">{icon}</span>
+                      <span aria-hidden className="vesper-combobox-item-icon">
+                        {icon}
+                      </span>
                     )}
                     <Typography
                       as="span"
