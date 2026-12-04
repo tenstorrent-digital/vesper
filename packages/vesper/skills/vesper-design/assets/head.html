@@ -1,0 +1,39 @@
+<!--
+  Vesper fonts and theme, for client-rendered apps (Vite, CRA, plain HTML).
+  Paste into <head> in index.html, before your app's script.
+
+  1. Fonts: Vesper ships the font stacks, not the files. Load only the weights it
+     uses: Inter Tight 300/400/500 and IBM Plex Mono 400/500.
+
+  2. Theme: restores the saved theme before first paint, so there's no light flash.
+     Keep the `data-vesper-theme-storage-key` attribute: Vesper's `ThemeSwitcher`
+     and `useTheme` look for it and then save changes (and sync other tabs) under
+     that key themselves. Server-rendered apps (Next.js) render
+     `<ThemePersistenceScript />` in <head> instead; React never runs inline
+     scripts it renders on the client, so that component does nothing in a SPA.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@300;400;500&display=swap"
+/>
+<script data-vesper-theme-storage-key="vesper-theme">
+  try {
+    var theme = localStorage.getItem("vesper-theme");
+    if (theme === "light" || theme === "dark" || theme === "system") {
+      document.documentElement.setAttribute("data-vesper-theme", theme);
+    }
+  } catch (error) {}
+</script>
+<!-- matches --vesper-color-background-primary in each theme -->
+<meta
+  name="theme-color"
+  content="#f8fcfb"
+  media="(prefers-color-scheme: light)"
+/>
+<meta
+  name="theme-color"
+  content="#050f0e"
+  media="(prefers-color-scheme: dark)"
+/>
