@@ -98,3 +98,16 @@
     margin: calc(var(--vesper-spacing-half) * -1) 0;
   }
 }
+
+.vesper-tabs-panel {
+  @media (forced-colors: active) {
+    &:focus-visible {
+      outline: var(--vesper-outline-width-strong) solid CanvasText;
+    }
+  }
+  @media not (forced-colors: active) {
+    &:focus-visible {
+      box-shadow: var(--vesper-shadow-focus-ring);
+    }
+  }
+}
