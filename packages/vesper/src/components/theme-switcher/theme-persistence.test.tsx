@@ -1,5 +1,3 @@
-import type { ReactNode } from "react";
-
 import {
   cleanup,
   fireEvent,
@@ -7,9 +5,14 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+import { useLayoutEffect, type ReactNode } from "react";
 import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
+import {
+  getThemePersistenceScript,
+  setupThemePersistence,
+} from "@/components/theme-switcher/theme-persistence";
 import {
   ThemePersistenceScript,
   ThemeSwitcher,
@@ -18,7 +21,7 @@ import {
 } from "@/components/theme-switcher/theme-switcher";
 import "@/styles/test.css";
 
-/** The `localStorage` key that `ThemePersistenceScript` saves the theme under by default */
+/** The `localStorage` key that the theme is saved under by default */
 const STORAGE_KEY = "vesper-theme";
 
 /** Accessibility labels for each of the theme switcher's buttons */
@@ -125,6 +128,19 @@ function recordPageThemes(page: Window) {
     attributeFilter: ["data-vesper-theme"],
   });
   return themes;
+}
+
+/** Counts the storage keys returned by `resetPersistence`, so each one is unique */
+let resetCount = 0;
+
+/**
+ * Lets persistence be set up again in the test page (it's only set up once per page), and returns a new storage key, which earlier setups don't use.
+ *
+ * Setups from earlier tests stay active, but they only save the theme under their own storage key
+ */
+function resetPersistence() {
+  Reflect.deleteProperty(window, Symbol.for("vesper-theme-persistence-script"));
+  return `vesper-theme-test-${++resetCount}`;
 }
 
 afterEach(() => {
@@ -423,32 +439,20 @@ describe("ThemePersistenceScript [unit]", () => {
   });
 
   /**
-   * Scripts rendered by React in the browser never run, so `useTheme` (and `ThemeSwitcher`) set up persistence instead when the document has a `ThemePersistenceScript`
+   * React doesn't run scripts that it renders in the browser, so `ThemePersistenceScript` sets up persistence itself instead
    */
   describe("rendered in the browser", () => {
     let storageKey: string;
-    let testCount = 0;
     let consoleError: ReturnType<typeof vi.spyOn>;
 
     beforeEach(() => {
-      // persistence is only set up once per page, so let each test set it up again. Setups from earlier tests stay active, but they only save the theme under their own storage key
-      Reflect.deleteProperty(
-        window,
-        Symbol.for("vesper-theme-persistence-script"),
-      );
-      storageKey = `vesper-theme-test-${++testCount}`;
-
-      // hide React's (expected) error about rendering a script that won't run
-      const logError = console.error.bind(console);
-      consoleError = vi
-        .spyOn(console, "error")
-        .mockImplementation((message, ...args) => {
-          if (String(message).startsWith("Encountered a script tag")) return;
-          logError(message, ...args);
-        });
+      storageKey = resetPersistence();
+      consoleError = vi.spyOn(console, "error");
     });
 
     afterEach(() => {
+      // eg. React's error about rendering a script that won't run, or hydration errors
+      expect(consoleError).not.toHaveBeenCalled();
       consoleError.mockRestore();
     });
 
@@ -463,15 +467,51 @@ describe("ThemePersistenceScript [unit]", () => {
       return { ...result, switcher: result.getByTestId("switcher") };
     }
 
+    test("doesn't render a script", () => {
+      const { container } = render(
+        <ThemePersistenceScript storageKey={storageKey} />,
+      );
+      expect(container.querySelector("script")).toBeNull();
+    });
+
+    test("applies the saved theme without a ThemeSwitcher", () => {
+      localStorage.setItem(storageKey, "dark");
+
+      render(<ThemePersistenceScript storageKey={storageKey} />);
+      expect(document.documentElement).toHaveAttribute(
+        "data-vesper-theme",
+        "dark",
+      );
+    });
+
+    test("applies the saved theme before the browser paints", () => {
+      localStorage.setItem(storageKey, "dark");
+
+      /** Records the document's theme when its layout effects run, which is after `ThemePersistenceScript`'s, and before the browser paints */
+      const themes: (string | null)[] = [];
+      function RecordThemeBeforePaint() {
+        useLayoutEffect(() => {
+          themes.push(
+            document.documentElement.getAttribute("data-vesper-theme"),
+          );
+        }, []);
+        return null;
+      }
+
+      render(
+        <>
+          <ThemePersistenceScript storageKey={storageKey} />
+          <RecordThemeBeforePaint />
+        </>,
+      );
+      expect(themes).toEqual(["dark"]);
+    });
+
     test("ThemeSwitcher applies the saved theme", async () => {
       localStorage.setItem(storageKey, "dark");
 
       const { switcher } = renderWithScript();
       await expectActiveTheme(switcher, "dark");
-      expect(document.documentElement).toHaveAttribute(
-        "data-vesper-theme",
-        "dark",
-      );
     });
 
     test("ThemeSwitcher saves the theme", async () => {
@@ -504,5 +544,194 @@ describe("ThemePersistenceScript [unit]", () => {
 
       expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
     });
+
+    describe("hydrating server rendered HTML", () => {
+      /** Hydrates a server rendered `ThemePersistenceScript`. Like server rendered scripts that are blocked by a Content Security Policy, the server rendered script doesn't run, since it's added with `innerHTML` */
+      function hydrateScript() {
+        const container = document.createElement("div");
+        container.innerHTML = renderToString(
+          <ThemePersistenceScript storageKey={storageKey} />,
+        );
+        document.body.append(container);
+
+        return render(<ThemePersistenceScript storageKey={storageKey} />, {
+          container,
+          hydrate: true,
+        });
+      }
+
+      test("keeps the script after hydration finishes", () => {
+        const { container } = hydrateScript();
+
+        expect(container.querySelector("script")?.textContent).toBe(
+          getThemePersistenceScript(storageKey),
+        );
+        // the `afterEach` hook checks that there were no hydration errors
+      });
+
+      test("sets up persistence when the script didn't run", async () => {
+        localStorage.setItem(storageKey, "dark");
+
+        hydrateScript();
+        expect(document.documentElement).toHaveAttribute(
+          "data-vesper-theme",
+          "dark",
+        );
+
+        document.documentElement.setAttribute("data-vesper-theme", "light");
+        await waitFor(() =>
+          expect(localStorage.getItem(storageKey)).toBe("light"),
+        );
+      });
+    });
+  });
+});
+
+describe("getThemePersistenceScript [unit]", () => {
+  test("returns the script that ThemePersistenceScript renders", () => {
+    const container = document.createElement("div");
+    container.innerHTML = renderToString(
+      <ThemePersistenceScript storageKey="my-app-theme" />,
+    );
+
+    expect(container.querySelector("script")?.textContent).toBe(
+      getThemePersistenceScript("my-app-theme"),
+    );
+  });
+
+  test("saves the theme under the default storage key", async () => {
+    localStorage.setItem(STORAGE_KEY, "dark");
+
+    const page = await loadPage(
+      <script
+        dangerouslySetInnerHTML={{ __html: getThemePersistenceScript() }}
+      />,
+    );
+    expect(getPageTheme(page)).toBe("dark");
+
+    await setPageTheme(page, "light");
+    expect(localStorage.getItem(STORAGE_KEY)).toBe("light");
+  });
+
+  test("saves the theme under a custom storage key", async () => {
+    localStorage.setItem("my-app-theme", "dark");
+
+    const page = await loadPage(
+      <script
+        dangerouslySetInnerHTML={{
+          __html: getThemePersistenceScript("my-app-theme"),
+        }}
+      />,
+    );
+    expect(getPageTheme(page)).toBe("dark");
+
+    await setPageTheme(page, "light");
+    expect(localStorage.getItem("my-app-theme")).toBe("light");
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  /**
+   * Apps can write the script to a file, and load it with `<script src="...">` (eg. when a Content Security Policy doesn't allow inline scripts)
+   */
+  describe("loaded from a file", () => {
+    /** URLs created by `loadPageWithScriptFile`, which are revoked after each test */
+    const scriptUrls = new Set<string>();
+
+    afterEach(() => {
+      scriptUrls.forEach((url) => URL.revokeObjectURL(url));
+      scriptUrls.clear();
+    });
+
+    /** Loads a page that loads `script` from a URL */
+    function loadPageWithScriptFile(script: string) {
+      const url = URL.createObjectURL(
+        new Blob([script], { type: "text/javascript" }),
+      );
+      scriptUrls.add(url);
+
+      return loadPage(
+        <script src={url} />,
+        // runs as soon as the page content starts loading
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `document.body.dataset.loadingTheme = document.documentElement.getAttribute("data-vesper-theme");`,
+          }}
+        />,
+      );
+    }
+
+    test.each(VESPER_THEMES)(
+      "applies the saved %s theme before the page content loads",
+      async (theme) => {
+        localStorage.setItem(STORAGE_KEY, theme);
+
+        const page = await loadPageWithScriptFile(getThemePersistenceScript());
+        expect(page.document.body).toHaveAttribute("data-loading-theme", theme);
+        expect(getPageTheme(page)).toBe(theme);
+      },
+    );
+
+    test("saves the theme under a custom storage key", async () => {
+      localStorage.setItem("my-app-theme", "dark");
+
+      const page = await loadPageWithScriptFile(
+        getThemePersistenceScript("my-app-theme"),
+      );
+      expect(getPageTheme(page)).toBe("dark");
+
+      await setPageTheme(page, "light");
+      expect(localStorage.getItem("my-app-theme")).toBe("light");
+      expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+    });
+  });
+});
+
+/**
+ * `setupThemePersistence` runs in the test page, rather than a page loaded by `loadPage`
+ */
+describe("setupThemePersistence [unit]", () => {
+  let storageKey: string;
+
+  beforeEach(() => {
+    storageKey = resetPersistence();
+  });
+
+  test("applies the saved theme", () => {
+    localStorage.setItem(storageKey, "dark");
+
+    setupThemePersistence(storageKey);
+    expect(document.documentElement).toHaveAttribute(
+      "data-vesper-theme",
+      "dark",
+    );
+  });
+
+  test("saves the theme", async () => {
+    setupThemePersistence(storageKey);
+
+    document.documentElement.setAttribute("data-vesper-theme", "light");
+    await waitFor(() => expect(localStorage.getItem(storageKey)).toBe("light"));
+  });
+
+  test("applies themes saved in other tabs", async () => {
+    setupThemePersistence(storageKey);
+    const otherTab = await loadPage();
+
+    otherTab.localStorage.setItem(storageKey, "dark");
+    await waitFor(() =>
+      expect(document.documentElement).toHaveAttribute(
+        "data-vesper-theme",
+        "dark",
+      ),
+    );
+  });
+
+  test("only sets up persistence once", () => {
+    const otherStorageKey = `${storageKey}-other`;
+    localStorage.setItem(otherStorageKey, "dark");
+
+    setupThemePersistence(storageKey);
+    setupThemePersistence(otherStorageKey);
+    expect(document.documentElement).not.toHaveAttribute("data-vesper-theme");
   });
 });
