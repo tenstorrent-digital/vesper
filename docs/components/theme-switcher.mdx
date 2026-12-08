@@ -5,7 +5,7 @@ description: A three-way toggle for switching between system, light, and dark co
 
 # Theme Switcher
 
-A three-way toggle for switching between system, light, and dark color themes. Sets the `data-vesper-theme` attribute on the document element to control the active theme. The active theme can also be read and set from your own components with [the `useTheme` hook](#reading-and-setting-the-theme).
+A three-way toggle for switching between system, light, and dark color themes. Sets the `data-vesper-theme` attribute on the document element to control the active theme. The active theme can also be read and set from your own components with [the `useTheme` hook](#reading-and-setting-the-theme), and [saved between visits](#saving-the-theme).
 
 ```tsx demo
 import { ThemeSwitcher } from "@tenstorrent/vesper/theme-switcher";
@@ -49,6 +49,30 @@ Like `useState`, `useTheme` returns a `[theme, setTheme]` tuple:
 | --- | --- | --- |
 | `theme` | `"system" \| "light" \| "dark"` | The active theme. Falls back to `"system"` when the document has no valid `data-vesper-theme` attribute. |
 | `setTheme` | `(theme: VesperTheme) => void` | Sets the `data-vesper-theme` attribute on the document element, and re-renders every component that uses `useTheme`. |
+
+### ThemePersistenceScript
+
+| Prop | Type | Description | Default |
+| --- | --- | --- | --- |
+| `storageKey` | `string` | The `localStorage` key to save the theme to. | `"vesper-theme"` |
+
+Additional props (like `nonce`) are passed to the underlying `<script>` element.
+
+### `getThemePersistenceScript`
+
+Imported from `@tenstorrent/vesper/theme-persistence`. Returns the contents of the theme persistence script as a string, for adding to HTML that React doesn't render, or writing to a file.
+
+| Argument | Type | Description | Default |
+| --- | --- | --- | --- |
+| `storageKey` | `string` | The `localStorage` key to save the theme to. | `"vesper-theme"` |
+
+### `setupThemePersistence`
+
+Imported from `@tenstorrent/vesper/theme-persistence`. Sets up theme persistence in the current page, without a script.
+
+| Argument | Type | Description | Default |
+| --- | --- | --- | --- |
+| `storageKey` | `string` | The `localStorage` key to save the theme to. | `"vesper-theme"` |
 
 ## Examples
 
@@ -119,6 +143,191 @@ export default function UseThemeDemo() {
     </div>
   );
 }
+```
+
+### Saving the theme
+
+Vesper can save the user's theme to `localStorage`, and apply it the next time they visit. Themes saved in other browser tabs are applied too.
+
+The theme persistence script applies the saved theme before the browser first paints the page, so it has to run in the document's `<head>`. How you add it depends on how your app is rendered.
+
+#### Apps rendered on the server
+
+Render `ThemePersistenceScript` once, in your root layout's `<head>`, like in this Next.js app:
+
+```tsx
+// app/layout.tsx
+import { ThemePersistenceScript } from "@tenstorrent/vesper/theme-switcher";
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <ThemePersistenceScript />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+
+The script sets `data-vesper-theme` on the `<html>` element before React hydrates the page, so add `suppressHydrationWarning` to it.
+
+To save the theme under a different `localStorage` key, pass a `storageKey`:
+
+```tsx
+<ThemePersistenceScript storageKey="my-app-theme" />
+```
+
+#### Apps rendered in the browser
+
+React doesn't run scripts that it renders in the browser. In apps that are only rendered in the browser (like most Vite, webpack, and Rsbuild apps), add the script to your HTML file instead.
+
+`getThemePersistenceScript` returns the script as a string, which your build tool can add to the start of your HTML's `<head>`. It takes an optional `storageKey`, like `ThemePersistenceScript`. Vesper is an ES module package, so import it from a config file that's an ES module (eg. `vite.config.ts` or `webpack.config.mjs`).
+
+With Vite, add a plugin that uses the `transformIndexHtml` hook:
+
+```ts
+// vite.config.ts
+import { getThemePersistenceScript } from "@tenstorrent/vesper/theme-persistence";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [
+    react(),
+    {
+      name: "vesper-theme-persistence",
+      transformIndexHtml: () => [
+        {
+          tag: "script",
+          children: getThemePersistenceScript(),
+          injectTo: "head-prepend",
+        },
+      ],
+    },
+  ],
+});
+```
+
+With webpack and `html-webpack-plugin`, pass the script to your template as an option:
+
+```js
+// webpack.config.mjs
+import { getThemePersistenceScript } from "@tenstorrent/vesper/theme-persistence";
+import HtmlWebpackPlugin from "html-webpack-plugin";
+
+export default {
+  // ...
+  plugins: [
+    new HtmlWebpackPlugin({
+      template: "index.html",
+      themePersistenceScript: getThemePersistenceScript(),
+    }),
+  ],
+};
+```
+
+```html
+<!-- index.html -->
+<head>
+  <script>
+    <%= htmlWebpackPlugin.options.themePersistenceScript %>
+  </script>
+  <!-- ... -->
+</head>
+```
+
+With Rsbuild, add the script with the `html.tags` option:
+
+```ts
+// rsbuild.config.ts
+import { defineConfig } from "@rsbuild/core";
+import { getThemePersistenceScript } from "@tenstorrent/vesper/theme-persistence";
+
+export default defineConfig({
+  html: {
+    tags: [
+      { tag: "script", children: getThemePersistenceScript(), append: false },
+    ],
+  },
+});
+```
+
+##### Loading the script from a file
+
+If your build tool can't add inline scripts to your HTML, or your Content Security Policy doesn't allow them (like in many Electron, Tauri, and browser extension apps), write the script to a file and load it from there instead.
+
+Write the script into the folder that your app serves static files from (eg. `public/`) with a Node script:
+
+```js
+// scripts/write-theme-persistence-script.mjs
+import { getThemePersistenceScript } from "@tenstorrent/vesper/theme-persistence";
+import fs from "node:fs";
+
+fs.mkdirSync("public", { recursive: true });
+fs.writeFileSync(
+  "public/theme-persistence-script.js",
+  getThemePersistenceScript(),
+);
+```
+
+The file doesn't update with Vesper, so run the script before your app starts or builds, like in your `package.json` scripts:
+
+```json
+{
+  "scripts": {
+    "dev": "node scripts/write-theme-persistence-script.mjs && vite",
+    "build": "node scripts/write-theme-persistence-script.mjs && vite build"
+  }
+}
+```
+
+Then load the file at the start of your HTML's `<head>`:
+
+```html
+<head>
+  <script src="/theme-persistence-script.js"></script>
+  <!-- ... -->
+</head>
+```
+
+> [!IMPORTANT]
+>
+> Don't add `async`, `defer`, or `type="module"` to the `<script>` element. They let the browser paint the page before the script runs.
+
+##### If you can't edit the HTML
+
+When you can't edit the page's HTML (eg. when your app is embedded in a page that another app renders), call `setupThemePersistence` before rendering your app:
+
+```tsx
+// main.tsx
+import { setupThemePersistence } from "@tenstorrent/vesper/theme-persistence";
+import { createRoot } from "react-dom/client";
+
+import { App } from "./app";
+
+setupThemePersistence();
+
+createRoot(document.getElementById("root")!).render(<App />);
+```
+
+The browser can paint the page before your JavaScript loads, so the page can show the default theme briefly before the saved theme is applied. Use one of the options above when you can.
+
+> [!NOTE]
+>
+> `ThemePersistenceScript` works in apps that are only rendered in the browser too. It doesn't render a script there, and sets up persistence before the browser paints your app instead. Like `setupThemePersistence`, it can't apply the saved theme before your JavaScript loads.
+
+#### Content Security Policy
+
+If your Content Security Policy uses a nonce, pass it to `ThemePersistenceScript` with the `nonce` prop, or add it to the `<script>` element that you add the script to. You can also [load the script from a file](#loading-the-script-from-a-file), which a `script-src 'self'` policy allows.
+
+```tsx
+<ThemePersistenceScript nonce={nonce} />
 ```
 
 ### Server rendering
