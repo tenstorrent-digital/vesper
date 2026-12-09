@@ -20,6 +20,12 @@
   align-items: center;
   flex: 1;
   gap: var(--vesper-spacing-2);
+  min-width: 0;
+}
+
+.vesper-admonition-children {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .vesper-admonition-icon {
