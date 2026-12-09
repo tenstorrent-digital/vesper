@@ -40,12 +40,12 @@ const COMBOBOX_TYPOGRAPHY: Record<ComboboxSize, TypographyVariant> = {
 };
 
 export interface ComboboxItem {
-  /** The text displayed for this option in the dropdown list, and used to filter options as the user types. */
+  /** The human-readable text displayed in the input when this option is selected, and used to filter options as the user types. */
   label: string;
   /** The underlying value submitted with form data and passed to `onValueChange`. Must be unique across all options. */
   value: string;
-  /** A leading icon, rendered to the left of the item's label. */
-  icon?: ReactNode;
+  /** The content to render for this item in the dropdown list. Leaving this empty falls back to rendering the item's plain text `label`. */
+  content?: ReactNode;
 }
 
 export interface ComboboxProps extends FormInputProps<
@@ -268,7 +268,7 @@ export function Combobox(props: ComboboxProps) {
             </BaseCombobox.Empty>
             <BaseCombobox.List className="vesper-combobox-viewport">
               {(itemValue: string) => {
-                const icon = items.get(itemValue)?.icon;
+                const content = items.get(itemValue)?.content;
 
                 return (
                   <BaseCombobox.Item
@@ -276,17 +276,15 @@ export function Combobox(props: ComboboxProps) {
                     value={itemValue}
                     className="vesper-combobox-item"
                   >
-                    {!isEmptyReactNode(icon) && (
-                      <span aria-hidden className="vesper-combobox-item-icon">
-                        {icon}
-                      </span>
-                    )}
                     <Typography
-                      as="span"
+                      // a `div`, so that any content can be rendered inside of it
+                      as="div"
                       variant="label-md"
                       className="vesper-combobox-item-label"
                     >
-                      {itemToStringLabel(itemValue)}
+                      {isEmptyReactNode(content)
+                        ? itemToStringLabel(itemValue)
+                        : content}
                     </Typography>
                     <BaseCombobox.ItemIndicator>
                       <Checkmark className="vesper-combobox-item-checkmark" />

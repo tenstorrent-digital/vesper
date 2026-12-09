@@ -10,7 +10,7 @@ import {
   type ComboboxItem,
   type ComboboxProps,
 } from "@/components/combobox/combobox";
-import { Globe, Search, Server } from "@/components/icons/icons";
+import { Globe, Search } from "@/components/icons/icons";
 import {
   emulateHighContrast,
   runAxeWcag2aaa,
@@ -25,16 +25,21 @@ const OPTIONS = [
 /** A mix of both supported option shapes: string options are their own label and value */
 const MIXED_OPTIONS = ["Canada", { value: "jp", label: "Japan" }];
 
-/** Options with a mix of leading icons, missing icons, and empty icons */
-const OPTIONS_WITH_ICONS: (ComboboxItem | string)[] = [
-  { value: "ca", label: "Canada", icon: <Globe data-testid="canada-icon" /> },
-  { value: "jp", label: "Japan" },
-  { value: "no", label: "Norway", icon: null },
+/** Options with custom content, missing content, and empty content */
+const OPTIONS_WITH_CONTENT: (ComboboxItem | string)[] = [
   {
-    value: "us",
-    label: "United States",
-    icon: <Server data-testid="us-icon" />,
+    value: "ca",
+    label: "Canada",
+    content: (
+      <div data-testid="canada-content">
+        <Globe width={20} height={20} />
+        Canada
+        <div>North America</div>
+      </div>
+    ),
   },
+  { value: "jp", label: "Japan", content: null },
+  { value: "no", label: "Norway", content: "" },
   "Mexico",
 ];
 
@@ -79,11 +84,11 @@ const COMBOBOX_PERMUTATIONS: ComboboxPermutation[] = COMBOBOX_SIZES.flatMap(
         icon: <Globe />,
       },
       {
-        permutationName: `${size}, ${variant}, open, with option icons`,
+        permutationName: `${size}, ${variant}, open, with custom option content`,
         ["aria-label"]: "Country",
         size,
         variant,
-        options: OPTIONS_WITH_ICONS,
+        options: OPTIONS_WITH_CONTENT,
         defaultValue: "ca",
         defaultOpen: true,
       },
@@ -237,16 +242,40 @@ describe("combobox [unit]", () => {
     expect(icon?.innerHTML).toBe(search.innerHTML);
   });
 
-  test("renders a leading icon for options that have one", async () => {
-    const result = renderCombobox({ options: OPTIONS_WITH_ICONS });
+  test("renders custom content for options, falling back to their label", async () => {
+    const result = renderCombobox({ options: OPTIONS_WITH_CONTENT });
     await openPopup(result.trigger);
 
-    const items = getItems();
-    const canadaIcon = items[0]!.querySelector(".vesper-combobox-item-icon");
-    const usIcon = items[3]!.querySelector(".vesper-combobox-item-icon");
+    const labels = document.querySelectorAll(".vesper-combobox-item-label");
 
-    expect(canadaIcon).toContainElement(result.getByTestId("canada-icon"));
-    expect(usIcon).toContainElement(result.getByTestId("us-icon"));
+    expect(labels[0]).toContainElement(result.getByTestId("canada-content"));
+    expect(
+      Array.from(labels)
+        .slice(1)
+        .map((label) => label.textContent),
+    ).toEqual(["Japan", "Norway", "Mexico"]);
+  });
+
+  test("filters options against their label, not their content", async () => {
+    const result = renderCombobox({ options: OPTIONS_WITH_CONTENT });
+
+    // "North America" is only part of the first option's content
+    await userEvent.click(result.input);
+    await userEvent.type(result.input, "north");
+    await waitFor(() => {
+      expect(
+        document.querySelector(".vesper-combobox-empty-state"),
+      ).not.toBeNull();
+    });
+
+    await userEvent.clear(result.input);
+    await userEvent.type(result.input, "can");
+    await waitFor(() => {
+      expect(getItems()).toHaveLength(1);
+    });
+    expect(getItems()[0]).toContainElement(
+      result.getByTestId("canada-content"),
+    );
   });
 });
 

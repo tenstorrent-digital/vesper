@@ -4,7 +4,7 @@ import { createRef } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
-import { Globe, Server } from "@/components/icons/icons";
+import { Server } from "@/components/icons/icons";
 import {
   Select,
   SELECT_SIZES,
@@ -25,12 +25,22 @@ const OPTIONS = [
   { value: "oh_my", label: "Oh my" },
 ];
 
-/** Options with a mix of leading icons, missing icons, and empty icons */
-const OPTIONS_WITH_ICONS: SelectItem[] = [
-  { value: "lions", label: "Lions", icon: <Server data-testid="lions-icon" /> },
+/** Options with custom content, missing content, and empty content */
+const OPTIONS_WITH_CONTENT: SelectItem[] = [
+  {
+    value: "lions",
+    label: "Lions",
+    content: (
+      <div data-testid="lions-content">
+        <Server width={20} height={20} />
+        Lions
+        <div>Big cats that live in prides</div>
+      </div>
+    ),
+  },
   { value: "tigers", label: "Tigers" },
-  { value: "bears", label: "Bears", icon: null },
-  { value: "oh_my", label: "Oh my", icon: <Globe data-testid="oh-my-icon" /> },
+  { value: "bears", label: "Bears", content: null },
+  { value: "oh_my", label: "Oh my", content: "" },
 ];
 
 /** Opens the dropdown by clicking the supplied trigger, and resolves once the popup is rendered */
@@ -73,10 +83,10 @@ const SELECT_PERMUTATIONS: SelectPermutation[] = SELECT_SIZES.flatMap((size) =>
       defaultValue: "tigers",
     },
     {
-      permutationName: `${size}, ${variant}, open, with option icons`,
+      permutationName: `${size}, ${variant}, open, with custom option content`,
       size,
       variant,
-      options: OPTIONS_WITH_ICONS,
+      options: OPTIONS_WITH_CONTENT,
       defaultValue: "lions",
       defaultOpen: true,
     },
@@ -346,16 +356,39 @@ describe("select [unit]", () => {
     expect(items[3]).not.toHaveAttribute("data-selected");
   });
 
-  test("renders a leading icon for options that have one", async () => {
-    const result = render(<Select options={OPTIONS_WITH_ICONS} />);
+  test("renders custom content for options, falling back to their label", async () => {
+    const result = render(<Select options={OPTIONS_WITH_CONTENT} />);
     await openPopup(result.getByRole("combobox"));
 
-    const items = document.querySelectorAll(".vesper-select-item");
-    const lionsIcon = items[0]!.querySelector(".vesper-select-item-icon");
-    const ohMyIcon = items[3]!.querySelector(".vesper-select-item-icon");
+    const labels = document.querySelectorAll(".vesper-select-item-label");
 
-    expect(lionsIcon).toContainElement(result.getByTestId("lions-icon"));
-    expect(ohMyIcon).toContainElement(result.getByTestId("oh-my-icon"));
+    expect(labels[0]).toContainElement(result.getByTestId("lions-content"));
+    expect(
+      Array.from(labels)
+        .slice(1)
+        .map((label) => label.textContent),
+    ).toEqual(["Tigers", "Bears", "Oh my"]);
+  });
+
+  test("typeahead matches an option's label, not its content", async () => {
+    const result = render(
+      <Select
+        options={[
+          { value: "lions", label: "Lions", content: "Tigers" },
+          { value: "tigers", label: "Tigers", content: "Lions" },
+        ]}
+      />,
+    );
+    await openPopup(result.getByRole("combobox"));
+
+    await userEvent.keyboard("t");
+
+    // the second option's label is "Tigers", even though its content reads "Lions"
+    const items = document.querySelectorAll(".vesper-select-item");
+    await waitFor(() => {
+      expect(items[1]).toHaveAttribute("data-highlighted");
+    });
+    expect(items[0]).not.toHaveAttribute("data-highlighted");
   });
 
   test("keyboard open with Enter", async () => {

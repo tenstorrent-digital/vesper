@@ -30,7 +30,7 @@ exports[`combobox [snapshot] > lg, default 1`] = `
     autocomplete="off"
     autocorrect="off"
     class="vesper-typography vesper-typography-copy-md vesper-combobox-input"
-    id="base-ui-_r_75_"
+    id="base-ui-_r_7a_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -110,7 +110,7 @@ exports[`combobox [snapshot] > lg, default, disabled 1`] = `
     class="vesper-typography vesper-typography-copy-md vesper-combobox-input"
     data-disabled=""
     disabled=""
-    id="base-ui-_r_79_"
+    id="base-ui-_r_7e_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -174,7 +174,7 @@ exports[`combobox [snapshot] > lg, default, full options 1`] = `
     class="vesper-typography vesper-typography-copy-md vesper-combobox-input"
     data-disabled=""
     disabled=""
-    id="base-ui-_r_7d_"
+    id="base-ui-_r_7i_"
     placeholder="Placeholder text"
     role="combobox"
     spellcheck="false"
@@ -224,7 +224,7 @@ exports[`combobox [snapshot] > lg, default, full options 1`] = `
 </div>
 `;
 
-exports[`combobox [snapshot] > lg, default, open, with option icons 1`] = `
+exports[`combobox [snapshot] > lg, default, open, with custom option content 1`] = `
 <div
   class="vesper-combobox vesper-combobox-lg vesper-combobox-default"
   data-popup-open=""
@@ -256,7 +256,7 @@ exports[`combobox [snapshot] > lg, default, open, with option icons 1`] = `
   />
   <input
     aria-autocomplete="list"
-    aria-controls="_r_7m_"
+    aria-controls="_r_7r_"
     aria-expanded="true"
     aria-haspopup="listbox"
     aria-label="Country"
@@ -267,7 +267,7 @@ exports[`combobox [snapshot] > lg, default, open, with option icons 1`] = `
     data-popup-open=""
     data-popup-side="bottom"
     data-pressed=""
-    id="base-ui-_r_7l_"
+    id="base-ui-_r_7q_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -294,7 +294,7 @@ exports[`combobox [snapshot] > lg, default, open, with option icons 1`] = `
     </svg>
   </button>
   <button
-    aria-controls="_r_7m_"
+    aria-controls="_r_7r_"
     aria-expanded="true"
     aria-haspopup="listbox"
     aria-hidden="true"
@@ -351,7 +351,7 @@ exports[`combobox [snapshot] > lg, default, with icon 1`] = `
     autocomplete="off"
     autocorrect="off"
     class="vesper-typography vesper-typography-copy-md vesper-combobox-input"
-    id="base-ui-_r_7h_"
+    id="base-ui-_r_7m_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -410,7 +410,7 @@ exports[`combobox [snapshot] > lg, error 1`] = `
     autocomplete="off"
     autocorrect="off"
     class="vesper-typography vesper-typography-copy-md vesper-combobox-input"
-    id="base-ui-_r_94_"
+    id="base-ui-_r_99_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -490,7 +490,7 @@ exports[`combobox [snapshot] > lg, error, disabled 1`] = `
     class="vesper-typography vesper-typography-copy-md vesper-combobox-input"
     data-disabled=""
     disabled=""
-    id="base-ui-_r_98_"
+    id="base-ui-_r_9d_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -554,7 +554,7 @@ exports[`combobox [snapshot] > lg, error, full options 1`] = `
     class="vesper-typography vesper-typography-copy-md vesper-combobox-input"
     data-disabled=""
     disabled=""
-    id="base-ui-_r_9c_"
+    id="base-ui-_r_9h_"
     placeholder="Placeholder text"
     role="combobox"
     spellcheck="false"
@@ -604,7 +604,7 @@ exports[`combobox [snapshot] > lg, error, full options 1`] = `
 </div>
 `;
 
-exports[`combobox [snapshot] > lg, error, open, with option icons 1`] = `
+exports[`combobox [snapshot] > lg, error, open, with custom option content 1`] = `
 <div
   class="vesper-combobox vesper-combobox-lg vesper-combobox-error"
   data-popup-open=""
@@ -636,7 +636,7 @@ exports[`combobox [snapshot] > lg, error, open, with option icons 1`] = `
   />
   <input
     aria-autocomplete="list"
-    aria-controls="_r_9l_"
+    aria-controls="_r_9q_"
     aria-expanded="true"
     aria-haspopup="listbox"
     aria-label="Country"
@@ -647,7 +647,7 @@ exports[`combobox [snapshot] > lg, error, open, with option icons 1`] = `
     data-popup-open=""
     data-popup-side="bottom"
     data-pressed=""
-    id="base-ui-_r_9k_"
+    id="base-ui-_r_9p_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -674,7 +674,7 @@ exports[`combobox [snapshot] > lg, error, open, with option icons 1`] = `
     </svg>
   </button>
   <button
-    aria-controls="_r_9l_"
+    aria-controls="_r_9q_"
     aria-expanded="true"
     aria-haspopup="listbox"
     aria-hidden="true"
@@ -731,7 +731,7 @@ exports[`combobox [snapshot] > lg, error, with icon 1`] = `
     autocomplete="off"
     autocorrect="off"
     class="vesper-typography vesper-typography-copy-md vesper-combobox-input"
-    id="base-ui-_r_9g_"
+    id="base-ui-_r_9l_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -790,7 +790,7 @@ exports[`combobox [snapshot] > lg, success 1`] = `
     autocomplete="off"
     autocorrect="off"
     class="vesper-typography vesper-typography-copy-md vesper-combobox-input"
-    id="base-ui-_r_8f_"
+    id="base-ui-_r_8k_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -870,7 +870,7 @@ exports[`combobox [snapshot] > lg, success, disabled 1`] = `
     class="vesper-typography vesper-typography-copy-md vesper-combobox-input"
     data-disabled=""
     disabled=""
-    id="base-ui-_r_8j_"
+    id="base-ui-_r_8o_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -934,7 +934,7 @@ exports[`combobox [snapshot] > lg, success, full options 1`] = `
     class="vesper-typography vesper-typography-copy-md vesper-combobox-input"
     data-disabled=""
     disabled=""
-    id="base-ui-_r_8n_"
+    id="base-ui-_r_8s_"
     placeholder="Placeholder text"
     role="combobox"
     spellcheck="false"
@@ -984,7 +984,7 @@ exports[`combobox [snapshot] > lg, success, full options 1`] = `
 </div>
 `;
 
-exports[`combobox [snapshot] > lg, success, open, with option icons 1`] = `
+exports[`combobox [snapshot] > lg, success, open, with custom option content 1`] = `
 <div
   class="vesper-combobox vesper-combobox-lg vesper-combobox-success"
   data-popup-open=""
@@ -1016,7 +1016,7 @@ exports[`combobox [snapshot] > lg, success, open, with option icons 1`] = `
   />
   <input
     aria-autocomplete="list"
-    aria-controls="_r_90_"
+    aria-controls="_r_95_"
     aria-expanded="true"
     aria-haspopup="listbox"
     aria-label="Country"
@@ -1027,7 +1027,7 @@ exports[`combobox [snapshot] > lg, success, open, with option icons 1`] = `
     data-popup-open=""
     data-popup-side="bottom"
     data-pressed=""
-    id="base-ui-_r_8v_"
+    id="base-ui-_r_94_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -1054,7 +1054,7 @@ exports[`combobox [snapshot] > lg, success, open, with option icons 1`] = `
     </svg>
   </button>
   <button
-    aria-controls="_r_90_"
+    aria-controls="_r_95_"
     aria-expanded="true"
     aria-haspopup="listbox"
     aria-hidden="true"
@@ -1111,7 +1111,7 @@ exports[`combobox [snapshot] > lg, success, with icon 1`] = `
     autocomplete="off"
     autocorrect="off"
     class="vesper-typography vesper-typography-copy-md vesper-combobox-input"
-    id="base-ui-_r_8r_"
+    id="base-ui-_r_90_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -1170,7 +1170,7 @@ exports[`combobox [snapshot] > lg, warning 1`] = `
     autocomplete="off"
     autocorrect="off"
     class="vesper-typography vesper-typography-copy-md vesper-combobox-input"
-    id="base-ui-_r_7q_"
+    id="base-ui-_r_7v_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -1250,7 +1250,7 @@ exports[`combobox [snapshot] > lg, warning, disabled 1`] = `
     class="vesper-typography vesper-typography-copy-md vesper-combobox-input"
     data-disabled=""
     disabled=""
-    id="base-ui-_r_7u_"
+    id="base-ui-_r_83_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -1314,7 +1314,7 @@ exports[`combobox [snapshot] > lg, warning, full options 1`] = `
     class="vesper-typography vesper-typography-copy-md vesper-combobox-input"
     data-disabled=""
     disabled=""
-    id="base-ui-_r_82_"
+    id="base-ui-_r_87_"
     placeholder="Placeholder text"
     role="combobox"
     spellcheck="false"
@@ -1364,7 +1364,7 @@ exports[`combobox [snapshot] > lg, warning, full options 1`] = `
 </div>
 `;
 
-exports[`combobox [snapshot] > lg, warning, open, with option icons 1`] = `
+exports[`combobox [snapshot] > lg, warning, open, with custom option content 1`] = `
 <div
   class="vesper-combobox vesper-combobox-lg vesper-combobox-warning"
   data-popup-open=""
@@ -1396,7 +1396,7 @@ exports[`combobox [snapshot] > lg, warning, open, with option icons 1`] = `
   />
   <input
     aria-autocomplete="list"
-    aria-controls="_r_8b_"
+    aria-controls="_r_8g_"
     aria-expanded="true"
     aria-haspopup="listbox"
     aria-label="Country"
@@ -1407,7 +1407,7 @@ exports[`combobox [snapshot] > lg, warning, open, with option icons 1`] = `
     data-popup-open=""
     data-popup-side="bottom"
     data-pressed=""
-    id="base-ui-_r_8a_"
+    id="base-ui-_r_8f_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -1434,7 +1434,7 @@ exports[`combobox [snapshot] > lg, warning, open, with option icons 1`] = `
     </svg>
   </button>
   <button
-    aria-controls="_r_8b_"
+    aria-controls="_r_8g_"
     aria-expanded="true"
     aria-haspopup="listbox"
     aria-hidden="true"
@@ -1491,7 +1491,7 @@ exports[`combobox [snapshot] > lg, warning, with icon 1`] = `
     autocomplete="off"
     autocorrect="off"
     class="vesper-typography vesper-typography-copy-md vesper-combobox-input"
-    id="base-ui-_r_86_"
+    id="base-ui-_r_8b_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -1550,7 +1550,7 @@ exports[`combobox [snapshot] > md, default 1`] = `
     autocomplete="off"
     autocorrect="off"
     class="vesper-typography vesper-typography-copy-sm vesper-combobox-input"
-    id="base-ui-_r_4h_"
+    id="base-ui-_r_4m_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -1630,7 +1630,7 @@ exports[`combobox [snapshot] > md, default, disabled 1`] = `
     class="vesper-typography vesper-typography-copy-sm vesper-combobox-input"
     data-disabled=""
     disabled=""
-    id="base-ui-_r_4l_"
+    id="base-ui-_r_4q_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -1694,7 +1694,7 @@ exports[`combobox [snapshot] > md, default, full options 1`] = `
     class="vesper-typography vesper-typography-copy-sm vesper-combobox-input"
     data-disabled=""
     disabled=""
-    id="base-ui-_r_4p_"
+    id="base-ui-_r_4u_"
     placeholder="Placeholder text"
     role="combobox"
     spellcheck="false"
@@ -1744,7 +1744,7 @@ exports[`combobox [snapshot] > md, default, full options 1`] = `
 </div>
 `;
 
-exports[`combobox [snapshot] > md, default, open, with option icons 1`] = `
+exports[`combobox [snapshot] > md, default, open, with custom option content 1`] = `
 <div
   class="vesper-combobox vesper-combobox-md vesper-combobox-default"
   data-popup-open=""
@@ -1776,7 +1776,7 @@ exports[`combobox [snapshot] > md, default, open, with option icons 1`] = `
   />
   <input
     aria-autocomplete="list"
-    aria-controls="_r_52_"
+    aria-controls="_r_57_"
     aria-expanded="true"
     aria-haspopup="listbox"
     aria-label="Country"
@@ -1787,7 +1787,7 @@ exports[`combobox [snapshot] > md, default, open, with option icons 1`] = `
     data-popup-open=""
     data-popup-side="bottom"
     data-pressed=""
-    id="base-ui-_r_51_"
+    id="base-ui-_r_56_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -1814,7 +1814,7 @@ exports[`combobox [snapshot] > md, default, open, with option icons 1`] = `
     </svg>
   </button>
   <button
-    aria-controls="_r_52_"
+    aria-controls="_r_57_"
     aria-expanded="true"
     aria-haspopup="listbox"
     aria-hidden="true"
@@ -1871,7 +1871,7 @@ exports[`combobox [snapshot] > md, default, with icon 1`] = `
     autocomplete="off"
     autocorrect="off"
     class="vesper-typography vesper-typography-copy-sm vesper-combobox-input"
-    id="base-ui-_r_4t_"
+    id="base-ui-_r_52_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -1930,7 +1930,7 @@ exports[`combobox [snapshot] > md, error 1`] = `
     autocomplete="off"
     autocorrect="off"
     class="vesper-typography vesper-typography-copy-sm vesper-combobox-input"
-    id="base-ui-_r_6g_"
+    id="base-ui-_r_6l_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -2010,7 +2010,7 @@ exports[`combobox [snapshot] > md, error, disabled 1`] = `
     class="vesper-typography vesper-typography-copy-sm vesper-combobox-input"
     data-disabled=""
     disabled=""
-    id="base-ui-_r_6k_"
+    id="base-ui-_r_6p_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -2074,7 +2074,7 @@ exports[`combobox [snapshot] > md, error, full options 1`] = `
     class="vesper-typography vesper-typography-copy-sm vesper-combobox-input"
     data-disabled=""
     disabled=""
-    id="base-ui-_r_6o_"
+    id="base-ui-_r_6t_"
     placeholder="Placeholder text"
     role="combobox"
     spellcheck="false"
@@ -2124,7 +2124,7 @@ exports[`combobox [snapshot] > md, error, full options 1`] = `
 </div>
 `;
 
-exports[`combobox [snapshot] > md, error, open, with option icons 1`] = `
+exports[`combobox [snapshot] > md, error, open, with custom option content 1`] = `
 <div
   class="vesper-combobox vesper-combobox-md vesper-combobox-error"
   data-popup-open=""
@@ -2156,7 +2156,7 @@ exports[`combobox [snapshot] > md, error, open, with option icons 1`] = `
   />
   <input
     aria-autocomplete="list"
-    aria-controls="_r_71_"
+    aria-controls="_r_76_"
     aria-expanded="true"
     aria-haspopup="listbox"
     aria-label="Country"
@@ -2167,7 +2167,7 @@ exports[`combobox [snapshot] > md, error, open, with option icons 1`] = `
     data-popup-open=""
     data-popup-side="bottom"
     data-pressed=""
-    id="base-ui-_r_70_"
+    id="base-ui-_r_75_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -2194,7 +2194,7 @@ exports[`combobox [snapshot] > md, error, open, with option icons 1`] = `
     </svg>
   </button>
   <button
-    aria-controls="_r_71_"
+    aria-controls="_r_76_"
     aria-expanded="true"
     aria-haspopup="listbox"
     aria-hidden="true"
@@ -2251,7 +2251,7 @@ exports[`combobox [snapshot] > md, error, with icon 1`] = `
     autocomplete="off"
     autocorrect="off"
     class="vesper-typography vesper-typography-copy-sm vesper-combobox-input"
-    id="base-ui-_r_6s_"
+    id="base-ui-_r_71_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -2310,7 +2310,7 @@ exports[`combobox [snapshot] > md, success 1`] = `
     autocomplete="off"
     autocorrect="off"
     class="vesper-typography vesper-typography-copy-sm vesper-combobox-input"
-    id="base-ui-_r_5r_"
+    id="base-ui-_r_60_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -2390,7 +2390,7 @@ exports[`combobox [snapshot] > md, success, disabled 1`] = `
     class="vesper-typography vesper-typography-copy-sm vesper-combobox-input"
     data-disabled=""
     disabled=""
-    id="base-ui-_r_5v_"
+    id="base-ui-_r_64_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -2454,7 +2454,7 @@ exports[`combobox [snapshot] > md, success, full options 1`] = `
     class="vesper-typography vesper-typography-copy-sm vesper-combobox-input"
     data-disabled=""
     disabled=""
-    id="base-ui-_r_63_"
+    id="base-ui-_r_68_"
     placeholder="Placeholder text"
     role="combobox"
     spellcheck="false"
@@ -2504,7 +2504,7 @@ exports[`combobox [snapshot] > md, success, full options 1`] = `
 </div>
 `;
 
-exports[`combobox [snapshot] > md, success, open, with option icons 1`] = `
+exports[`combobox [snapshot] > md, success, open, with custom option content 1`] = `
 <div
   class="vesper-combobox vesper-combobox-md vesper-combobox-success"
   data-popup-open=""
@@ -2536,7 +2536,7 @@ exports[`combobox [snapshot] > md, success, open, with option icons 1`] = `
   />
   <input
     aria-autocomplete="list"
-    aria-controls="_r_6c_"
+    aria-controls="_r_6h_"
     aria-expanded="true"
     aria-haspopup="listbox"
     aria-label="Country"
@@ -2547,7 +2547,7 @@ exports[`combobox [snapshot] > md, success, open, with option icons 1`] = `
     data-popup-open=""
     data-popup-side="bottom"
     data-pressed=""
-    id="base-ui-_r_6b_"
+    id="base-ui-_r_6g_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -2574,7 +2574,7 @@ exports[`combobox [snapshot] > md, success, open, with option icons 1`] = `
     </svg>
   </button>
   <button
-    aria-controls="_r_6c_"
+    aria-controls="_r_6h_"
     aria-expanded="true"
     aria-haspopup="listbox"
     aria-hidden="true"
@@ -2631,7 +2631,7 @@ exports[`combobox [snapshot] > md, success, with icon 1`] = `
     autocomplete="off"
     autocorrect="off"
     class="vesper-typography vesper-typography-copy-sm vesper-combobox-input"
-    id="base-ui-_r_67_"
+    id="base-ui-_r_6c_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -2690,7 +2690,7 @@ exports[`combobox [snapshot] > md, warning 1`] = `
     autocomplete="off"
     autocorrect="off"
     class="vesper-typography vesper-typography-copy-sm vesper-combobox-input"
-    id="base-ui-_r_56_"
+    id="base-ui-_r_5b_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -2770,7 +2770,7 @@ exports[`combobox [snapshot] > md, warning, disabled 1`] = `
     class="vesper-typography vesper-typography-copy-sm vesper-combobox-input"
     data-disabled=""
     disabled=""
-    id="base-ui-_r_5a_"
+    id="base-ui-_r_5f_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -2834,7 +2834,7 @@ exports[`combobox [snapshot] > md, warning, full options 1`] = `
     class="vesper-typography vesper-typography-copy-sm vesper-combobox-input"
     data-disabled=""
     disabled=""
-    id="base-ui-_r_5e_"
+    id="base-ui-_r_5j_"
     placeholder="Placeholder text"
     role="combobox"
     spellcheck="false"
@@ -2884,7 +2884,7 @@ exports[`combobox [snapshot] > md, warning, full options 1`] = `
 </div>
 `;
 
-exports[`combobox [snapshot] > md, warning, open, with option icons 1`] = `
+exports[`combobox [snapshot] > md, warning, open, with custom option content 1`] = `
 <div
   class="vesper-combobox vesper-combobox-md vesper-combobox-warning"
   data-popup-open=""
@@ -2916,7 +2916,7 @@ exports[`combobox [snapshot] > md, warning, open, with option icons 1`] = `
   />
   <input
     aria-autocomplete="list"
-    aria-controls="_r_5n_"
+    aria-controls="_r_5s_"
     aria-expanded="true"
     aria-haspopup="listbox"
     aria-label="Country"
@@ -2927,7 +2927,7 @@ exports[`combobox [snapshot] > md, warning, open, with option icons 1`] = `
     data-popup-open=""
     data-popup-side="bottom"
     data-pressed=""
-    id="base-ui-_r_5m_"
+    id="base-ui-_r_5r_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -2954,7 +2954,7 @@ exports[`combobox [snapshot] > md, warning, open, with option icons 1`] = `
     </svg>
   </button>
   <button
-    aria-controls="_r_5n_"
+    aria-controls="_r_5s_"
     aria-expanded="true"
     aria-haspopup="listbox"
     aria-hidden="true"
@@ -3011,7 +3011,7 @@ exports[`combobox [snapshot] > md, warning, with icon 1`] = `
     autocomplete="off"
     autocorrect="off"
     class="vesper-typography vesper-typography-copy-sm vesper-combobox-input"
-    id="base-ui-_r_5i_"
+    id="base-ui-_r_5n_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -3070,7 +3070,7 @@ exports[`combobox [snapshot] > sm, default 1`] = `
     autocomplete="off"
     autocorrect="off"
     class="vesper-typography vesper-typography-copy-xs vesper-combobox-input"
-    id="base-ui-_r_1t_"
+    id="base-ui-_r_22_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -3150,7 +3150,7 @@ exports[`combobox [snapshot] > sm, default, disabled 1`] = `
     class="vesper-typography vesper-typography-copy-xs vesper-combobox-input"
     data-disabled=""
     disabled=""
-    id="base-ui-_r_21_"
+    id="base-ui-_r_26_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -3214,7 +3214,7 @@ exports[`combobox [snapshot] > sm, default, full options 1`] = `
     class="vesper-typography vesper-typography-copy-xs vesper-combobox-input"
     data-disabled=""
     disabled=""
-    id="base-ui-_r_25_"
+    id="base-ui-_r_2a_"
     placeholder="Placeholder text"
     role="combobox"
     spellcheck="false"
@@ -3264,7 +3264,7 @@ exports[`combobox [snapshot] > sm, default, full options 1`] = `
 </div>
 `;
 
-exports[`combobox [snapshot] > sm, default, open, with option icons 1`] = `
+exports[`combobox [snapshot] > sm, default, open, with custom option content 1`] = `
 <div
   class="vesper-combobox vesper-combobox-sm vesper-combobox-default"
   data-popup-open=""
@@ -3296,7 +3296,7 @@ exports[`combobox [snapshot] > sm, default, open, with option icons 1`] = `
   />
   <input
     aria-autocomplete="list"
-    aria-controls="_r_2e_"
+    aria-controls="_r_2j_"
     aria-expanded="true"
     aria-haspopup="listbox"
     aria-label="Country"
@@ -3307,7 +3307,7 @@ exports[`combobox [snapshot] > sm, default, open, with option icons 1`] = `
     data-popup-open=""
     data-popup-side="bottom"
     data-pressed=""
-    id="base-ui-_r_2d_"
+    id="base-ui-_r_2i_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -3334,7 +3334,7 @@ exports[`combobox [snapshot] > sm, default, open, with option icons 1`] = `
     </svg>
   </button>
   <button
-    aria-controls="_r_2e_"
+    aria-controls="_r_2j_"
     aria-expanded="true"
     aria-haspopup="listbox"
     aria-hidden="true"
@@ -3391,7 +3391,7 @@ exports[`combobox [snapshot] > sm, default, with icon 1`] = `
     autocomplete="off"
     autocorrect="off"
     class="vesper-typography vesper-typography-copy-xs vesper-combobox-input"
-    id="base-ui-_r_29_"
+    id="base-ui-_r_2e_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -3450,7 +3450,7 @@ exports[`combobox [snapshot] > sm, error 1`] = `
     autocomplete="off"
     autocorrect="off"
     class="vesper-typography vesper-typography-copy-xs vesper-combobox-input"
-    id="base-ui-_r_3s_"
+    id="base-ui-_r_41_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -3530,7 +3530,7 @@ exports[`combobox [snapshot] > sm, error, disabled 1`] = `
     class="vesper-typography vesper-typography-copy-xs vesper-combobox-input"
     data-disabled=""
     disabled=""
-    id="base-ui-_r_40_"
+    id="base-ui-_r_45_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -3594,7 +3594,7 @@ exports[`combobox [snapshot] > sm, error, full options 1`] = `
     class="vesper-typography vesper-typography-copy-xs vesper-combobox-input"
     data-disabled=""
     disabled=""
-    id="base-ui-_r_44_"
+    id="base-ui-_r_49_"
     placeholder="Placeholder text"
     role="combobox"
     spellcheck="false"
@@ -3644,7 +3644,7 @@ exports[`combobox [snapshot] > sm, error, full options 1`] = `
 </div>
 `;
 
-exports[`combobox [snapshot] > sm, error, open, with option icons 1`] = `
+exports[`combobox [snapshot] > sm, error, open, with custom option content 1`] = `
 <div
   class="vesper-combobox vesper-combobox-sm vesper-combobox-error"
   data-popup-open=""
@@ -3676,7 +3676,7 @@ exports[`combobox [snapshot] > sm, error, open, with option icons 1`] = `
   />
   <input
     aria-autocomplete="list"
-    aria-controls="_r_4d_"
+    aria-controls="_r_4i_"
     aria-expanded="true"
     aria-haspopup="listbox"
     aria-label="Country"
@@ -3687,7 +3687,7 @@ exports[`combobox [snapshot] > sm, error, open, with option icons 1`] = `
     data-popup-open=""
     data-popup-side="bottom"
     data-pressed=""
-    id="base-ui-_r_4c_"
+    id="base-ui-_r_4h_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -3714,7 +3714,7 @@ exports[`combobox [snapshot] > sm, error, open, with option icons 1`] = `
     </svg>
   </button>
   <button
-    aria-controls="_r_4d_"
+    aria-controls="_r_4i_"
     aria-expanded="true"
     aria-haspopup="listbox"
     aria-hidden="true"
@@ -3771,7 +3771,7 @@ exports[`combobox [snapshot] > sm, error, with icon 1`] = `
     autocomplete="off"
     autocorrect="off"
     class="vesper-typography vesper-typography-copy-xs vesper-combobox-input"
-    id="base-ui-_r_48_"
+    id="base-ui-_r_4d_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -3830,7 +3830,7 @@ exports[`combobox [snapshot] > sm, success 1`] = `
     autocomplete="off"
     autocorrect="off"
     class="vesper-typography vesper-typography-copy-xs vesper-combobox-input"
-    id="base-ui-_r_37_"
+    id="base-ui-_r_3c_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -3910,7 +3910,7 @@ exports[`combobox [snapshot] > sm, success, disabled 1`] = `
     class="vesper-typography vesper-typography-copy-xs vesper-combobox-input"
     data-disabled=""
     disabled=""
-    id="base-ui-_r_3b_"
+    id="base-ui-_r_3g_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -3974,7 +3974,7 @@ exports[`combobox [snapshot] > sm, success, full options 1`] = `
     class="vesper-typography vesper-typography-copy-xs vesper-combobox-input"
     data-disabled=""
     disabled=""
-    id="base-ui-_r_3f_"
+    id="base-ui-_r_3k_"
     placeholder="Placeholder text"
     role="combobox"
     spellcheck="false"
@@ -4024,7 +4024,7 @@ exports[`combobox [snapshot] > sm, success, full options 1`] = `
 </div>
 `;
 
-exports[`combobox [snapshot] > sm, success, open, with option icons 1`] = `
+exports[`combobox [snapshot] > sm, success, open, with custom option content 1`] = `
 <div
   class="vesper-combobox vesper-combobox-sm vesper-combobox-success"
   data-popup-open=""
@@ -4056,7 +4056,7 @@ exports[`combobox [snapshot] > sm, success, open, with option icons 1`] = `
   />
   <input
     aria-autocomplete="list"
-    aria-controls="_r_3o_"
+    aria-controls="_r_3t_"
     aria-expanded="true"
     aria-haspopup="listbox"
     aria-label="Country"
@@ -4067,7 +4067,7 @@ exports[`combobox [snapshot] > sm, success, open, with option icons 1`] = `
     data-popup-open=""
     data-popup-side="bottom"
     data-pressed=""
-    id="base-ui-_r_3n_"
+    id="base-ui-_r_3s_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -4094,7 +4094,7 @@ exports[`combobox [snapshot] > sm, success, open, with option icons 1`] = `
     </svg>
   </button>
   <button
-    aria-controls="_r_3o_"
+    aria-controls="_r_3t_"
     aria-expanded="true"
     aria-haspopup="listbox"
     aria-hidden="true"
@@ -4151,7 +4151,7 @@ exports[`combobox [snapshot] > sm, success, with icon 1`] = `
     autocomplete="off"
     autocorrect="off"
     class="vesper-typography vesper-typography-copy-xs vesper-combobox-input"
-    id="base-ui-_r_3j_"
+    id="base-ui-_r_3o_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -4210,7 +4210,7 @@ exports[`combobox [snapshot] > sm, warning 1`] = `
     autocomplete="off"
     autocorrect="off"
     class="vesper-typography vesper-typography-copy-xs vesper-combobox-input"
-    id="base-ui-_r_2i_"
+    id="base-ui-_r_2n_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -4290,7 +4290,7 @@ exports[`combobox [snapshot] > sm, warning, disabled 1`] = `
     class="vesper-typography vesper-typography-copy-xs vesper-combobox-input"
     data-disabled=""
     disabled=""
-    id="base-ui-_r_2m_"
+    id="base-ui-_r_2r_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -4354,7 +4354,7 @@ exports[`combobox [snapshot] > sm, warning, full options 1`] = `
     class="vesper-typography vesper-typography-copy-xs vesper-combobox-input"
     data-disabled=""
     disabled=""
-    id="base-ui-_r_2q_"
+    id="base-ui-_r_2v_"
     placeholder="Placeholder text"
     role="combobox"
     spellcheck="false"
@@ -4404,7 +4404,7 @@ exports[`combobox [snapshot] > sm, warning, full options 1`] = `
 </div>
 `;
 
-exports[`combobox [snapshot] > sm, warning, open, with option icons 1`] = `
+exports[`combobox [snapshot] > sm, warning, open, with custom option content 1`] = `
 <div
   class="vesper-combobox vesper-combobox-sm vesper-combobox-warning"
   data-popup-open=""
@@ -4436,7 +4436,7 @@ exports[`combobox [snapshot] > sm, warning, open, with option icons 1`] = `
   />
   <input
     aria-autocomplete="list"
-    aria-controls="_r_33_"
+    aria-controls="_r_38_"
     aria-expanded="true"
     aria-haspopup="listbox"
     aria-label="Country"
@@ -4447,7 +4447,7 @@ exports[`combobox [snapshot] > sm, warning, open, with option icons 1`] = `
     data-popup-open=""
     data-popup-side="bottom"
     data-pressed=""
-    id="base-ui-_r_32_"
+    id="base-ui-_r_37_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"
@@ -4474,7 +4474,7 @@ exports[`combobox [snapshot] > sm, warning, open, with option icons 1`] = `
     </svg>
   </button>
   <button
-    aria-controls="_r_33_"
+    aria-controls="_r_38_"
     aria-expanded="true"
     aria-haspopup="listbox"
     aria-hidden="true"
@@ -4531,7 +4531,7 @@ exports[`combobox [snapshot] > sm, warning, with icon 1`] = `
     autocomplete="off"
     autocorrect="off"
     class="vesper-typography vesper-typography-copy-xs vesper-combobox-input"
-    id="base-ui-_r_2u_"
+    id="base-ui-_r_33_"
     placeholder="Search..."
     role="combobox"
     spellcheck="false"

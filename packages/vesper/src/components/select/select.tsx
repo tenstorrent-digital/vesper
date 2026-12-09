@@ -37,10 +37,10 @@ export type SelectSize = (typeof SELECT_SIZES)[number];
 export interface SelectItem {
   /** The underlying value submitted with form data and passed to `onValueChange`. Must be unique across all options. */
   value: string;
-  /** The human-readable text displayed for this option in the dropdown list. */
+  /** The human-readable text displayed when this option is selected in the dropdown list. */
   label: string;
-  /** A leading icon, rendered to the left of the item's label. */
-  icon?: ReactNode;
+  /** The content to render for this item in the dropdown list. Leaving this empty falls back to rendering the item's plain text `label`. */
+  content?: ReactNode;
 }
 
 export interface SelectProps extends FormInputProps<
@@ -210,22 +210,21 @@ export function Select(props: SelectProps) {
                 <BaseSelect.Item
                   key={o.value}
                   value={o.value}
+                  // match typeahead against the plain text label, not custom content
+                  label={o.label}
                   className="vesper-select-item"
                 >
-                  {!isEmptyReactNode(o.icon) && (
-                    <span aria-hidden className="vesper-select-item-icon">
-                      {o.icon}
-                    </span>
-                  )}
                   <BaseSelect.ItemText
                     render={
                       <Typography
+                        // a `div`, so that any content can be rendered inside of it
+                        as="div"
                         variant="label-md"
                         className="vesper-select-item-label"
                       />
                     }
                   >
-                    {o.label}
+                    {isEmptyReactNode(o.content) ? o.label : o.content}
                   </BaseSelect.ItemText>
                   <BaseSelect.ItemIndicator className="vesper-select-item-checkmark">
                     <Checkmark />

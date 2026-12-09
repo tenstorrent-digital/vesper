@@ -211,7 +211,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--vesper-spacing-2);
-  height: 2.25rem;
+  min-height: 2.25rem;
   padding: var(--vesper-spacing-2);
   border-radius: var(--vesper-radius-1);
   &[data-highlighted] {
@@ -229,7 +229,6 @@
   flex-grow: 1;
 }
 
-.vesper-combobox-item-icon,
 .vesper-combobox-item-checkmark {
   flex-shrink: 0;
   color: var(--vesper-color-icon-secondary);

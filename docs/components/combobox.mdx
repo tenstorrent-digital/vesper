@@ -74,9 +74,9 @@ Form props (`value`, `disabled`, `name`, `form`, etc.) are forwarded to the hidd
 
 | Property | Type | Description |
 | --- | --- | --- |
-| `label` | `string` | The text displayed for this option in the dropdown, and used to filter options as the user types. |
+| `label` | `string` | The text displayed in the input when this option is selected, and used to filter options as the user types. Displayed in the dropdown unless `content` is provided. |
 | `value` | `string` | The underlying value submitted with form data and passed to `onValueChange`. Must be unique. |
-| `icon` | `ReactNode` | An optional icon rendered to the left of the option's label in the dropdown. |
+| `content` | `ReactNode` | Custom content rendered for this option in the dropdown. Falls back to `label` when empty. |
 
 ## Examples
 
@@ -120,42 +120,78 @@ export default function StringOptionsCombobox() {
 
 Both shapes can be mixed in the same `options` array. Options are filtered against their `label` as the user types, and selecting an option fills the input with that option's `label` while reporting its `value`.
 
-### Adding icons to options
+### Customising option content
 
-Each `ComboboxItem` can render an `icon` to the left of its label in the dropdown. Icons are optional, so options with and without one can be mixed in the same list:
+By default, each option displays its `label` in the dropdown. Pass `content` to render something else in its place, like an icon and a description alongside the label:
 
 ```tsx demo
 import { Combobox } from "@tenstorrent/vesper/combobox";
 import {
   ModelDeepSeek,
-  ModelFalcon,
   ModelGoogle,
   ModelLlama,
   ModelQwen,
 } from "@tenstorrent/vesper/icons";
+import { Typography } from "@tenstorrent/vesper/typography";
 
-export default function ComboboxWithOptionIcons() {
+const MODELS = [
+  {
+    label: "DeepSeek R1",
+    value: "deepseek-r1",
+    provider: "DeepSeek",
+    Icon: ModelDeepSeek,
+  },
+  { label: "Gemma 3", value: "gemma-3", provider: "Google", Icon: ModelGoogle },
+  {
+    label: "Llama 3.1",
+    value: "llama-3.1",
+    provider: "Meta",
+    Icon: ModelLlama,
+  },
+  { label: "Qwen 3", value: "qwen-3", provider: "Alibaba", Icon: ModelQwen },
+];
+
+export default function ComboboxWithCustomOptionContent() {
   return (
     <Combobox
       aria-label="Model"
       placeholder="Search models"
-      options={[
-        { label: "DeepSeek", value: "deepseek", icon: <ModelDeepSeek /> },
-        { label: "Falcon", value: "falcon", icon: <ModelFalcon /> },
-        { label: "Gemma", value: "gemma", icon: <ModelGoogle /> },
-        { label: "Llama", value: "llama", icon: <ModelLlama /> },
-        { label: "Qwen", value: "qwen", icon: <ModelQwen /> },
-      ]}
+      options={MODELS.map(({ label, value, provider, Icon }) => ({
+        label,
+        value,
+        content: (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "var(--vesper-spacing-2)",
+            }}
+          >
+            <Icon aria-hidden width={20} height={20} />
+            <div>
+              {label}
+              <Typography
+                variant="copy-xs"
+                style={{ color: "var(--vesper-color-text-secondary)" }}
+              >
+                {provider}
+              </Typography>
+            </div>
+          </div>
+        ),
+      }))}
     />
   );
 }
 ```
 
-Option icons are only rendered in the dropdown. Options are still filtered against their `label` alone, and selecting an option fills the input with its `label`.
+The `content` of an option is only rendered in the dropdown. Options are still filtered against their `label` alone, and selecting an option fills the input with its `label`. Options without `content` display their `label`, so you can mix both in the same list.
 
-> [!NOTE]
+Content is rendered inside a `<div>` that applies the option's text styles, but no layout, so arrange it however you need. Options grow to fit content that is taller than one line.
+
+> [!IMPORTANT]
 >
-> Option icons are decorative, and don't contribute to an option's accessible name. Make sure each `label` describes its option on its own.
+> An option's accessible name comes from its content, so make sure the content includes the option's `label`, and hide decorative icons with `aria-hidden`. Options can't contain interactive elements, so don't render buttons or links inside `content`.
 
 ### Uncontrolled vs controlled
 

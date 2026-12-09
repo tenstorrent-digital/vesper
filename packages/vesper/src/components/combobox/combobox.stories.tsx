@@ -54,7 +54,7 @@ export const Playground: Story = {
     icon: false,
     style: { width: "min(calc(100vw - 4rem), 400px)" },
     options: [
-      { icon: <Icon kind="warning" />, label: "Apple", value: "apple" },
+      { label: "Apple", value: "apple" },
       { label: "Banana", value: "banana" },
       { label: "Orange", value: "orange" },
       { label: "Pineapple", value: "pineapple" },

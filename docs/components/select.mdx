@@ -58,9 +58,9 @@ Form props (`value`, `disabled`, `name`, `form`, etc.) are forwarded to the hidd
 
 | Property | Type | Description |
 | --- | --- | --- |
-| `label` | `string` | The text displayed for this option in the dropdown, and in the trigger once it is selected. |
+| `label` | `string` | The text displayed in the trigger when this option is selected, and matched when the user types to jump to an option. Displayed in the dropdown unless `content` is provided. |
 | `value` | `string` | The underlying value submitted with form data and passed to `onValueChange`. Must be unique. |
-| `icon` | `ReactNode` | An optional icon rendered to the left of the option's label in the dropdown. |
+| `content` | `ReactNode` | Custom content rendered for this option in the dropdown. Falls back to `label` when empty. |
 
 A plain string option is shorthand for a `SelectItem` whose `label` and `value` are both that string.
 
@@ -250,34 +250,53 @@ export default function SelectWithIcon() {
 >
 > The trailing caret is rendered by the component itself, and flips between its open and closed states as the dropdown is toggled. Only the leading icon is configurable.
 
-### Adding icons to options
+### Customising option content
 
-Each `SelectItem` can render an `icon` to the left of its label in the dropdown. Icons are optional, so options with and without one can be mixed in the same list:
+By default, each option displays its `label` in the dropdown. Pass `content` to render something else in its place, like an icon alongside the label:
 
 ```tsx demo
 import { ModeDark, ModeLight, ModeSystem } from "@tenstorrent/vesper/icons";
 import { Select } from "@tenstorrent/vesper/select";
 
-export default function SelectWithOptionIcons() {
+const THEMES = [
+  { label: "Light", value: "light", Icon: ModeLight },
+  { label: "Dark", value: "dark", Icon: ModeDark },
+  { label: "System", value: "system", Icon: ModeSystem },
+];
+
+export default function SelectWithCustomOptionContent() {
   return (
     <Select
       aria-label="Theme"
       placeholder="Select a theme"
-      options={[
-        { label: "Light", value: "light", icon: <ModeLight /> },
-        { label: "Dark", value: "dark", icon: <ModeDark /> },
-        { label: "System", value: "system", icon: <ModeSystem /> },
-      ]}
+      options={THEMES.map(({ label, value, Icon }) => ({
+        label,
+        value,
+        content: (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "var(--vesper-spacing-2)",
+            }}
+          >
+            <Icon aria-hidden width={20} height={20} />
+            {label}
+          </div>
+        ),
+      }))}
     />
   );
 }
 ```
 
-Option icons are only rendered in the dropdown. Once an option is selected, the trigger displays its `label`, alongside the trigger's own `icon` if you provided one.
+The `content` of an option is only rendered in the dropdown. The trigger displays the selected option's `label`, and typing to jump to an option matches against each `label`. Options without `content` display their `label`, so you can mix both in the same list.
 
-> [!NOTE]
+Content is rendered inside a `<div>` that applies the option's text styles, but no layout, so arrange it however you need. Options grow to fit content that is taller than one line.
+
+> [!IMPORTANT]
 >
-> Option icons are decorative, and don't contribute to an option's accessible name. Make sure each `label` describes its option on its own.
+> An option's accessible name comes from its content, so make sure the content includes the option's `label`, and hide decorative icons with `aria-hidden`. Options can't contain interactive elements, so don't render buttons or links inside `content`.
 
 ### Disabling the select
 
