@@ -55,6 +55,7 @@ A Vesper landing page sells with the product itself. Real UI goes in the hero, e
 
   Don't switch to a `heading-*` variant on phones: it changes the weight from 300 to 500, and with it the voice. Don't use JavaScript breakpoints for type.
 
+- **Inner pages** of a site (schedule, pricing, speakers) title in `display-sm` with the same kind of `clamp()`. A page title is then larger than the `heading-xl` section titles, at the hero's 300 weight.
 - **Ledes** use `copy-lg` or `copy-xl` in `text-secondary`. Body text is `copy-md`.
 - Mono only for commands, code, paths and data labels.
 

@@ -24,14 +24,30 @@ Every page of this documentation is also published as plain Markdown, so agents 
 >
 > You can also use the **copy as markdown** and **copy as prompt** buttons at the bottom of each page to paste into an agent chat directly.
 
+### Install the design skill
+
+The `@tenstorrent/vesper` package also includes an agent skill, `vesper-design`. It gives a coding agent the setup Vesper leaves to you, rules for designing with Vesper's components and tokens, and a routine for reviewing its own screenshots.
+
+In a project that depends on `@tenstorrent/vesper`, link the skill that matches your installed version with the [skills](https://skills.sh) CLI. It updates when you update Vesper:
+
+```sh
+npx skills sync
+```
+
+To install it without the package, add it from Vesper's repository:
+
+```sh
+npx skills add tenstorrent-digital/vesper --skill vesper-design
+```
+
 ## For Agents
 
 ### Start here
 
-Two entry points cover the whole documentation set:
+Either of these entry points covers the whole documentation set:
 
 - [llms.txt](https://vesper.tenstorrent.com/llms.txt): an index of every page, linking to its Markdown source. Start here and fetch only the pages you need.
-- [llms-full.txt](https://vesper.tenstorrent.com/llms-full.txt): the full text of every page, inlined in a single response.
+- [llms-full.txt](https://vesper.tenstorrent.com/llms-full.txt): the full text of every page, inlined in one response.
 
 ### Markdown for any page
 

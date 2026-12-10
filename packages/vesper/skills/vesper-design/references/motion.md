@@ -46,11 +46,12 @@ Vesper provides durations, which drop to `0s` under `prefers-reduced-motion`. It
 - animate `opacity` 0 → 1 and `translateY(8px)` → 0 (or `scaleX` from the left for bars), staggered 30 to 60ms;
 - limit the whole thing to under ~900ms;
 - run it once per page load, never again when switching tabs or scrolling back;
-- under reduced motion, render the end state.
+- under reduced motion, render the end state;
+- use `animation-fill-mode: backwards`, not `both`: `both` holds the last keyframe and overrides later opacity and transform states, such as a finished item fading.
 
 **Live state** (playheads, streaming, running jobs):
 
-- show the state with a calm, persistent indicator (a column band that steps with the playhead, a caret at the end of streaming text or a pulsing `StatusIndicator` with `animated`);
+- show the state with a calm, persistent indicator, like a column band under the playhead or a caret after streaming text. For a live dot, pulse a small one in `background-accent-base`: `StatusIndicator`'s `progress` dot is amber, which reads as a warning next to real warnings;
 - add a short pulse where an event happens: a pad "fires" with scale 1 → 1.04 → 1 over 120ms;
 - never use red for position or progress, because red means error.
 

@@ -12,6 +12,7 @@ Monorepo for Vesper, a design system React component library, with apps and shar
 ### Layout and Apps
 
 - `packages/vesper/` - Design system components
+- `packages/vesper/skills/` — Agent skills, included in the package and published for the `skills` CLI ([skills.sh](https://skills.sh))
 - `apps/website/` — Design system documentation frontend
 - `docs/` — Design system documentation source (`.md`/`.mdx`)
 - `packages/oxlint-config/` — Shared Oxlint configurations
