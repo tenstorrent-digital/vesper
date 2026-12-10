@@ -12,15 +12,18 @@ Words are part of the design. In Vesper's register they're plain, specific and c
   - A primary button is a promise, so its label must match exactly what happens now.
 - **Tabs** are nouns ("Logs", "Events"). Put counts in parentheses or a badge. **Menu items** are verb phrases.
 - **Labels** are short nouns. **Helper text** is one sentence. **Placeholders** are example values, never instructions.
+- **One name per thing.** A section, a format or a status keeps its word everywhere: not "This week" on one page and "Coming up" on another, or "Paperback" in one place and "Paper" in the next.
 - **Empty states** say what will be here, plus one action. **No results** quotes the query.
 - **Errors** say what happened, then how to fix it: "Couldn't reach yyz-r3-n07. Reboot it through the BMC, then retry." Never "Oops" or "Something went wrong" alone.
 - **Toasts:** "{Noun} {past participle}", e.g. "Node drained". Never "successfully". Offer Undo when it's possible.
 
 ## Numbers and typography
 
+- **Say each kind of number one way.** Pick one phrase per kind (an end date, a price ratio, a rank or a tie, a time left), decide it early, and build every sentence from it. Ranks read best the way people say them ("12th of 15, tied"). Explain any symbol you invent, like ≈ for "within noise", in a legend.
+- Round numbers in sentences to what a person would say: "about 15 pages a night", not "14.6 a night". Keep exact values for readouts and tables. When a sentence rounds a rate, work out whatever follows from the rounded rate, or leave the rate out: readers check the arithmetic.
 - Use numerals for counts ("3 degraded"). Spell out units in running text ("2 days late"). Abbreviations ("2 d") belong only in dense tables and charts.
 - Put a non-breaking space between number and unit (`13&nbsp;h`, `2.45&nbsp;kW`) and use `×` for multiples ("2 × 900 g").
-- Format with `Intl.NumberFormat` and `Intl.DateTimeFormat`. Show relative time up to about 7 days, then absolute.
+- Format with `Intl.NumberFormat` and `Intl.DateTimeFormat`. In a sentence, show relative time up to about 7 days ("in 3 days"), then the date. In a list people scan by date, lead with the date, and add the relative time after it when it helps.
 - Show "`—`" for a missing value.
 - Use `…` (not `...`) and curly quotes. Wrap identifiers, commands and brand names in `translate="no"`.
 
@@ -33,7 +36,7 @@ Words are part of the design. In Vesper's register they're plain, specific and c
 ## Facts
 
 - Each fact appears once, in the place that proves it. Delete stat strips that repeat it.
-- Never invent figures, customers, testimonials, ratings or benchmarks. Only use what you were given. Mock data in a demo is fine, but presenting it as real isn't.
+- Never invent data or content: figures, records, customers, testimonials, ratings, benchmarks or filler text. Use what the person gave you, and ask for what's missing. Mock data appears only when they ask for it, and never as if it were real.
 
 ## Tells of model-written copy
 

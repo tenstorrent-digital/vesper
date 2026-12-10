@@ -6,7 +6,8 @@
 //
 // Exits with 1 when it finds errors, so it can gate a build or a review loop.
 // It has no dependencies and runs on Node 18 or later.
-// vesper-design skill script: run it from the skill folder, don't copy it into apps
+// vesper-design skill script: run it from your app's folder by its path in
+// the skill folder. Don't copy it into apps.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, relative, resolve } from "node:path";
 
@@ -266,10 +267,14 @@ scan(
   "warn",
   /<[A-Za-z][\w.]*\b([^>]*\bvariant=["']label-[a-z-]+["'][^>]*)>([^<{]{48,})</g,
   markup,
-  (m) =>
-    /\b(?:truncate|whitespace-nowrap|text-ellipsis|nowrap)\b/.test(m[1])
+  (m) => {
+    // JSX indentation isn't text: count only what renders
+    const text = m[2].replace(/\s+/g, " ").trim();
+    return text.length < 40 ||
+      /\b(?:truncate|whitespace-nowrap|text-ellipsis|nowrap)\b/.test(m[1])
       ? null
-      : `long text in a \`label-*\` variant ("${m[2].trim().slice(0, 30)}…"): label-* has 100% line-height and must not wrap; use copy-* (or truncate it)`,
+      : `long text in a \`label-*\` variant ("${text.slice(0, 30)}…"): label-* has 100% line-height and must not wrap; use copy-* (or truncate it)`;
+  },
 );
 scan(
   "type",

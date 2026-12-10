@@ -14,19 +14,25 @@ Decide what kind of screen you're building before you compose it. The kind sets 
 
 ## App shell
 
-Use a sidebar for apps with four or more destinations (a console). Use a header with centered tabs for two or three (a tool or consumer app). Either way, the shell is quiet, with `background-secondary` or `-primary` and hairline dividers. Don't use colored backgrounds.
+Use a sidebar for apps with four or more destinations (a console). Use a header with centered tabs for two or three (a tool or consumer app). Either way, the shell is quiet, with `background-secondary` or `-primary` and hairline dividers. Don't use colored backgrounds. A header app puts the same logo row at the left end of a 56px header, and phones use that row as their top bar.
 
 ```tsx
 <div className="grid min-h-svh grid-cols-1 lg:grid-cols-[15rem_1fr]">
-  <aside className="hidden lg:flex flex-col gap-vesper-1 border-r border-vesper-border-tertiary bg-vesper-background-secondary p-vesper-3">
-    {/* brand, then nav items: icon 16px + label-md + right-aligned count in text-tertiary */}
-    {/* selected item: bg-vesper-tint-neutral-200, text-primary; others text-secondary */}
+  <aside className="hidden lg:flex flex-col border-r border-vesper-border-tertiary bg-vesper-background-secondary">
+    {/* the logo row (components.md#app-logo): 56px tall, the mark 20px from the edge */}
+    <div className="flex h-vesper-14 shrink-0 items-center px-vesper-5">
+      <AppLogo name="Fleet" />
+    </div>
+    <nav className="flex flex-col gap-vesper-1 px-vesper-3 pb-vesper-3">
+      {/* nav items: px-vesper-2, so each 16px icon lines up under the mark; icon + label-md + right-aligned count in text-tertiary */}
+      {/* selected item: bg-vesper-tint-neutral-200, text-primary; others text-secondary */}
+    </nav>
     {/* bottom: ThemeSwitcher, signed-in user, "Press ? for shortcuts" */}
   </aside>
   <main className="min-w-0 px-vesper-4 py-vesper-6 lg:px-vesper-8 lg:py-vesper-8">
     <div className="mx-auto max-w-[90rem]">{/* page */}</div>
   </main>
-  {/* phones: a bottom tab bar with every destination (icon + short label), safe-area padded */}
+  {/* phones: a bottom tab bar with every destination (icon + one-word label, five at most), safe-area padded */}
 </div>
 ```
 
@@ -34,7 +40,7 @@ Page anatomy inside `main`:
 
 - **Header row:**
   - the title (`heading-lg`, as `h1`);
-  - one line of facts under it in `text-secondary` ("32 nodes · 256 cards · Toronto DC2"), never an explanation of the UI;
+  - one line of facts under it in `text-secondary` ("32 nodes · 256 cards · Toronto DC2"), never an explanation of the UI. State only what the page doesn't show below, or only its exceptions ("2 pending · 1 inactive 47 days"), and leave the line out when the first section already says it;
   - actions on the right: one primary at most, the rest `tertiary` plus a ⋯ `Menu`.
 - **Then the answer:** the thing people came for (such as the problem list, the schedule or the conversation).
 - **Then supporting sections,** each with a `heading-sm` title, `--vesper-spacing-8` to `-12` apart.
@@ -45,8 +51,11 @@ Page anatomy inside `main`:
 2. **One main visualization** whose default view shows _exceptions_. The normal state is quiet (neutral or low-saturation), problems are the only saturated marks, and there's always a legend.
 3. **A "needs attention" list,** sorted by severity, then recency. Rows are click targets, and actions are quiet icons.
 4. **Sort tables problems-first.** Filters are `Chip`s with counts, and filter state is stored in the URL.
+5. **The list starts on the first screen.** Keep a summary above a table or list to one short band. At 1440×900 the first rows show, and on phones the ranked rows come right after the filters.
 
 ## Workbenches
+
+- **Panes get their own sizes.** A title inside a list or detail pane is `heading-sm` or smaller. Save `heading-lg` for full-width pages.
 
 - **Cap prose in the content column** at ~70ch, at `leading-normal`.
 - **A side panel** (20 to 22rem) for settings, using the same anatomy for every parameter: label on the left and tabular value on the right, with the control below.
@@ -96,7 +105,7 @@ Peer cards in one row (two settings cards, a row of metric tiles) share a height
 Vesper has no breakpoints; use Tailwind's (640 / 768 / 1024 / 1280) or your own, consistently.
 
 - **At 390px:**
-  - one column and no sideways scroll;
+  - one column and no sideways scroll. Set `grid-cols-1` on a one-column grid: without it, the column grows to its widest row and pushes buttons off the screen;
   - tables become list rows;
   - secondary actions move into an overflow `Menu` (`IconButton` with `Ellipses`);
   - the core object (the grid, the timer, the answer) is on the first screen.
