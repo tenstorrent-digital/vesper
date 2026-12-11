@@ -19,7 +19,7 @@ import { Typography } from "@tenstorrent/vesper/typography";
  * router, go to the link.
  *
  * @example
- * <AppLogo name="Sprout" mark={<SproutMark width={24} height={24} />} href="/sprout/" />
+ * <AppLogo name="Sprout" mark={<SproutMark width={24} height={24} />} href="/examples/sprout" />
  */
 const TENSTORRENT_MARK = <Tenstorrent width={24} height={24} />;
 

@@ -12,6 +12,7 @@ import { Toasts } from "@tenstorrent/vesper/toast";
 import { Typography } from "@tenstorrent/vesper/typography";
 
 import { AppLogo, LogoRow } from "../shared/app-logo";
+import { examplePath } from "../shared/paths";
 import { Initials } from "./components/ui";
 import { PLANS } from "./lib/data";
 import { useRoute, type Page } from "./lib/router";
@@ -145,7 +146,10 @@ function Shell() {
       <aside className="hidden border-r border-vesper-border-tertiary bg-vesper-background-secondary lg:block">
         <div className="sticky top-0 flex h-svh flex-col">
           <LogoRow>
-            <AppLogo name="Tenstorrent Cloud" href="/settings/#/" />
+            <AppLogo
+              name="Tenstorrent Cloud"
+              href={`${examplePath("settings")}#/`}
+            />
           </LogoRow>
           <div className="flex flex-1 flex-col gap-vesper-6 px-vesper-3 pb-vesper-3">
             <div className="flex flex-col px-vesper-2">
@@ -251,7 +255,10 @@ function Shell() {
       {/* phones: a quiet top bar */}
       <header className="sticky top-0 z-10 flex items-center justify-between border-b border-vesper-border-tertiary bg-vesper-background-primary pr-vesper-4 lg:hidden">
         <LogoRow>
-          <AppLogo name="Tenstorrent Cloud" href="/settings/#/" />
+          <AppLogo
+            name="Tenstorrent Cloud"
+            href={`${examplePath("settings")}#/`}
+          />
         </LogoRow>
         <ThemeSwitcher size="sm" />
       </header>

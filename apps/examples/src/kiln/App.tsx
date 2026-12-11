@@ -12,7 +12,7 @@ import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
 import { HowItWorks } from "./components/HowItWorks";
 
-/** keeps the theme picked with ThemeSwitcher across reloads (see index.html) */
+/** keeps the theme picked with ThemeSwitcher across reloads (see `app/(kiln)/layout.tsx`) */
 function usePersistedTheme() {
   const [theme] = useTheme();
   useEffect(() => {

@@ -14,6 +14,8 @@
  */
 import { useSyncExternalStore } from "react";
 
+import { examplePath } from "../../shared/paths";
+
 export type View = "floor" | "waiting" | "reservations" | "night";
 
 export interface Route {
@@ -57,8 +59,8 @@ const notify = () => {
 };
 window.addEventListener("popstate", notify);
 
-/** The examples app serves Host at `/host/`, so every URL the app writes starts there. */
-const BASE = "/host/";
+/** The examples zone serves Host at `/examples/host`, so every URL the app writes starts there. */
+const BASE = examplePath("host");
 
 /** Builds the URL for a route, keeping `now` so a snapshot stays a snapshot. */
 export function hrefFor(route: Partial<Route> & { view: View }): string {

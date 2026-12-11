@@ -34,6 +34,7 @@ import { Typography } from "@tenstorrent/vesper/typography";
 import type { PeerComparison } from "./components/Message";
 
 import { AppLogo } from "../shared/app-logo";
+import { examplePath } from "../shared/paths";
 import { CodeModal } from "./components/CodeModal";
 import { Composer, MOD_KEY } from "./components/Composer";
 import { EmptyState } from "./components/EmptyState";
@@ -596,7 +597,11 @@ export function App() {
       {/* The header is the logo row: 56px tall, with the mark 20px from the window's left edge */}
       <header className="flex h-14 shrink-0 items-center gap-vesper-3 border-b border-vesper-border-tertiary pl-vesper-5 pr-vesper-4">
         <h1>
-          <AppLogo name="Playground" href="/playground/" showName={showName} />
+          <AppLogo
+            name="Playground"
+            href={examplePath("playground")}
+            showName={showName}
+          />
         </h1>
         <Toggle
           size={controlSize}

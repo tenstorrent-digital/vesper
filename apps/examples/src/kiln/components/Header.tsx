@@ -6,6 +6,7 @@ import { Menu as MenuIcon, SocialGitHub } from "@tenstorrent/vesper/icons";
 import { Menu } from "@tenstorrent/vesper/menu";
 
 import { AppLogo } from "../../shared/app-logo";
+import { examplePath } from "../../shared/paths";
 import { LINKS } from "../links";
 import { Container } from "./Layout";
 import { KilnMark } from "./Logo";
@@ -36,7 +37,7 @@ export function Header() {
         <AppLogo
           name="kiln"
           mark={<KilnMark width={24} height={24} />}
-          href="/kiln/"
+          href={examplePath("kiln")}
         />
 
         <nav aria-label="Sections" className="hidden lg:block">

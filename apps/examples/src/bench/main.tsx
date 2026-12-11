@@ -1,11 +1,11 @@
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+"use client";
 
-import "./index.css";
-import { App } from "./App";
+import dynamic from "next/dynamic";
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+// render in the browser only: the router and pages read the URL from `window`,
+// and the pins from `localStorage`
+const Bench = dynamic(() => import("./App").then((module) => module.App), {
+  ssr: false,
+});
+
+export default Bench;

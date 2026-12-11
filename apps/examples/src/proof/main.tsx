@@ -1,15 +1,20 @@
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+"use client";
 
-import "./index.css";
+import dynamic from "next/dynamic";
 
 import { Toasts } from "@tenstorrent/vesper/toast";
 
-import { App } from "./App";
+// render in the browser only: the hash router and the saved state read
+// `window` and `localStorage` as they render
+const App = dynamic(() => import("./App").then((module) => module.App), {
+  ssr: false,
+});
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-    <Toasts />
-  </StrictMode>,
-);
+export default function Proof() {
+  return (
+    <>
+      <App />
+      <Toasts />
+    </>
+  );
+}

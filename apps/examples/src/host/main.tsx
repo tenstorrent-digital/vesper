@@ -1,14 +1,20 @@
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+"use client";
+
+import dynamic from "next/dynamic";
 
 import { Toasts } from "@tenstorrent/vesper/toast";
 
-import { App } from "./App";
-import "./index.css";
+// render in the browser only: the router and store read `window` and
+// `localStorage` as their modules load
+const App = dynamic(() => import("./App").then((module) => module.App), {
+  ssr: false,
+});
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-    <Toasts />
-  </StrictMode>,
-);
+export default function Host() {
+  return (
+    <>
+      <App />
+      <Toasts />
+    </>
+  );
+}

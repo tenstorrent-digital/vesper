@@ -8,7 +8,13 @@ import { Typography } from "@tenstorrent/vesper/typography";
 
 import { AppLogo } from "../../shared/app-logo";
 import { lastCompareHref } from "../lib/compare";
-import { Link, onLinkClick, useLocation, withLens } from "../lib/router";
+import {
+  Link,
+  onLinkClick,
+  useLocation,
+  withBase,
+  withLens,
+} from "../lib/router";
 import { BenchMark } from "./icons";
 
 const NAV = [
@@ -48,7 +54,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <AppLogo
               name="Bench"
               mark={<BenchMark width={24} height={24} />}
-              href="/bench/"
+              href={withBase("/")}
               onClick={(event) => onLinkClick(event, "/")}
             />
           </div>

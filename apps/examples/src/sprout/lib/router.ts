@@ -2,10 +2,13 @@
  * A tiny pushState router for three screens. `?now=` survives navigation, so
  * that a fixed clock doesn't change while someone clicks around.
  *
- * The examples app serves Sprout at `/sprout/`. Routes, links and `navigate()`
- * take the app's own paths (`/plants`), and the browser's URLs add this prefix.
+ * The examples zone serves Sprout at `/examples/sprout`. Routes, links and
+ * `navigate()` take the app's own paths (`/plants`), and the browser's URLs add
+ * this prefix.
  */
 import { type MouseEvent, useSyncExternalStore } from "react";
+
+import { examplePath } from "../../shared/paths";
 
 export type Route =
   | { name: "today" }
@@ -13,12 +16,12 @@ export type Route =
   | { name: "plant"; id: string }
   | { name: "missing" };
 
-const BASE = "/sprout";
+const BASE = examplePath("sprout");
 
-/** The browser path for a path in the app: `/plants` is at `/sprout/plants`, and `/` at `/sprout/`. */
-const withBase = (path: string) => `${BASE}${path}`;
+/** The browser path for a path in the app: `/plants` is at `/examples/sprout/plants`, and `/` at `/examples/sprout`. */
+const withBase = (path: string) => (path === "/" ? BASE : `${BASE}${path}`);
 
-/** The app's path for a browser path: `/sprout/plants/` is `/plants`, and `/sprout` is `/`. */
+/** The app's path for a browser path: `/examples/sprout/plants/` is `/plants`, and `/examples/sprout` is `/`. */
 function appPath(pathname: string): string {
   const path =
     pathname === BASE || pathname.startsWith(`${BASE}/`)

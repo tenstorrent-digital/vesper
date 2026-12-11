@@ -17,6 +17,7 @@ import { addToast } from "@tenstorrent/vesper/toast";
 import { Typography } from "@tenstorrent/vesper/typography";
 
 import { AppLogo } from "../shared/app-logo";
+import { examplePath } from "../shared/paths";
 import { Loaf } from "./components/icons";
 import { demoBake, startBake } from "./lib/bake";
 import { type Formula, type SavedFormula } from "./lib/formula";
@@ -287,7 +288,7 @@ export function App() {
             <AppLogo
               name="Proof"
               mark={<Loaf width={24} height={24} />}
-              href="/proof/#/"
+              href={`${examplePath("proof")}#/`}
             />
           </div>
           <div className="order-last -mx-vesper-4 w-[calc(100%+2*var(--vesper-spacing-4))] overflow-x-auto px-vesper-2 sm:order-none sm:mx-0 sm:w-auto sm:px-0">

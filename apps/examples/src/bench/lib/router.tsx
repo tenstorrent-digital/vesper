@@ -4,18 +4,25 @@ import {
   type MouseEvent,
 } from "react";
 
+import { examplePath } from "../../shared/paths";
+
 /*
- * The app runs at /bench/ in the examples app. Its routes are app paths ("/",
+ * The app runs at /examples/bench in this zone. Its routes are app paths ("/",
  * "/models/qwen-2.5-72b", "/compare?models=…"): the router adds the base when
  * it writes a URL, and removes it when it reads one.
  */
-const BASE = "/bench";
+const BASE = examplePath("bench");
 
-/** the URL of an app path: "/frontier" is at "/bench/frontier" */
-export const withBase = (path: string) =>
-  path.startsWith("/") ? `${BASE}${path}` : path;
+/** the URL of an app path: "/frontier" is at "/examples/bench/frontier", and "/?task=code" at "/examples/bench?task=code" */
+export const withBase = (path: string) => {
+  if (!path.startsWith("/")) return path;
+  // drop the home's trailing slash, also before a query or a hash
+  return /^\/([?#]|$)/.test(path)
+    ? `${BASE}${path.slice(1)}`
+    : `${BASE}${path}`;
+};
 
-/** a URL path as the app path it shows: "/bench/frontier" is "/frontier" */
+/** a URL path as the app path it shows: "/examples/bench/frontier" is "/frontier" */
 const withoutBase = (pathname: string) =>
   pathname === BASE || pathname.startsWith(`${BASE}/`)
     ? pathname.slice(BASE.length) || "/"

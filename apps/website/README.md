@@ -7,7 +7,7 @@
 > Do not run these commands from this folder. Run everything from the **monorepo root** instead.
 
 ```bash
-yarn dev        # docs + storybook + the @tenstorrent/vesper watcher
+yarn dev        # docs + storybook + the examples + the @tenstorrent/vesper watcher
 ```
 
 | Service | URL |
@@ -15,12 +15,18 @@ yarn dev        # docs + storybook + the @tenstorrent/vesper watcher
 | Docs site | [localhost:3000](http://localhost:3000) |
 | Storybook | [localhost:5173](http://localhost:5173) |
 | Storybook (proxied in dev) | [localhost:3000/storybook](http://localhost:3000/storybook) |
+| Examples | [localhost:3001/examples](http://localhost:3001/examples) |
+| Examples (served by the docs site) | [localhost:3000/examples](http://localhost:3000/examples) |
 
 ### Notes
 
 The docs app imports `@tenstorrent/vesper` from its **built output** (`packages/vesper/dist`), not its source. `yarn dev` therefore builds the package first, then keeps it in sync with the `@tenstorrent/vesper#watch` task, so edits under `packages/vesper/src` show up here automatically.
 
 Storybook runs with `--exact-port`, so a process already sitting on port 5173 fails the task instead of silently relocating and breaking the `/storybook` rewrite in [`src/proxy.ts`](./src/proxy.ts).
+
+### Examples
+
+The examples in [`apps/examples`](../examples) are a separate Next.js app, a [zone](https://nextjs.org/docs/app/guides/multi-zones) this site serves at `/examples`. The rewrites in [`next.config.ts`](./next.config.ts) send `/examples/*` to it, at `EXAMPLES_URL`. In dev that's [localhost:3001](http://localhost:3001), and `yarn dev:website` starts it. Deployed, set `EXAMPLES_URL` to where the examples are deployed (see [their README](../examples/README.md#deploy)).
 
 ### Turbopack caching
 

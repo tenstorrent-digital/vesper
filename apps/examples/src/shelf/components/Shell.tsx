@@ -8,6 +8,7 @@ import { addToast } from "@tenstorrent/vesper/toast";
 import { Typography } from "@tenstorrent/vesper/typography";
 
 import { AppLogo, LogoRow } from "../../shared/app-logo";
+import { examplePath } from "../../shared/paths";
 import { href, navigate, type Route } from "../router";
 import { actions, useShelf } from "../store";
 import {
@@ -112,7 +113,7 @@ export function Shell({
           <AppLogo
             name="Shelf"
             mark={<BrandMark width={24} height={24} />}
-            href="/shelf/"
+            href={examplePath("shelf")}
           />
         </LogoRow>
         <div className="flex min-h-0 flex-1 flex-col gap-vesper-1 p-vesper-3">
@@ -179,7 +180,7 @@ export function Shell({
             <AppLogo
               name="Shelf"
               mark={<BrandMark width={24} height={24} />}
-              href="/shelf/"
+              href={examplePath("shelf")}
             />
           </LogoRow>
           <Menu

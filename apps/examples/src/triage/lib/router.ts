@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 
+import { examplePath } from "../../shared/paths";
+
 export const VIEWS = [
   "queue",
   "mine",
@@ -14,24 +16,24 @@ export type Route =
   | { page: "inbox"; view: ViewId; id: string | null }
   | { page: "health" };
 
-/** Triage runs at `/triage/` in the examples app, and every path in it starts there */
-const BASE = "/triage";
+/** Triage runs at `/examples/triage` in the examples zone, and every path in it starts there */
+const BASE = examplePath("triage");
 
-/** a path in the app as a URL path: `appPath("/health")` is `/triage/health` */
+/** a path in the app as a URL path: `appPath("/health")` is `/examples/triage/health`, and `appPath("/")` is `/examples/triage` */
 export function appPath(path: string) {
-  return `${BASE}${path}`;
+  return path === "/" ? BASE : `${BASE}${path}`;
 }
 
 export const HEALTH_PATH = appPath("/health");
 
-/** the app's part of a URL path: `/triage/queue/c-1042` is `/queue/c-1042` */
+/** the app's part of a URL path: `/examples/triage/queue/c-1042` is `/queue/c-1042` */
 function inApp(pathname: string) {
   return pathname === BASE || pathname.startsWith(`${BASE}/`)
     ? pathname.slice(BASE.length) || "/"
     : pathname;
 }
 
-/** the app's home, `/triage/`, which opens the queue */
+/** the app's home, `/examples/triage`, which opens the queue */
 export function isHome(pathname: string) {
   return inApp(pathname) === "/";
 }

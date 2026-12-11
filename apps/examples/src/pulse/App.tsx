@@ -18,6 +18,7 @@ import { Tooltip } from "@tenstorrent/vesper/tooltip";
 import { Typography } from "@tenstorrent/vesper/typography";
 
 import { AppLogo } from "../shared/app-logo";
+import { examplePath } from "../shared/paths";
 import { KeyboardIcon, ShuffleIcon } from "./components/icons";
 import { ShortcutsModal } from "./components/ShortcutsModal";
 import { StepGrid } from "./components/StepGrid";
@@ -345,7 +346,11 @@ export function App() {
       <header className="flex h-vesper-14 items-center justify-between gap-vesper-4">
         {/* the app's name is the page's title */}
         <h1 translate="no">
-          <AppLogo name="Pulse" mark={<Logo beat={beat} />} href="/pulse/" />
+          <AppLogo
+            name="Pulse"
+            mark={<Logo beat={beat} />}
+            href={examplePath("pulse")}
+          />
         </h1>
         <div className="flex items-center gap-vesper-2">
           <Tooltip content="Keyboard shortcuts (?)">

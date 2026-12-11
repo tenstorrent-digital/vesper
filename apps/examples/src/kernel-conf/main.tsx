@@ -1,11 +1,11 @@
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+"use client";
 
-import "./index.css";
-import { App } from "./App";
+import dynamic from "next/dynamic";
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+// render in the browser only: the router, clock and saved sessions read
+// `window` and `localStorage`
+const KernelConf = dynamic(() => import("./App").then((module) => module.App), {
+  ssr: false,
+});
+
+export default KernelConf;
