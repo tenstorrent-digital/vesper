@@ -1,0 +1,144 @@
+@import "tailwindcss" source(none);
+@import "@tenstorrent/vesper/tailwind.css";
+@import "./base.css";
+
+@source "./";
+@source "../shared/";
+
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+}
+
+/* rows in lists and tables that act as click targets */
+@media (hover: hover) and (pointer: fine) {
+  .row-hover:hover > td,
+  .row-hover:hover > th,
+  .row-hover:hover {
+    background-color: var(--vesper-color-state-neutral-hover);
+  }
+}
+
+/*
+ * Vesper's Table is a filled, zebra-striped panel. Inside an outlined panel the
+ * table drops its fill and zebra stripes, and hairlines separate its rows.
+ */
+.table-plain {
+  width: 100%;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.table-plain thead th {
+  padding: var(--vesper-spacing-3) var(--vesper-spacing-4);
+  background-image: none;
+  border-bottom: var(--vesper-border-width-base) solid
+    var(--vesper-color-border-tertiary);
+  white-space: nowrap;
+}
+.table-plain tbody tr > :is(td, th) {
+  padding: var(--vesper-spacing-3) var(--vesper-spacing-4);
+  background-color: transparent;
+  border-radius: 0;
+  vertical-align: middle;
+  transition: background-color var(--vesper-transition-duration-fast)
+    var(--ease-out);
+}
+.table-plain tbody tr + tr > :is(td, th) {
+  border-top: var(--vesper-border-width-base) solid
+    var(--vesper-color-border-tertiary);
+}
+.table-plain tbody tr:last-child > :is(td, th) {
+  padding-bottom: var(--vesper-spacing-3);
+}
+
+/* small text controls get a 40px hit area on touch screens without changing their look */
+@media (pointer: coarse) {
+  .hit-area {
+    position: relative;
+  }
+  .hit-area::before {
+    content: "";
+    position: absolute;
+    inset: -12px -8px;
+  }
+}
+
+/* phones: lift the toast stack above the bottom tab bar */
+@media (max-width: 1023px) {
+  .vesper-toasts-container {
+    bottom: calc(4.5rem + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+/* signature moment: the secret is revealed once, a mask sweeping off it left to right */
+.secret-mask {
+  transform-origin: right center;
+  transform: scaleX(0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .secret-mask {
+    animation: secret-sweep 820ms var(--ease-out) 120ms both;
+  }
+  .secret-text {
+    animation: secret-fade 500ms var(--ease-out) 120ms both;
+  }
+  .row-settle > td,
+  .row-settle > th,
+  .row-settle-li {
+    animation: row-settle 1600ms var(--ease-out) both;
+  }
+  /* the heartbeat: today's point on the spend line breathes */
+  .live-dot::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 9999px;
+    border: 1px solid var(--live-color, var(--vesper-color-icon-primary));
+    animation: live-ring 2400ms var(--ease-out) infinite;
+  }
+}
+@keyframes live-ring {
+  from {
+    opacity: 0.5;
+    transform: scale(0.6);
+  }
+  70%,
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+@keyframes secret-sweep {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+@keyframes secret-fade {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes row-settle {
+  from {
+    background-color: var(--vesper-color-background-accent-subtle);
+  }
+}
+
+/* icon swap: copy → check */
+.icon-swap {
+  animation: icon-swap 150ms var(--ease-out) both;
+}
+@keyframes icon-swap {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}

@@ -1,0 +1,122 @@
+@import "tailwindcss" source(none);
+@import "@tenstorrent/vesper/tailwind.css";
+
+@source "./";
+@source "../shared/";
+
+@theme {
+  /* Kiln's heat ramp: only used in the logo mark */
+  --color-heat-1: var(--vesper-color-yellow-400);
+  --color-heat-2: var(--vesper-color-amber-500);
+  --color-heat-3: var(--vesper-color-red-400);
+
+  /* the one entrance on the page: a strong ease-out */
+  --ease-sweep: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: var(--vesper-spacing-20);
+    background: var(--vesper-color-background-primary);
+    color: var(--vesper-color-text-primary);
+    font-family: var(--vesper-font-sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    color-scheme: light dark;
+  }
+
+  @media (pointer: fine) {
+    html {
+      overscroll-behavior: none;
+    }
+  }
+
+  html[data-vesper-theme="light"] {
+    color-scheme: light;
+  }
+
+  html[data-vesper-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  ::selection {
+    background: var(--vesper-color-background-brand-yellow-subtle);
+    color: var(--vesper-color-text-primary);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/*
+ * TextButtons are as tall as their text (about 14px). This invisible layer
+ * extends the tap area to 30px without moving the hover underline.
+ */
+.tap-area {
+  position: relative;
+}
+
+.tap-area::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--vesper-spacing-2) * -1) 0;
+}
+
+/*
+ * Fluid sizes for Vesper's display and heading styles. The variant keeps its
+ * weight, leading and tracking (and so its voice); only the size scales, from
+ * the phone size up to the variant's own size.
+ */
+.type-fluid-display {
+  font-size: clamp(2.5rem, 1.5rem + 4.5vw, 4.5rem); /* display-lg at the top */
+}
+
+.type-fluid-section {
+  font-size: clamp(2rem, 1.6rem + 1.6vw, 2.5rem); /* heading-xl at the top */
+}
+
+.type-fluid-cta {
+  font-size: clamp(2.25rem, 1.9rem + 1.6vw, 3rem); /* heading-2xl at the top */
+}
+
+/*
+ * The page has one motion moment, when trace bars sweep in once, left to right
+ * and chip by chip. Each bar's delay comes from `--sweep-delay` (set inline).
+ */
+@keyframes bar-sweep {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--vesper-spacing-2) * -1)) scaleX(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.trace-bar-sweep {
+  transform-origin: left center;
+  animation: bar-sweep var(--vesper-transition-duration-slow) var(--ease-sweep)
+    both;
+  animation-delay: var(--sweep-delay, 0ms);
+}
+
+/* before the viewer scrolls into view, bars wait at the start of the sweep */
+.trace-bar-waiting {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trace-bar-sweep {
+    animation: none;
+  }
+
+  .trace-bar-waiting {
+    opacity: 1;
+  }
+}

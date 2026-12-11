@@ -1,0 +1,177 @@
+@import "tailwindcss" source(none);
+@import "@tenstorrent/vesper/tailwind.css";
+@import "./styles/base.css";
+
+@source "./";
+@source "../shared/";
+
+/*
+ * Sprout's own classes live in the components layer with Vesper's, so
+ * Tailwind's utilities still win over them.
+ */
+@layer components {
+  /* rows */
+
+  /* a row whose name is the link: the link's hit area covers the whole row */
+  .row {
+    position: relative;
+    transition: background-color
+      calc(var(--vesper-transition-duration-fast) * 0.6) var(--ease-out);
+  }
+  .row-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .row-link:focus-visible {
+    outline: none;
+  }
+  .row:has(.row-link:focus-visible) {
+    box-shadow: var(--vesper-shadow-focus-ring);
+    border-radius: var(--vesper-radius-2);
+  }
+  /* lists of bleeding rows (hover reaches past the text): dividers stay on
+     the content edges */
+  .rows > .row + .row::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: var(--vesper-spacing-3);
+    right: var(--vesper-spacing-3);
+    border-top: var(--vesper-border-width-base) solid
+      var(--vesper-color-border-tertiary);
+  }
+
+  /* controls in a linked row stack above the link's hit area */
+  .row-action {
+    position: relative;
+    z-index: 1;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .row:has(.row-link):hover {
+      background: var(--vesper-color-state-neutral-hover);
+      transition-duration: var(--vesper-transition-duration-fast);
+    }
+  }
+
+  /* nav items in the header */
+  .nav-item {
+    transition:
+      background-color var(--vesper-transition-duration-fast) var(--ease-out),
+      color var(--vesper-transition-duration-fast) var(--ease-out);
+  }
+  .nav-item:focus-visible {
+    outline: none;
+    box-shadow: var(--vesper-shadow-focus-ring);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nav-item:not([aria-current="page"]):hover {
+      color: var(--vesper-color-text-primary);
+      background: var(--vesper-color-state-neutral-hover);
+    }
+  }
+
+  /* plant tiles: identity and water left */
+
+  /* past due: the tile is hatched amber (dry) */
+  .tile-dry {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      color-mix(
+          in srgb,
+          var(--vesper-color-background-warning-base) 60%,
+          transparent
+        )
+        0 1px,
+      transparent 1px 5px
+    );
+  }
+
+  /* the signature moment: a watered tile refills from the bottom, flashes the
+     accent and settles to neutral. Under reduced motion it flashes without
+     rising. */
+  .tile-refill {
+    animation: tile-settle 1.6s var(--ease-out) 0.5s backwards;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .tile-refill {
+      transform-origin: bottom center;
+      animation:
+        tile-refill var(--vesper-transition-duration-slow) var(--ease-out)
+          backwards,
+        tile-settle 1.6s var(--ease-out) 0.5s backwards;
+    }
+  }
+  @keyframes tile-refill {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @keyframes tile-settle {
+    from {
+      background-color: var(--vesper-color-background-accent-base);
+    }
+  }
+
+  /* row tools (remove a log or a note): shown on hover and focus where there's
+     a pointer, always on touch */
+  @media (hover: hover) and (pointer: fine) {
+    .row-tool {
+      opacity: 0;
+      transition: opacity calc(var(--vesper-transition-duration-fast) * 0.6)
+        var(--ease-out);
+    }
+    .row:hover .row-tool,
+    .row:focus-within .row-tool {
+      opacity: 1;
+      transition-duration: var(--vesper-transition-duration-fast);
+    }
+  }
+
+  /* history drawing */
+
+  .mark-button {
+    cursor: pointer;
+  }
+  .mark-button:focus-visible {
+    outline: none;
+  }
+  .mark-button:focus-visible .mark-focus {
+    stroke: var(--vesper-color-border-focus);
+    stroke-width: 3px;
+  }
+
+  /* phones */
+
+  /* a short Modal rises from the bottom on phones, under the thumb */
+  @media (max-width: 639px) {
+    .sheet-on-phone {
+      inset: auto 0 0;
+      margin: 0;
+      width: 100%;
+      max-width: 100%;
+    }
+    .sheet-on-phone > div {
+      width: 100% !important; /* overrides the width prop's inline style */
+      max-width: 100%;
+      border-bottom: 0;
+      border-radius: var(--vesper-radius-4) var(--vesper-radius-4) 0 0;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+  }
+
+  /* the sticky action bar on a plant's page: lift the toast stack above it */
+  @media (max-width: 1023px) {
+    body:has(.dock) .vesper-toasts-container {
+      bottom: calc(var(--vesper-spacing-16) + env(safe-area-inset-bottom));
+    }
+  }
+
+  /* press feedback on custom pressables */
+  .pressable {
+    transition: transform var(--vesper-transition-duration-fast) var(--ease-out);
+  }
+  .pressable:active {
+    transform: scale(0.97);
+  }
+}

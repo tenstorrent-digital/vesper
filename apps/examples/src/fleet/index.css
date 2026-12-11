@@ -1,0 +1,242 @@
+@import "tailwindcss" source(none);
+@import "@tenstorrent/vesper/tailwind.css";
+
+@source "./";
+@source "../shared/";
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-tap-highlight-color: transparent;
+    @variant vesper-dark {
+      color-scheme: dark;
+    }
+  }
+
+  @media (pointer: fine) {
+    html {
+      overscroll-behavior-y: none;
+    }
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--vesper-font-sans);
+    background: var(--vesper-color-background-secondary);
+    color: var(--vesper-color-text-primary);
+    -webkit-font-smoothing: antialiased;
+    /* Live numbers must not jitter as digits change. */
+    font-variant-numeric: tabular-nums;
+    touch-action: manipulation;
+  }
+
+  /* Contain the app's own stacking so Vesper's portalled popups (Menu, Select,
+     Tooltip have no z-index) always paint above sticky headers and bars. */
+  #root {
+    isolation: isolate;
+  }
+
+  /* Real inline links: the only text that gets the accent color. */
+  a.fleet-link {
+    color: var(--vesper-color-text-link-default);
+    text-decoration: none;
+  }
+  a.fleet-link:hover {
+    color: var(--vesper-color-text-link-hover);
+    text-decoration: underline;
+  }
+  a.fleet-link:focus-visible {
+    outline: none;
+    border-radius: var(--vesper-radius-half);
+    box-shadow: var(--vesper-shadow-focus-ring);
+  }
+}
+
+@layer components {
+  /* Tables */
+
+  /* Horizontal scroll on narrow screens; at full width the wrapper stops being a
+     scroll container so the sticky header can stick to the page. */
+  .fleet-scroll {
+    overflow-x: auto;
+  }
+  .fleet-scroll > .fleet-table {
+    min-width: 66rem;
+  }
+  @media (min-width: 85rem) {
+    .fleet-scroll {
+      overflow-x: visible;
+    }
+    .fleet-scroll > .fleet-table {
+      min-width: 0;
+    }
+  }
+
+  .fleet-table {
+    width: 100%;
+  }
+  .fleet-table :is(td, th),
+  .fleet-table :is(td, th) .vesper-typography {
+    white-space: nowrap;
+  }
+  .fleet-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding-top: var(--vesper-spacing-3);
+    /* only the color, since Vesper draws the header divider with `background-image` */
+    background-color: var(--vesper-color-background-secondary);
+  }
+  .fleet-table tbody td,
+  .fleet-table tbody th {
+    padding-top: var(--vesper-spacing-2);
+    padding-bottom: var(--vesper-spacing-2);
+    vertical-align: middle;
+  }
+  .fleet-table tbody tr {
+    scroll-margin-top: var(--vesper-spacing-12);
+    scroll-margin-bottom: var(--vesper-spacing-20);
+  }
+  .fleet-table .fleet-num {
+    text-align: right;
+  }
+
+  /* Whole-row targets */
+  .fleet-table tbody tr[data-clickable] {
+    cursor: pointer;
+  }
+  .fleet-table tbody tr[data-clickable]:hover > :is(td, th) {
+    background-color: var(--vesper-color-state-neutral-hover);
+  }
+  .fleet-table tbody tr[data-clickable]:has(.fleet-row-link:focus-visible) {
+    outline: var(--vesper-outline-width-strong) solid
+      var(--vesper-color-border-focus);
+    outline-offset: calc(-1 * var(--vesper-outline-width-strong));
+  }
+  /* j/k keyboard cursor */
+  .fleet-table tbody tr[data-cursor] > :is(td, th) {
+    background-color: var(--vesper-color-tint-neutral-200);
+  }
+  .fleet-table tbody tr[data-cursor] > :is(td, th):first-child {
+    box-shadow: inset var(--vesper-border-width-strong) 0 0
+      var(--vesper-color-border-accent-base);
+  }
+
+  /* Identifier links inside a clickable row: the row is the target. */
+  .fleet-row-link {
+    color: inherit;
+    text-decoration: none;
+    outline: none;
+  }
+  .fleet-row-link:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--vesper-color-border-secondary);
+  }
+
+  /* List items that are links from edge to edge */
+  .fleet-item {
+    position: relative;
+    transition: background-color var(--vesper-transition-duration-fast) ease-out;
+  }
+  .fleet-item:hover {
+    background-color: var(--vesper-color-state-neutral-hover);
+  }
+  .fleet-item:has(.fleet-stretch:focus-visible) {
+    outline: var(--vesper-outline-width-strong) solid
+      var(--vesper-color-border-focus);
+    outline-offset: calc(-1 * var(--vesper-outline-width-strong));
+  }
+  .fleet-stretch {
+    color: inherit;
+    text-decoration: none;
+    outline: none;
+  }
+  .fleet-stretch::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  /* Small text links get a touch-sized hit area without changing layout. */
+  .fleet-hit {
+    position: relative;
+  }
+  .fleet-hit::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--vesper-spacing-3)) calc(-1 * var(--vesper-spacing-2));
+  }
+
+  /* controls that sit on top of a stretched link */
+  .fleet-above {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Fleet map */
+  .fleet-hatch-error {
+    background-image: repeating-linear-gradient(
+      135deg,
+      var(--vesper-color-background-error-base) 0 2px,
+      var(--vesper-color-background-error-subtle) 2px 5px
+    );
+  }
+  .fleet-hatch {
+    background-image: repeating-linear-gradient(
+      135deg,
+      var(--vesper-color-tint-neutral-300) 0 2px,
+      transparent 2px 6px
+    );
+  }
+
+  /* One-time highlight when something changes state */
+  @keyframes fleet-flash {
+    from {
+      background-color: var(--fleet-flash);
+    }
+  }
+  .fleet-flash:not(tr),
+  tr.fleet-flash > :is(td, th) {
+    animation: fleet-flash 600ms ease-out;
+  }
+  .fleet-flash-error {
+    --fleet-flash: var(--vesper-color-background-error-subtle);
+  }
+  .fleet-flash-warning {
+    --fleet-flash: var(--vesper-color-background-warning-subtle);
+  }
+  .fleet-flash-success {
+    --fleet-flash: var(--vesper-color-background-success-subtle);
+  }
+  .fleet-flash-info {
+    --fleet-flash: var(--vesper-color-background-info-subtle);
+  }
+
+  .fleet-kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--vesper-spacing-5);
+    height: var(--vesper-spacing-5);
+    padding: 0 var(--vesper-spacing-1);
+    border: var(--vesper-border-width-base) solid
+      var(--vesper-color-border-secondary);
+    border-bottom-width: var(--vesper-border-width-strong);
+    border-radius: var(--vesper-radius-1);
+    background: var(--vesper-color-background-primary);
+    color: var(--vesper-color-text-secondary);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fleet-flash:not(tr),
+  tr.fleet-flash > :is(td, th) {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}

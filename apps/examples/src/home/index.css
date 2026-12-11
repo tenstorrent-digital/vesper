@@ -1,0 +1,6 @@
+@import "tailwindcss" source(none);
+@import "@tenstorrent/vesper/tailwind.css";
+@import "../shared/base.css";
+
+@source "./";
+@source "../shared/";
