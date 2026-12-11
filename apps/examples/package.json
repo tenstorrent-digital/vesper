@@ -1,0 +1,33 @@
+{
+  "name": "examples",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Example apps built with Vesper and its design skill, served at /examples on the docs site as a Next.js zone",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3001",
+    "build": "next build",
+    "start": "next start --port 3001",
+    "clean": "npx --yes rimraf .next",
+    "lint": "next typegen && oxlint .",
+    "lint:fix": "next typegen && oxlint --fix .",
+    "check-types": "next typegen && tsc --noEmit --incremental false"
+  },
+  "dependencies": {
+    "@repo/oxlint-config": "*",
+    "@tenstorrent/vesper": "*",
+    "next": "^16.4.6",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "oxlint": "^1.82.0",
+    "oxlint-tsgolint": "^7.0.2001",
+    "postcss": "^8.5.15",
+    "tailwindcss": "^4.3.0",
+    "typescript": "^7.0.2"
+  }
+}

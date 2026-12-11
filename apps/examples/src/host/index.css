@@ -1,0 +1,366 @@
+@import "tailwindcss" source(none);
+@import "@tenstorrent/vesper/tailwind.css";
+@import "./styles/base.css";
+
+@source "./";
+@source "../shared/";
+
+/*
+ * App styles live in the components layer, next to Vesper's, so Tailwind's
+ * utilities still win over them.
+ */
+@layer components {
+  /* shell */
+
+  .app-nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--vesper-spacing-10);
+    padding: 0 var(--vesper-spacing-4);
+    border-radius: var(--vesper-radius-2);
+    color: var(--vesper-color-text-secondary);
+    text-decoration: none;
+    transition:
+      background-color var(--vesper-transition-duration-fast) var(--ease-out),
+      color var(--vesper-transition-duration-fast) var(--ease-out);
+  }
+  .app-nav-link[aria-current="page"] {
+    background: var(--vesper-color-tint-neutral-200);
+    color: var(--vesper-color-text-primary);
+  }
+  .app-nav-link:focus-visible {
+    outline: none;
+    box-shadow: var(--vesper-shadow-focus-ring);
+  }
+
+  .tab-bar-link {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--vesper-spacing-1);
+    min-height: var(--vesper-spacing-14);
+    color: var(--vesper-color-text-tertiary);
+    text-decoration: none;
+  }
+  .tab-bar-link[aria-current="page"] {
+    color: var(--vesper-color-text-primary);
+  }
+  .tab-bar-link:focus-visible {
+    outline: none;
+    box-shadow: inset var(--vesper-shadow-focus-ring);
+  }
+
+  /* toasts sit above the phone's tab bar, and over the queue (not the floor) on a tablet */
+  @media (max-width: 1023px) {
+    .vesper-toasts-container {
+      bottom: calc(var(--vesper-spacing-16) + env(safe-area-inset-bottom));
+    }
+  }
+  /* on a tablet, toasts sit at the floor's bottom-left, over its key, clear of the queue's rows */
+  @media (min-width: 1024px) {
+    .vesper-toasts-container {
+      left: 23rem;
+      right: auto;
+    }
+  }
+  @media (min-width: 1280px) {
+    .vesper-toasts-container {
+      left: 25rem;
+    }
+  }
+
+  /* rows: the whole row is the target, hover only where there's a hover */
+
+  .row {
+    position: relative;
+    transition: background-color var(--vesper-transition-duration-fast)
+      var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .row:hover {
+      background: var(--vesper-color-state-neutral-hover);
+    }
+  }
+  .row:active {
+    background: var(--vesper-color-state-neutral-active);
+  }
+  .row[aria-current="true"] {
+    background: var(--vesper-color-tint-neutral-200);
+  }
+  .row-link {
+    all: unset;
+    cursor: pointer;
+    min-width: 0;
+  }
+  .row-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .row-link:focus-visible::after {
+    box-shadow: inset var(--vesper-shadow-focus-ring);
+  }
+  .row-lift {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* the floor plan */
+
+  .floor {
+    /* one fill for "people at the table"; how much of the table it fills is the meal stage */
+    --level-fill: var(--vesper-color-stone-400);
+    --seat-filled: var(--vesper-color-stone-500);
+    --paper: var(--vesper-color-background-primary);
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .floor-room {
+    fill: var(--vesper-color-background-primary);
+    fill-opacity: 0.55;
+    stroke: var(--vesper-color-border-secondary);
+    stroke-width: 1;
+  }
+  .floor-room-label {
+    font: 400 11px/1 var(--vesper-font-mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    fill: var(--vesper-color-text-tertiary);
+  }
+  .floor-counter {
+    fill: var(--vesper-color-tint-neutral-300);
+  }
+  .floor-table {
+    cursor: pointer;
+    outline: none;
+    transition: opacity var(--vesper-transition-duration-fast) var(--ease-out);
+  }
+  .floor-table[data-dim="true"] {
+    opacity: 0.3;
+  }
+  .floor-hit {
+    fill: transparent;
+  }
+  .floor-body {
+    fill: var(--paper);
+  }
+  .floor-level {
+    fill: var(--level-fill);
+    transform-box: fill-box;
+    transform-origin: bottom;
+  }
+  .floor-outline {
+    fill: none;
+    stroke: var(--level-fill);
+    stroke-width: 1;
+  }
+  .floor-table[data-status="free"] .floor-outline {
+    stroke: var(--vesper-color-icon-tertiary);
+    stroke-width: 1.5;
+  }
+  .floor-table[data-status="held"] .floor-outline {
+    stroke: var(--vesper-color-border-strong);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+  }
+  .floor-table[data-status="clearing"] .floor-outline {
+    stroke: var(--vesper-color-border-primary);
+  }
+  .floor-table[data-late="true"] .floor-outline {
+    stroke: var(--vesper-color-border-warning-base);
+    stroke-width: 2.5;
+    stroke-dasharray: none;
+  }
+  .floor-seat {
+    fill: var(--paper);
+    stroke: var(--vesper-color-border-secondary);
+    stroke-width: 1;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .floor-seat[data-filled="true"] {
+    fill: var(--seat-filled);
+    stroke: var(--seat-filled);
+  }
+  .floor-number {
+    font: 500 15px/1 var(--vesper-font-sans);
+    fill: var(--vesper-color-text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+  .floor-meta {
+    font: 400 12px/1 var(--vesper-font-sans);
+    fill: var(--vesper-color-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .floor-kept {
+    font-size: 11px;
+    fill: var(--vesper-color-text-secondary);
+  }
+  .floor-pair-link {
+    stroke: var(--vesper-color-icon-tertiary);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  .floor-plate {
+    fill: var(--paper);
+    fill-opacity: 0.92;
+  }
+  .floor-meta[data-tone="soon"] {
+    font-weight: 500;
+    fill: var(--vesper-color-text-primary);
+  }
+  .floor-meta[data-tone="late"],
+  .floor-meta[data-tone="after"] {
+    font-weight: 500;
+    fill: var(--vesper-color-text-warning);
+  }
+  .floor-allergy {
+    fill: var(--vesper-color-icon-primary);
+  }
+  .floor-ring {
+    fill: none;
+    stroke: var(--vesper-color-border-strong);
+    stroke-width: 2;
+    opacity: 0;
+  }
+  .floor-table[data-selected="true"] .floor-ring,
+  .floor-ring-pair {
+    opacity: 1;
+  }
+  .floor-ring-pair {
+    pointer-events: none;
+  }
+  .floor-focus {
+    fill: none;
+    stroke: var(--vesper-color-border-focus);
+    stroke-width: 3;
+    opacity: 0;
+  }
+  .floor-table:focus-visible .floor-focus {
+    opacity: 1;
+  }
+  .floor-hatch-line {
+    stroke: var(--vesper-color-stone-500);
+    stroke-width: 1.5;
+  }
+
+  /*
+   * legend swatches and phone tiles use the same marks as the floor: an
+   * outline, and a fill whose height is the meal stage
+   */
+  .swatch {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    border: 1px solid var(--vesper-color-stone-400);
+    background: linear-gradient(
+      to top,
+      var(--vesper-color-stone-400) var(--level, 0%),
+      var(--vesper-color-background-primary) var(--level, 0%)
+    );
+  }
+  .swatch[data-status="free"] {
+    border: 1.5px solid var(--vesper-color-icon-tertiary);
+  }
+  .swatch[data-status="seated"],
+  .tile[data-status="seated"] {
+    --level: 100%;
+  }
+  .swatch[data-status="ordered"],
+  .tile[data-status="ordered"] {
+    --level: 66.7%;
+  }
+  .swatch[data-status="dessert"],
+  .tile[data-status="dessert"] {
+    --level: 33.3%;
+  }
+  .swatch[data-status="clearing"],
+  .tile[data-status="clearing"] {
+    background:
+      repeating-linear-gradient(
+        135deg,
+        var(--vesper-color-stone-500) 0 1.5px,
+        transparent 1.5px 5px
+      ),
+      var(--vesper-color-background-primary);
+    border-color: var(--vesper-color-border-primary);
+  }
+  .swatch[data-status="held"] {
+    border: 1.5px dashed var(--vesper-color-border-strong);
+  }
+  .swatch[data-status="late"] {
+    background: transparent;
+    border: 2px solid var(--vesper-color-border-warning-base);
+  }
+
+  /* phone tiles, one per table; the fill stays below the number row */
+  .tile {
+    border: 1px solid var(--vesper-color-stone-400);
+    border-radius: var(--vesper-radius-2);
+    background: linear-gradient(
+      to top,
+      var(--vesper-color-stone-400) calc(var(--level, 0%) * 0.55),
+      var(--vesper-color-background-primary) calc(var(--level, 0%) * 0.55)
+    );
+  }
+  .tile[data-status="free"] {
+    border: 1.5px solid var(--vesper-color-icon-tertiary);
+  }
+  .tile[data-status="held"] {
+    border: 1.5px dashed var(--vesper-color-border-strong);
+  }
+  .tile[data-late="true"] {
+    border: 2px solid var(--vesper-color-border-warning-base);
+  }
+
+  /* motion */
+
+  .pressable {
+    transition: transform var(--vesper-transition-duration-fast) var(--ease-out);
+  }
+  .pressable:active {
+    transform: scale(0.97);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* the signature moment: a seated party settles into its table, chair by chair */
+    .floor-table[data-settling="true"] .floor-level {
+      animation: settle-level 600ms var(--ease-out) backwards;
+    }
+    .floor-table[data-settling="true"] .floor-seat[data-filled="true"] {
+      animation: settle-seat 360ms var(--ease-out) backwards;
+      animation-delay: calc(120ms + var(--i) * 50ms);
+    }
+  }
+  @keyframes settle-level {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @keyframes settle-seat {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+  }
+  /* a short Modal rises from the bottom on phones */
+  @media (max-width: 639px) {
+    .sheet-on-phone {
+      inset: auto 0 0;
+      margin: 0;
+      width: 100%;
+      max-width: 100%;
+    }
+    .sheet-on-phone > div {
+      width: 100% !important;
+      max-width: 100%;
+      border-bottom: 0;
+      border-radius: var(--vesper-radius-4) var(--vesper-radius-4) 0 0;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+  }
+}

@@ -1,0 +1,225 @@
+@import "tailwindcss" source(none);
+@import "@tenstorrent/vesper/tailwind.css";
+@import "./base.css";
+
+@source "./";
+@source "../shared/";
+
+/* genre colors: one categorical family per genre, at one step per theme */
+:root {
+  --genre-fiction: var(--vesper-color-sky-500);
+  --genre-sff: var(--vesper-color-purple-500);
+  --genre-crime: var(--vesper-color-pink-500);
+  --genre-history: var(--vesper-color-yellow-500);
+  --genre-science: var(--vesper-color-mint-500);
+  --genre-essays: color-mix(
+    in oklab,
+    var(--vesper-color-sky-500) 30%,
+    var(--vesper-color-stone-600)
+  );
+  /* the paper band on generated covers and spines */
+  --cover-paper: var(--vesper-color-yellow-0);
+  --cover-ink: var(--vesper-color-text-primary);
+  --cover-ink-2: var(--vesper-color-text-secondary);
+  --tabbar-height: 0px;
+}
+:root[data-vesper-theme="dark"] {
+  /* in the dark, genres step down in chroma so covers don't glare */
+  --genre-fiction: color-mix(
+    in oklab,
+    var(--vesper-color-sky-500) 88%,
+    var(--vesper-color-static-black)
+  );
+  --genre-sff: color-mix(
+    in oklab,
+    var(--vesper-color-purple-500) 88%,
+    var(--vesper-color-static-black)
+  );
+  --genre-crime: color-mix(
+    in oklab,
+    var(--vesper-color-pink-500) 88%,
+    var(--vesper-color-static-black)
+  );
+  --genre-history: color-mix(
+    in oklab,
+    var(--vesper-color-yellow-400) 88%,
+    var(--vesper-color-static-black)
+  );
+  --genre-science: color-mix(
+    in oklab,
+    var(--vesper-color-mint-400) 88%,
+    var(--vesper-color-static-black)
+  );
+  --genre-essays: color-mix(
+    in oklab,
+    var(--vesper-color-sky-500) 30%,
+    var(--vesper-color-stone-600)
+  );
+  /* a dimmed, warm sand: still paper, without glare */
+  --cover-paper: color-mix(
+    in oklab,
+    var(--vesper-color-yellow-900) 72%,
+    var(--vesper-color-static-black)
+  );
+  --cover-ink: var(--vesper-color-static-black);
+  --cover-ink-2: color-mix(
+    in srgb,
+    var(--vesper-color-static-black) 72%,
+    transparent
+  );
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-vesper-theme="light"]) {
+    /* in the dark, genres step down in chroma so covers don't glare */
+    --genre-fiction: color-mix(
+      in oklab,
+      var(--vesper-color-sky-500) 88%,
+      var(--vesper-color-static-black)
+    );
+    --genre-sff: color-mix(
+      in oklab,
+      var(--vesper-color-purple-500) 88%,
+      var(--vesper-color-static-black)
+    );
+    --genre-crime: color-mix(
+      in oklab,
+      var(--vesper-color-pink-500) 88%,
+      var(--vesper-color-static-black)
+    );
+    --genre-history: color-mix(
+      in oklab,
+      var(--vesper-color-yellow-400) 88%,
+      var(--vesper-color-static-black)
+    );
+    --genre-science: color-mix(
+      in oklab,
+      var(--vesper-color-mint-400) 88%,
+      var(--vesper-color-static-black)
+    );
+    --genre-essays: color-mix(
+      in oklab,
+      var(--vesper-color-sky-500) 30%,
+      var(--vesper-color-stone-600)
+    );
+    /* a dimmed, warm sand: still paper, without glare */
+    --cover-paper: color-mix(
+      in oklab,
+      var(--vesper-color-yellow-900) 72%,
+      var(--vesper-color-static-black)
+    );
+    --cover-ink: var(--vesper-color-static-black);
+    --cover-ink-2: color-mix(
+      in srgb,
+      var(--vesper-color-static-black) 72%,
+      transparent
+    );
+  }
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --tabbar-height: calc(3.75rem + env(safe-area-inset-bottom));
+  }
+  /* keep toasts above the tab bar and the sticky action bar */
+  .vesper-toasts-container {
+    bottom: calc(var(--tabbar-height) + 4.5rem) !important;
+  }
+}
+
+.pressable {
+  transition: transform var(--vesper-transition-duration-fast) var(--ease-out);
+}
+.pressable:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row-hover {
+    transition: background-color
+      calc(var(--vesper-transition-duration-fast) * 0.6) var(--ease-out);
+  }
+  .row-hover:hover {
+    background: var(--vesper-color-state-neutral-hover);
+    transition-duration: var(--vesper-transition-duration-fast);
+  }
+}
+
+.focus-ring:focus-visible {
+  outline: none;
+  box-shadow: var(--vesper-shadow-focus-ring);
+}
+
+/* the year's shelf: spines settle onto the shelf once per page load */
+@media (prefers-reduced-motion: no-preference) {
+  .spine-enter {
+    animation: spine-rise 320ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 16ms);
+  }
+  .spine-new {
+    animation: spine-drop 760ms var(--ease-out) both;
+    animation-delay: 500ms;
+  }
+}
+@keyframes spine-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes spine-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-48px) rotate(-6deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(2px) rotate(0.5deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.vertical-title {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+
+/* progress toward done, drawn in neutral ink so teal stays on the action */
+.progress-neutral .vesper-progress-bar-indicator {
+  background: var(--vesper-color-icon-secondary);
+}
+
+/* phones: short dialogs rise from the bottom, under the thumb */
+@media (max-width: 639px) {
+  .vesper-modal.sheet-on-phone {
+    inset: auto 0 0 0;
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+  .vesper-modal.sheet-on-phone .vesper-modal-container {
+    width: 100% !important;
+    max-width: 100%;
+    border-radius: var(--vesper-radius-4) var(--vesper-radius-4) 0 0;
+    border-bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* repeated row actions show on hover or focus where there's a pointer */
+@media (hover: hover) and (pointer: fine) {
+  .reveal-on-hover {
+    opacity: 0;
+    transition: opacity var(--vesper-transition-duration-fast) var(--ease-out);
+  }
+  .reveal-host:hover .reveal-on-hover,
+  .reveal-host:focus-within .reveal-on-hover {
+    opacity: 1;
+  }
+}

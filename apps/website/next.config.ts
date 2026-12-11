@@ -7,6 +7,19 @@ import { fileURLToPath } from "node:url";
 const appRoot = path.dirname(fileURLToPath(import.meta.url));
 const monorepoRoot = path.join(appRoot, "..", "..");
 
+/**
+ * the examples zone (`apps/examples`), a separate next.js app this site serves
+ * at `/examples` with multi-zones
+ *
+ * in development it runs on port 3001 (`yarn dev:website` starts it too), and
+ * deployed, `EXAMPLES_URL` is where it's deployed
+ *
+ * @see https://nextjs.org/docs/app/guides/multi-zones
+ */
+const EXAMPLES_URL =
+  process.env.EXAMPLES_URL ||
+  (process.env.NODE_ENV === "development" ? "http://localhost:3001" : "");
+
 const nextConfig: NextConfig = {
   /**
    * pin the workspace root so next's turbopack (not from the monorepo) can
@@ -47,7 +60,34 @@ const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
 
   async rewrites() {
+    if (!EXAMPLES_URL) {
+      console.warn(
+        "`EXAMPLES_URL` isn't set, so this build won't serve `/examples`. Set it to the URL the examples zone (`apps/examples`) is deployed at.",
+      );
+    }
+
     return [
+      /**
+       * routes the examples zone's paths, and the asset prefix it serves its
+       * own files under, to the zone
+       *
+       * must match `assetPrefix` in `apps/examples/next.config.ts`, and the
+       * paths in `apps/examples/src/shared/paths.ts`
+       */
+      ...(EXAMPLES_URL
+        ? [
+            { source: "/examples", destination: `${EXAMPLES_URL}/examples` },
+            {
+              source: "/examples/:path+",
+              destination: `${EXAMPLES_URL}/examples/:path+`,
+            },
+            {
+              source: "/examples-static/:path+",
+              destination: `${EXAMPLES_URL}/examples-static/:path+`,
+            },
+          ]
+        : []),
+
       /**
        * serves the source of a doc next to the page that renders it
        * @see [`src/app/raw/[...doc]/route.ts`](apps/website/src/app/raw/[...doc]/route.ts)
@@ -63,6 +103,17 @@ const nextConfig: NextConfig = {
        * @see [`src/app/raw/[...doc]/route.ts`](apps/website/src/app/raw/[...doc]/route.ts)
        */
       { source: "/raw/:doc+", destination: "/:doc+.md", permanent: false },
+
+      /**
+       * drops the trailing slash from the examples zone's paths, as the zone
+       * does when it's opened on its own (this site skips that redirect)
+       */
+      { source: "/examples/", destination: "/examples", permanent: true },
+      {
+        source: "/examples/:path+/",
+        destination: "/examples/:path+",
+        permanent: true,
+      },
     ];
   },
 };

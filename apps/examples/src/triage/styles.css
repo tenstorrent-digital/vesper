@@ -1,0 +1,231 @@
+@import "tailwindcss" source(none);
+@import "@tenstorrent/vesper/tailwind.css";
+
+@source "./";
+@source "../shared/";
+
+/* one extra breakpoint: the four-column split view needs a laptop-wide screen */
+@theme {
+  --breakpoint-wide: 90rem;
+}
+
+/*
+ * Vesper page foundation (assets/base.css from the vesper-design skill).
+ * Vesper styles its components and leaves `html` and `body` to the app.
+ */
+@layer base {
+  :root {
+    color-scheme: light dark;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  :root[data-vesper-theme="light"] {
+    color-scheme: light;
+  }
+  :root[data-vesper-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  html {
+    font-family: var(--vesper-font-sans);
+    line-height: var(--vesper-leading-normal);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    background: var(--vesper-color-background-primary);
+    color: var(--vesper-color-text-primary);
+  }
+
+  b,
+  strong {
+    font-weight: 500;
+  }
+
+  ::selection {
+    background: var(--vesper-color-border-focus);
+    color: var(--vesper-color-text-primary);
+  }
+
+  #root {
+    isolation: isolate;
+  }
+  [data-base-ui-portal] > * {
+    z-index: 40;
+  }
+}
+
+/* app classes live in the components layer, next to Vesper's, so utilities still win */
+@layer components {
+  /* list rows and other custom pressables: hover only where there is a hover */
+  .row {
+    transition: background-color
+      calc(var(--vesper-transition-duration-fast) * 0.6) var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .row:hover {
+      background: var(--vesper-color-state-neutral-hover);
+      transition-duration: var(--vesper-transition-duration-fast);
+    }
+  }
+  .row:active {
+    background: var(--vesper-color-state-neutral-active);
+  }
+  .row:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 0.1875rem var(--vesper-color-border-focus);
+  }
+
+  /* keyboard hints are useless on touch screens */
+  @media (pointer: coarse) {
+    .kbd-hint {
+      display: none !important;
+    }
+  }
+
+  /* internal notes: a dashed hairline well, never a status color */
+  .note-well {
+    border: var(--vesper-border-width-base) dashed
+      var(--vesper-color-border-primary);
+    background: var(--vesper-color-background-secondary);
+  }
+
+  /* the horizon's track sits on Vesper's dot grid */
+  .horizon-track {
+    background: var(--vesper-bg-dot-pattern-secondary);
+  }
+
+  /* thin scrollbars inside panes: thick ones would break the columns' edges */
+  .pane-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--vesper-color-border-secondary) transparent;
+  }
+
+  /* message bodies: long-form prose */
+  .prose-body {
+    line-height: var(--vesper-leading-normal);
+    overflow-wrap: anywhere;
+  }
+
+  /* on phones the toast stack is at the bottom, and above the composer when there is one */
+  @media (max-width: 767px) {
+    .vesper-toasts-container {
+      bottom: env(safe-area-inset-bottom);
+      padding: var(--vesper-spacing-3);
+    }
+    :root[data-composer] .vesper-toasts-container {
+      bottom: calc(4.25rem + env(safe-area-inset-bottom));
+    }
+  }
+  /*
+   * with the sidebar, toasts rise at the foot of the list column: that's where
+   * the eye is after E or J, and the composer's Send button stays uncovered
+   */
+  @media (min-width: 1024px) {
+    .vesper-toasts-container {
+      left: 13.5rem;
+      right: auto;
+      width: 24rem;
+      padding: var(--vesper-spacing-4);
+    }
+  }
+}
+
+/* numbers that update live or line up in columns */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* motion: only what explains a change */
+@media (prefers-reduced-motion: no-preference) {
+  /* the live "now" dot on the horizon */
+  @keyframes now-pulse {
+    0% {
+      transform: scale(1);
+      opacity: 0.55;
+    }
+    70%,
+    100% {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+  .now-pulse {
+    animation: now-pulse 2.4s var(--ease-out) infinite;
+  }
+
+  /* the horizon draws in once per page load */
+  @keyframes tick-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  .tick-in {
+    animation: tick-in var(--vesper-transition-duration-slow) var(--ease-out)
+      backwards;
+  }
+
+  /* a conversation that just arrived gets one quiet fade */
+  @keyframes arrived {
+    from {
+      background-color: var(--vesper-color-tint-neutral-300);
+    }
+  }
+  .arrived {
+    animation: arrived 1.2s var(--ease-out) backwards;
+  }
+
+  /* the signature moment: the reply clock stops */
+  @keyframes clock-stop {
+    0% {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(1.12);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  .clock-stop {
+    animation: clock-stop 480ms var(--ease-out) backwards;
+  }
+  @keyframes readout-settle {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+  .readout-settle {
+    animation: readout-settle 420ms var(--ease-out) 120ms backwards;
+  }
+
+  /* a teammate is writing: three dots, fading one after another */
+  @keyframes typing {
+    0%,
+    100% {
+      opacity: 0.25;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  .typing > span {
+    animation: typing 1.2s var(--ease-in-out) infinite;
+  }
+  .typing > span:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+  .typing > span:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+}

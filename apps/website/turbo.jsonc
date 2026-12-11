@@ -44,7 +44,11 @@
         "VERCEL_ENV",
         "VERCEL_BRANCH_URL",
         "VERCEL_URL",
-        "VERCEL_PROJECT_PRODUCTION_URL"
+        "VERCEL_PROJECT_PRODUCTION_URL",
+
+        // where the examples zone is deployed, for the rewrites that serve it
+        // at `/examples` (see `next.config.ts`)
+        "EXAMPLES_URL"
       ],
 
       // keep the rest of vercel's system variables available to `next build`
@@ -80,8 +84,17 @@
        *
        * storybook on localhost:5173, proxied at `/storybook`
        * in dev by `apps/website/src/proxy.ts`
+       *
+       * (3) `examples#dev`
+       *
+       * the examples zone on localhost:3001, served at `/examples`
+       * by the rewrites in `apps/website/next.config.ts`
        */
-      "with": ["@tenstorrent/vesper#watch", "@tenstorrent/vesper#dev"],
+      "with": [
+        "@tenstorrent/vesper#watch",
+        "@tenstorrent/vesper#dev",
+        "examples#dev"
+      ],
       "cache": false,
       "persistent": true
     }
