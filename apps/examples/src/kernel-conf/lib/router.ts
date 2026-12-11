@@ -5,6 +5,8 @@ import {
   useSyncExternalStore,
 } from "react";
 
+import { examplePath } from "../../shared/paths";
+
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((listener) => listener());
 
@@ -20,17 +22,20 @@ const subscribe = (listener: () => void) => {
 const getHref = () => window.location.pathname + window.location.search;
 
 /**
- * The examples app serves Kernel Conf at `/kernel-conf/`. Routes, links and
- * `navigate()` take the app's own paths (`/schedule`), and the browser's URLs
- * add this prefix.
+ * The examples zone serves Kernel Conf at `/examples/kernel-conf`. Routes, links
+ * and `navigate()` take the app's own paths (`/schedule`), and the browser's
+ * URLs add this prefix.
  */
-const BASE = "/kernel-conf";
+const BASE = examplePath("kernel-conf");
 
-/** The browser URL for a path in the app: `/schedule` is at `/kernel-conf/schedule`. */
-export const withBase = (to: string) =>
-  to.startsWith("/") ? `${BASE}${to}` : to;
+/** The browser URL for a path in the app: `/schedule` is at `/examples/kernel-conf/schedule`, and `/?talk=` at `/examples/kernel-conf?talk=`. */
+export const withBase = (to: string) => {
+  if (!to.startsWith("/")) return to;
+  // drop the home's trailing slash, also before a query or a hash
+  return /^\/([?#]|$)/.test(to) ? `${BASE}${to.slice(1)}` : `${BASE}${to}`;
+};
 
-/** The app's path for a browser path: `/kernel-conf/schedule/` is `/schedule`. */
+/** The app's path for a browser path: `/examples/kernel-conf/schedule/` is `/schedule`, and `/examples/kernel-conf` is `/`. */
 const appPath = (pathname: string) => {
   const path =
     pathname === BASE || pathname.startsWith(`${BASE}/`)

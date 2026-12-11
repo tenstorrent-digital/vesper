@@ -10,6 +10,7 @@ import { ThemeSwitcher } from "@tenstorrent/vesper/theme-switcher";
 import { Typography } from "@tenstorrent/vesper/typography";
 
 import { AppLogo, LogoRow } from "../../shared/app-logo";
+import { examplePath } from "../../shared/paths";
 import { fmtAgo } from "../format";
 import { navigate, type Route } from "../router";
 import { CURRENT_USER, clusterSummary } from "../sim/derive";
@@ -148,7 +149,7 @@ export function AppShell({
       ) : null,
   };
 
-  const logo = <AppLogo name="Fleet" href="/fleet/#/" />;
+  const logo = <AppLogo name="Fleet" href={`${examplePath("fleet")}#/`} />;
 
   return (
     <div className="flex min-h-screen flex-col lg:flex-row">

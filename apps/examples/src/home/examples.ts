@@ -1,6 +1,6 @@
-/** An example app, served by this app at `/<path>/`. */
+/** An example app, served by this zone at `/examples/<path>`. */
 export interface Example {
-  /** The folder in `src` and the path the example runs at */
+  /** The folder in `src`, and the path the example runs at under `/examples` */
   path: string;
   name: string;
   /** The kind of screen, from the design skill's screen types */

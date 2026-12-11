@@ -1,11 +1,11 @@
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+"use client";
 
-import "./index.css";
-import { App } from "./App";
+import dynamic from "next/dynamic";
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+// render in the browser only: the router and store read `window` and
+// `localStorage` as their modules load
+const Sprout = dynamic(() => import("./App").then((module) => module.App), {
+  ssr: false,
+});
+
+export default Sprout;

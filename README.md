@@ -24,7 +24,8 @@ yarn install
 yarn dev            # run the docs and the vesper package in dev mode
 yarn dev:vesper     # Storybook for the component library (http://localhost:5173)
 yarn dev:website    # documentation website (http://localhost:3000)
-                    #   (note: builds @packages/vesper)
+                    #   (note: builds @packages/vesper, and serves the examples at /examples)
+yarn dev:examples   # the example apps (http://localhost:3001/examples)
 ```
 
 ## Building apps/packages

@@ -1,8 +1,9 @@
 /**
  * Which sheet or dialog is open. One at a time, opened from any screen, and
  * from `?open=` on load so each can be shot:
- * `/sprout/plants?open=add`, `/sprout/?state=empty&open=add&species=monstera`,
- * `/sprout/plants/monty?open=edit`, `?open=note`, `?open=remove`.
+ * `/examples/sprout/plants?open=add`,
+ * `/examples/sprout?state=empty&open=add&species=monstera`,
+ * `/examples/sprout/plants/monty?open=edit`, `?open=note`, `?open=remove`.
  */
 import { useSyncExternalStore } from "react";
 

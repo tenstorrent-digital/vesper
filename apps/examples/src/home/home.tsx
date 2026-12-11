@@ -3,6 +3,7 @@ import { ThemeSwitcher } from "@tenstorrent/vesper/theme-switcher";
 import { Typography } from "@tenstorrent/vesper/typography";
 
 import { AppLogo, LogoRow } from "../shared/app-logo";
+import { EXAMPLES_PATH, examplePath } from "../shared/paths";
 import { EXAMPLES, type Example } from "./examples";
 
 const SECTIONS: { origin: Example["origin"]; title: string; facts: string }[] =
@@ -27,7 +28,7 @@ export function Home() {
     <div className="flex min-h-svh flex-col">
       <header className="border-vesper-border-tertiary pr-vesper-5 flex items-center justify-between border-b">
         <LogoRow>
-          <AppLogo name="Vesper examples" />
+          <AppLogo name="Vesper examples" href={EXAMPLES_PATH} />
         </LogoRow>
         <ThemeSwitcher size="lg" />
       </header>
@@ -83,13 +84,13 @@ function ExampleCard({ example }: { example: Example }) {
   return (
     <Material
       as="a"
-      href={`/${example.path}/`}
+      href={examplePath(example.path)}
       variant="interactive"
       className="flex w-full flex-col overflow-hidden no-underline"
     >
       {/* a preview in each theme, shown with the page's theme */}
       <img
-        src={`/previews/${example.path}-light.webp`}
+        src={`${EXAMPLES_PATH}/previews/${example.path}-light.webp`}
         alt=""
         width={960}
         height={600}
@@ -97,7 +98,7 @@ function ExampleCard({ example }: { example: Example }) {
         className="border-vesper-border-tertiary vesper-dark:hidden aspect-[16/10] h-auto w-full border-b object-cover object-top"
       />
       <img
-        src={`/previews/${example.path}-dark.webp`}
+        src={`${EXAMPLES_PATH}/previews/${example.path}-dark.webp`}
         alt=""
         width={960}
         height={600}
