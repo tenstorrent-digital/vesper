@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="description" content="Proof: a sourdough bake planner" />
+    <title>Proof</title>
+    <link rel="icon" type="image/svg+xml" href="/proof/favicon.svg" />
+    <meta
+      name="theme-color"
+      content="#eef6f6"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#0b1817"
+      media="(prefers-color-scheme: dark)"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@300..500&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      // Apply the saved Vesper theme before first paint (Proof saves it under "proof-theme").
+      try {
+        var t = localStorage.getItem("proof-theme");
+        if (t === "light" || t === "dark" || t === "system") {
+          document.documentElement.setAttribute("data-vesper-theme", t);
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/proof/main.tsx"></script>
+  </body>
+</html>

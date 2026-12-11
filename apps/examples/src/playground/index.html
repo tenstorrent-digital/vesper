@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Playground · Tenstorrent Cloud</title>
+    <!-- background-primary in each theme; the script below pins both when a theme is chosen -->
+    <meta
+      name="theme-color"
+      content="#f8fcfb"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#050f0e"
+      media="(prefers-color-scheme: dark)"
+    />
+    <script>
+      // Apply and persist the Vesper theme before first paint. Mirrors what
+      // Vesper's ThemePersistenceScript does for server-rendered apps, and
+      // keeps the browser chrome (theme-color) in step with the chosen theme
+      (function (key) {
+        var themes = ["system", "light", "dark"];
+        var colors = { light: "#f8fcfb", dark: "#050f0e" };
+        var root = document.documentElement;
+        function syncThemeColor(theme) {
+          var metas = document.querySelectorAll('meta[name="theme-color"]');
+          for (var i = 0; i < metas.length; i++) {
+            var scheme = /dark/.test(metas[i].media) ? "dark" : "light";
+            metas[i].content = colors[theme] || colors[scheme];
+          }
+        }
+        try {
+          var saved = localStorage.getItem(key);
+          if (themes.indexOf(saved) > -1)
+            root.setAttribute("data-vesper-theme", saved);
+          syncThemeColor(root.getAttribute("data-vesper-theme"));
+          new MutationObserver(function () {
+            var theme = root.getAttribute("data-vesper-theme");
+            syncThemeColor(theme);
+            if (themes.indexOf(theme) > -1) localStorage.setItem(key, theme);
+          }).observe(root, {
+            attributes: true,
+            attributeFilter: ["data-vesper-theme"],
+          });
+        } catch (error) {}
+      })("vesper-theme");
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Only the weights Vesper uses: Inter Tight 300/400/500, IBM Plex Mono 400/500 -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/playground/main.tsx"></script>
+  </body>
+</html>

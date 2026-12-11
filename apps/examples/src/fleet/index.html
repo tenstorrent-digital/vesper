@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <!-- `--vesper-color-background-secondary` in each theme -->
+    <meta
+      name="theme-color"
+      content="#eef6f6"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#0b1817"
+      media="(prefers-color-scheme: dark)"
+    />
+    <title>Fleet · yyz-01</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      // Persist the Vesper theme (ThemeSwitcher sets data-vesper-theme on <html>)
+      // and apply the saved one before first paint. Vesper's ThemePersistenceScript
+      // only works when server-rendered, so a client-only app does this itself.
+      (function () {
+        var KEY = "vesper-theme";
+        var root = document.documentElement;
+        try {
+          var saved = localStorage.getItem(KEY);
+          if (saved === "light" || saved === "dark" || saved === "system") {
+            root.setAttribute("data-vesper-theme", saved);
+          }
+        } catch (e) {}
+        var COLORS = { light: "#eef6f6", dark: "#0b1817" };
+        function syncThemeColor(theme) {
+          var metas = document.querySelectorAll('meta[name="theme-color"]');
+          for (var i = 0; i < metas.length; i++) {
+            var media = metas[i].getAttribute("media") || "";
+            var own = media.indexOf("dark") >= 0 ? "dark" : "light";
+            metas[i].setAttribute(
+              "content",
+              COLORS[COLORS[theme] ? theme : own],
+            );
+          }
+        }
+        syncThemeColor(root.getAttribute("data-vesper-theme"));
+        new MutationObserver(function () {
+          var theme = root.getAttribute("data-vesper-theme");
+          syncThemeColor(theme);
+          try {
+            if (theme) localStorage.setItem(KEY, theme);
+          } catch (e) {}
+        }).observe(root, { attributeFilter: ["data-vesper-theme"] });
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/fleet/main.tsx"></script>
+  </body>
+</html>

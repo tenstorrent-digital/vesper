@@ -1,0 +1,81 @@
+/*
+ * Vesper page foundation
+ *
+ * Vesper styles its components and leaves `html` and `body` to you. Import this
+ * file once, after Vesper's styles, either after `@import "@tenstorrent/vesper/styles.css"`
+ * or, with Tailwind, after `@import "tailwindcss"` and `@import "@tenstorrent/vesper/tailwind.css"`.
+ *
+ * Every value is a Vesper token, so both themes (and high contrast) work.
+ */
+
+@layer base {
+  /* native controls and scrollbars follow the Vesper theme, not just the OS */
+  :root {
+    color-scheme: light dark;
+
+    /*
+     * motion curves (Vesper provides durations but no easings); pair them with
+     * `--vesper-transition-duration-fast|default|slow`, which already drop to
+     * 0s under `prefers-reduced-motion`
+     */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  :root[data-vesper-theme="light"] {
+    color-scheme: light;
+  }
+  :root[data-vesper-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  html {
+    font-family: var(--vesper-font-sans);
+    line-height: var(--vesper-leading-normal);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    background: var(--vesper-color-background-primary);
+    color: var(--vesper-color-text-primary);
+  }
+
+  /* Vesper's "bold" is 500; browsers default <strong> to 700 */
+  b,
+  strong {
+    font-weight: 500;
+  }
+
+  ::selection {
+    background: var(--vesper-color-border-focus);
+    color: var(--vesper-color-text-primary);
+  }
+
+  /*
+   * Vesper's Menu, Select, Combobox and Tooltip popups render into
+   * `[data-base-ui-portal]` wrappers at the end of <body>, with no z-index, so
+   * any sticky header or bar with a z-index can cover them. Isolating the app
+   * root keeps every z-index inside it below <body>-level popups and toasts (use
+   * your root's id), and the popup layers themselves (already fixed/absolute)
+   * are lifted to 40. Never make the portal wrapper itself positioned, because
+   * that misplaces every popup.
+   */
+  #root,
+  #__next,
+  #app {
+    isolation: isolate;
+  }
+  [data-base-ui-portal] > * {
+    z-index: 40;
+  }
+}
+
+/* numbers that update live or line up in columns */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

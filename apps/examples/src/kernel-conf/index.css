@@ -1,0 +1,316 @@
+@import "tailwindcss" source(none);
+@import "@tenstorrent/vesper/tailwind.css";
+@import "./base.css";
+
+@source "./";
+@source "../shared/";
+
+/* track colors (categorical: one hue family per track, fixed step) */
+:root {
+  --track-compilers: var(--vesper-color-purple-500);
+  --track-kernels: var(--vesper-color-mint-500);
+  --track-hardware: var(--vesper-color-yellow-400);
+  --track-systems: var(--vesper-color-pink-500);
+  --hatch: repeating-linear-gradient(
+    135deg,
+    var(--vesper-color-tint-neutral-300) 0 1px,
+    transparent 1px 5px
+  );
+}
+:root[data-vesper-theme="dark"] {
+  --track-compilers: var(--vesper-color-purple-600);
+  --track-kernels: var(--vesper-color-mint-600);
+  --track-hardware: var(--vesper-color-yellow-600);
+  --track-systems: var(--vesper-color-pink-600);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-vesper-theme="light"]) {
+    --track-compilers: var(--vesper-color-purple-600);
+    --track-kernels: var(--vesper-color-mint-600);
+    --track-hardware: var(--vesper-color-yellow-600);
+    --track-systems: var(--vesper-color-pink-600);
+  }
+}
+
+/* span fills use one lightness for every track, and the hues read as categories in both themes */
+/* every track's fill has the same lightness and chroma, and no hue outweighs another */
+:root {
+  --fill-l: 0.9;
+  --fill-c: 0.06;
+  --fill-strong-l: 0.83;
+  --fill-strong-c: 0.09;
+}
+:root[data-vesper-theme="dark"] {
+  --fill-l: 0.36;
+  --fill-c: 0.065;
+  --fill-strong-l: 0.44;
+  --fill-strong-c: 0.09;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-vesper-theme="light"]) {
+    --fill-l: 0.36;
+    --fill-c: 0.065;
+    --fill-strong-l: 0.44;
+    --fill-strong-c: 0.09;
+  }
+}
+[data-track] {
+  /* fallback for browsers without relative color syntax */
+  --track-fill: color-mix(
+    in oklab,
+    var(--track) 24%,
+    var(--vesper-color-background-primary)
+  );
+  --track-fill-strong: color-mix(
+    in oklab,
+    var(--track) 42%,
+    var(--vesper-color-background-primary)
+  );
+}
+@supports (color: oklch(from red l c h)) {
+  [data-track] {
+    --track-fill: oklch(from var(--track) var(--fill-l) var(--fill-c) h);
+    --track-fill-strong: oklch(
+      from var(--track) var(--fill-strong-l) var(--fill-strong-c) h
+    );
+  }
+}
+
+[data-track="compilers"] {
+  --track: var(--track-compilers);
+}
+[data-track="kernels"] {
+  --track: var(--track-kernels);
+}
+[data-track="hardware"] {
+  --track: var(--track-hardware);
+}
+[data-track="systems"] {
+  --track: var(--track-systems);
+}
+
+@layer components {
+  .track-swatch {
+    display: inline-block;
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: var(--vesper-radius-half);
+    background: var(--track, var(--vesper-color-tint-neutral-400));
+  }
+
+  .hatch {
+    background-image: var(--hatch);
+  }
+
+  /* the trace */
+  .trace-span {
+    position: absolute;
+    top: var(--vesper-spacing-1);
+    bottom: var(--vesper-spacing-1);
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    overflow: hidden;
+    padding-inline: var(--vesper-spacing-1) 0;
+    border-radius: var(--vesper-radius-half);
+    border: 0;
+    border-left: 2px solid var(--track);
+    background: var(--track-fill);
+    color: var(--vesper-color-text-primary);
+    text-align: left;
+    cursor: pointer;
+    transform-origin: left center;
+    transition:
+      background-color var(--vesper-transition-duration-fast) var(--ease-out),
+      opacity var(--vesper-transition-duration-fast) var(--ease-out);
+  }
+  .trace-span:focus-visible {
+    outline: none;
+    box-shadow: var(--vesper-shadow-focus-ring);
+  }
+  .trace-span[data-active="true"] {
+    background: var(--track-fill-strong);
+    box-shadow: inset 0 0 0 1px var(--vesper-color-border-strong);
+  }
+  .trace-span[data-past="true"] {
+    opacity: 0.45;
+  }
+  .trace-span[data-current="true"] {
+    box-shadow: inset 0 0 0 1px var(--vesper-color-border-strong);
+  }
+  /* the label rides on a chip so the playhead passes behind it */
+  .trace-span[data-current="true"] .trace-label {
+    padding-inline: 2px;
+    border-radius: var(--vesper-radius-half);
+    background: var(--track-fill);
+  }
+  /* in the saved-only view, talks that aren't saved are outlined instead of faded */
+  .trace-span[data-ghost="true"] {
+    background: transparent;
+    border-left-color: var(--vesper-color-border-secondary);
+    box-shadow: inset 0 0 0 1px var(--vesper-color-border-tertiary);
+    color: var(--vesper-color-text-tertiary);
+  }
+  .trace-span[data-ghost="true"][data-current="true"] {
+    box-shadow: inset 0 0 0 1px var(--vesper-color-border-strong);
+  }
+  .trace-span[data-ghost="true"][data-current="true"] .trace-label {
+    background: var(--vesper-color-background-primary);
+  }
+  /* other sessions, when the trace highlights one person's */
+  .trace-span[data-muted="true"] {
+    background: var(--vesper-color-tint-neutral-200);
+    border-left-color: transparent;
+    cursor: default;
+  }
+  .trace-span[data-dim="true"] {
+    opacity: 0.28;
+  }
+  .trace-span[data-saved="true"]::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--vesper-color-text-primary);
+  }
+  .trace-idle {
+    position: absolute;
+    top: var(--vesper-spacing-1);
+    bottom: var(--vesper-spacing-1);
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    padding-inline: var(--vesper-spacing-1);
+    border-radius: var(--vesper-radius-half);
+    background-image: var(--hatch);
+    color: var(--vesper-color-text-tertiary);
+  }
+  .trace-room {
+    background: var(--vesper-color-background-primary);
+  }
+  .trace-label {
+    position: relative;
+    z-index: 1; /* above the playhead line */
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .trace-span:hover {
+      background: var(--track-fill-strong);
+    }
+    .hover-row:hover {
+      background: var(--vesper-color-state-neutral-hover);
+    }
+  }
+
+  .playhead {
+    position: absolute;
+    z-index: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--vesper-color-border-strong);
+    pointer-events: none;
+  }
+
+  .pressable {
+    transition: transform var(--vesper-transition-duration-fast) var(--ease-out);
+  }
+  .pressable:active {
+    transform: scale(0.97);
+  }
+
+  .nav-link {
+    display: inline-flex;
+    min-height: var(--vesper-spacing-8);
+    align-items: center;
+    border-radius: var(--vesper-radius-half);
+    color: var(--vesper-color-text-secondary);
+    text-decoration: none;
+    transition: color var(--vesper-transition-duration-fast) var(--ease-out);
+  }
+  .nav-link:hover,
+  .nav-link[aria-current="page"] {
+    color: var(--vesper-color-text-primary);
+  }
+  .nav-link:focus-visible {
+    outline: none;
+    box-shadow: var(--vesper-shadow-focus-ring);
+  }
+
+  .prose-link {
+    color: var(--vesper-color-text-link-default);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+  .prose-link:hover {
+    color: var(--vesper-color-text-link-hover);
+  }
+
+  .hero-title {
+    font-size: clamp(2.5rem, 1.5rem + 4.5vw, 4.5rem);
+  }
+  .section-title {
+    font-size: clamp(2rem, 1.6rem + 1.6vw, 2.5rem);
+  }
+  .countdown {
+    font-size: clamp(3rem, 2rem + 4vw, 4.5rem);
+  }
+}
+
+/* the one signature moment, when the trace sweeps in once per page load */
+@media (prefers-reduced-motion: no-preference) {
+  .trace-enter .trace-span,
+  .trace-enter .trace-idle {
+    /* backwards, not both: once it ends, data-past/dim opacity applies again */
+    animation: trace-sweep var(--vesper-transition-duration-slow)
+      var(--ease-out) backwards;
+    animation-delay: calc(var(--i, 0) * 14ms);
+  }
+  @keyframes trace-sweep {
+    from {
+      opacity: 0;
+      transform: scaleX(0.2);
+    }
+    to {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+  }
+  .save-pop {
+    animation: save-pop 160ms var(--ease-out);
+  }
+  @keyframes save-pop {
+    50% {
+      transform: scale(1.18);
+    }
+  }
+}
+
+/* phones: lift toasts above the sticky bottom bar */
+@media (max-width: 767px) {
+  body:has(.bottom-bar) .vesper-toasts-container {
+    bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* form fields land below the sticky header when scrolled to */
+#proposal-form [id^="cfp-"] {
+  scroll-margin-top: 6rem;
+}

@@ -1,0 +1,296 @@
+@import "tailwindcss" source(none);
+@import "@tenstorrent/vesper/tailwind.css";
+
+@source "./";
+@source "../shared/";
+
+/* Vesper provides tokens and component styles, but no page-level styles */
+html {
+  background: var(--vesper-color-background-primary);
+  color: var(--vesper-color-text-primary);
+  font-family: var(--vesper-font-sans);
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-vesper-theme="dark"] {
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-vesper-theme="light"]) {
+    color-scheme: dark;
+  }
+}
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
+}
+
+body {
+  min-height: 100dvh;
+  margin: 0;
+}
+
+/* A token-derived "instant" duration for press feedback (100ms) */
+:root {
+  --pulse-duration-press: calc(var(--vesper-transition-duration-fast) / 2);
+  --pad-on: var(--vesper-color-background-brand-mint-base);
+  --pad-glow: var(--vesper-color-background-brand-mint-subtle);
+}
+
+/*
+ * Track colours. Pulse has eight tracks and Vesper has four brand colours, so
+ * this is a deliberate exception that builds track colours from the primitive
+ * scales. The primitive scales are reversed in dark mode, so the step that
+ * reads as "bright" moves from 500 to 600 there.
+ */
+.track-row {
+  --pad-on: var(--h-500);
+  --pad-glow: var(--h-300);
+}
+@variant vesper-dark {
+  .track-row {
+    --pad-on: var(--h-600);
+    --pad-glow: var(--h-800);
+  }
+}
+
+/* step pads */
+
+.pad {
+  --pad-off: var(--vesper-color-background-primary);
+  position: relative;
+  display: block;
+  /* phones: big enough to hit with a thumb; the grid scrolls sideways instead */
+  height: 2.5rem;
+  min-width: 2.25rem;
+  border-radius: var(--vesper-radius-1);
+  border: var(--vesper-border-width-base) solid
+    var(--vesper-color-border-secondary);
+  background: var(--pad-off);
+  box-shadow: var(--vesper-shadow-inset-100);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color var(--vesper-transition-duration-fast) ease-out,
+    border-color var(--vesper-transition-duration-fast) ease-out,
+    transform var(--pulse-duration-press) ease-out;
+}
+@media (min-width: 40rem) {
+  .pad {
+    height: 2.75rem;
+    min-width: 1.75rem;
+  }
+}
+/*
+ * Alternate beat groups, like the colour blocks on an 808. In light mode the
+ * shading is faint and the pad edges mark the groups; dark mode needs a bigger
+ * step to read at all.
+ */
+.pad[data-group="odd"] {
+  --pad-off: var(--vesper-color-background-secondary);
+}
+@variant vesper-dark {
+  .pad {
+    --pad-off: var(--vesper-color-background-secondary);
+  }
+  .pad[data-group="odd"] {
+    --pad-off: color-mix(
+      in oklab,
+      var(--vesper-color-background-tertiary),
+      var(--vesper-color-text-primary) 4%
+    );
+  }
+}
+.pad:hover {
+  border-color: var(--vesper-color-border-primary);
+}
+/* a ghost of the track colour shows what a click will place */
+@media (hover: hover) and (pointer: fine) {
+  .pad[data-state="off"]:hover {
+    background: color-mix(in oklab, var(--pad-on) 22%, var(--pad-off));
+  }
+}
+.pad:active {
+  transform: scale(0.94);
+}
+
+.pad[data-state="on"],
+.pad[data-state="accent"] {
+  border-color: var(--pad-on);
+  box-shadow: none;
+}
+.pad[data-state="on"] {
+  background: color-mix(
+    in oklab,
+    var(--pad-on) 62%,
+    var(--vesper-color-background-primary)
+  );
+}
+.pad[data-state="accent"] {
+  background: var(--pad-on);
+  box-shadow: inset 0 0 0 var(--vesper-border-width-strong) var(--pad-glow);
+}
+/* accent marker */
+.pad[data-state="accent"]::after {
+  content: "";
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  width: 0.375rem;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: var(--vesper-color-static-white);
+  opacity: 0.9;
+}
+
+/* when the playhead passes a pad, the pad "fires" with a small pulse and a flash */
+.pad::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--vesper-color-static-white);
+  opacity: 0;
+  pointer-events: none;
+}
+.pad[data-current]:is([data-state="on"], [data-state="accent"]) {
+  animation: pad-fire calc(var(--vesper-transition-duration-fast) * 0.6)
+    ease-out;
+}
+.pad[data-current]:is([data-state="on"], [data-state="accent"])::before {
+  animation: pad-flash var(--vesper-transition-duration-default) ease-out;
+}
+@keyframes pad-fire {
+  40% {
+    transform: scale(1.04);
+  }
+}
+@keyframes pad-flash {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* focus comes last so no state can override it; outline also survives forced colours */
+.pad:focus-visible {
+  outline: 0.1875rem solid var(--vesper-color-border-focus);
+  outline-offset: 0;
+  z-index: 2;
+}
+
+.track-row[data-silent] .pad {
+  opacity: 0.38;
+}
+
+/* playhead */
+
+.playhead-cell {
+  border-radius: var(--vesper-radius-1);
+}
+.playhead-cell[data-current] {
+  background: var(--vesper-color-tint-neutral-200);
+  box-shadow: inset 0 var(--vesper-border-width-strong) 0
+    var(--vesper-color-border-accent-base);
+}
+
+/* track name LED */
+.led {
+  display: block;
+  flex-shrink: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: color-mix(
+    in oklab,
+    var(--pad-on) 35%,
+    var(--vesper-color-background-tertiary)
+  );
+  transition: background-color var(--vesper-transition-duration-fast) ease-out;
+}
+.led[data-lit] {
+  background: var(--pad-on);
+  transition: none;
+}
+
+/* mute / solo */
+
+/* quiet at rest, solid when on */
+.ms-chip:not(.vesper-chip-selected) {
+  border-color: transparent;
+  background: transparent;
+  color: var(--vesper-color-text-tertiary);
+}
+.ms-chip:not(.vesper-chip-selected):hover {
+  border-color: var(--vesper-color-border-primary);
+  color: var(--vesper-color-text-primary);
+}
+
+/* transport */
+
+.play-button {
+  transition: transform var(--pulse-duration-press) ease-out;
+}
+.play-button:active {
+  transform: scale(0.97);
+}
+
+/* logo: one square per beat while playing */
+
+.logo-cell {
+  fill: var(--vesper-color-alpha-inverse-300);
+  transition: fill var(--vesper-transition-duration-fast) ease-out;
+}
+.logo-cell[data-lit] {
+  transition: none;
+}
+.logo-cell[data-lit="mint"] {
+  fill: var(--vesper-color-background-brand-mint-base);
+}
+.logo-cell[data-lit="pink"] {
+  fill: var(--vesper-color-background-brand-pink-base);
+}
+.logo-cell[data-lit="purple"] {
+  fill: var(--vesper-color-background-brand-purple-base);
+}
+.logo-cell[data-lit="yellow"] {
+  fill: var(--vesper-color-background-brand-yellow-base);
+}
+
+/* keycaps */
+
+.keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 var(--vesper-spacing-1);
+  border: var(--vesper-border-width-base) solid
+    var(--vesper-color-border-secondary);
+  border-radius: var(--vesper-radius-1);
+  background: var(--vesper-color-background-secondary);
+  color: var(--vesper-color-text-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pad,
+  .led,
+  .logo-cell,
+  .play-button {
+    transition: none;
+  }
+  .pad:active,
+  .play-button:active {
+    transform: none;
+  }
+  .pad[data-current]:is([data-state="on"], [data-state="accent"]),
+  .pad[data-current]:is([data-state="on"], [data-state="accent"])::before {
+    animation: none;
+  }
+}

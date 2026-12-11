@@ -1,0 +1,178 @@
+@import "tailwindcss" source(none);
+@import "@tenstorrent/vesper/tailwind.css";
+
+@source "./";
+@source "../shared/";
+
+/* Vesper page foundation (from the vesper-design skill's base.css) */
+@layer base {
+  :root {
+    color-scheme: light dark;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  :root[data-vesper-theme="light"] {
+    color-scheme: light;
+  }
+  :root[data-vesper-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  html {
+    font-family: var(--vesper-font-sans);
+    line-height: var(--vesper-leading-normal);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    background: var(--vesper-color-background-primary);
+    color: var(--vesper-color-text-primary);
+  }
+
+  b,
+  strong {
+    font-weight: 500;
+  }
+
+  ::selection {
+    background: var(--vesper-color-border-focus);
+    color: var(--vesper-color-text-primary);
+  }
+
+  #root {
+    isolation: isolate;
+  }
+  [data-base-ui-portal] > * {
+    z-index: 40;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * App tokens. Compare slots and vendor hues are categorical data colors
+ * (primitive families at one step: 500 in light, 600 in dark).
+ */
+:root {
+  --slot-0: var(--vesper-color-mint-500);
+  --slot-1: var(--vesper-color-purple-500);
+  --slot-2: var(--vesper-color-sky-500);
+  --vendor-mistral: var(--vesper-color-amber-500);
+  --vendor-microsoft: var(--vesper-color-sky-500);
+}
+:root[data-vesper-theme="dark"] {
+  --slot-0: var(--vesper-color-mint-600);
+  --slot-1: var(--vesper-color-purple-600);
+  --slot-2: var(--vesper-color-sky-600);
+  --vendor-mistral: var(--vesper-color-amber-600);
+  --vendor-microsoft: var(--vesper-color-sky-600);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-vesper-theme="light"]) {
+    --slot-0: var(--vesper-color-mint-600);
+    --slot-1: var(--vesper-color-purple-600);
+    --slot-2: var(--vesper-color-sky-600);
+    --vendor-mistral: var(--vesper-color-amber-600);
+    --vendor-microsoft: var(--vesper-color-sky-600);
+  }
+}
+
+/* rows and marks that answer hover only where there is a hover */
+@media (hover: hover) and (pointer: fine) {
+  .row-hover:hover {
+    background: var(--vesper-color-state-neutral-hover);
+  }
+}
+.row-hover {
+  transition: background-color
+    calc(var(--vesper-transition-duration-fast) * 0.6) var(--ease-out);
+}
+
+.focus-ring:focus-visible {
+  outline: none;
+  box-shadow: var(--vesper-shadow-focus-ring);
+}
+
+/* signature moment: the frontier draws in once, left to right */
+@media (prefers-reduced-motion: no-preference) {
+  .live-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: var(--vesper-color-background-accent-base);
+    animation: live-pulse 1.8s var(--ease-out) infinite;
+  }
+  .frontier-draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: frontier-draw 900ms var(--ease-out) 150ms forwards;
+  }
+  .dot-in {
+    opacity: 0;
+    animation: dot-in var(--vesper-transition-duration-slow) var(--ease-out)
+      forwards;
+  }
+}
+@keyframes live-pulse {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+@keyframes frontier-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes dot-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* sortable table header buttons (layered, so utilities like flex-row-reverse still apply) */
+@layer components {
+  .th-button {
+    all: unset;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--vesper-spacing-1);
+    cursor: pointer;
+    white-space: nowrap;
+    border-radius: var(--vesper-radius-half);
+  }
+}
+.th-button:focus-visible {
+  box-shadow: var(--vesper-shadow-focus-ring);
+}
+
+/* chart marks: the focus ring is drawn as a circle, since SVG ignores box-shadow */
+.chart-dot:focus {
+  outline: none;
+}
+.chart-dot-focus {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 2;
+}
+.chart-dot:focus-visible .chart-dot-focus {
+  stroke: var(--vesper-color-border-focus);
+}
