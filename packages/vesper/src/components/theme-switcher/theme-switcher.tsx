@@ -1,11 +1,19 @@
 "use client";
 
-import { useSyncExternalStore, type ComponentProps } from "react";
+import {
+  useLayoutEffect,
+  useState,
+  useSyncExternalStore,
+  type ComponentProps,
+} from "react";
 
 import { ModeDark, ModeLight, ModeSystem } from "@/components/icons/icons";
 import { cn } from "@/utils/cn";
 
-import { persistTheme } from "./persist-theme";
+import {
+  getThemePersistenceScript,
+  setupThemePersistence,
+} from "./theme-persistence";
 
 export const THEME_SWITCHER_SIZES = ["sm", "lg"] as const;
 
@@ -22,8 +30,6 @@ const THEME_ICONS = {
 };
 
 const THEME_ATTRIBUTE = "data-vesper-theme";
-
-const STORAGE_KEY_ATTRIBUTE = "data-vesper-theme-storage-key";
 
 export interface ThemeSwitcherProps extends Omit<
   ComponentProps<"div">,
@@ -46,12 +52,6 @@ const setTheme = (theme: VesperTheme) => {
 };
 
 const subscribe = (listener: () => void) => {
-  const storageKey = document
-    .querySelector(`script[${STORAGE_KEY_ATTRIBUTE}]`)
-    ?.getAttribute(STORAGE_KEY_ATTRIBUTE);
-
-  if (storageKey) persistTheme(storageKey);
-
   const observer = new MutationObserver(listener);
   observer.observe(document.documentElement, {
     attributeFilter: [THEME_ATTRIBUTE],
@@ -140,13 +140,18 @@ export function ThemeSwitcher(props: ThemeSwitcherProps) {
   );
 }
 
+/** A `subscribe` function for `useSyncExternalStore`, for values that never change */
+const subscribeToNothing = () => () => {};
+
 /**
- * Converts `value` to a JavaScript string that can be placed inside an inline `<script>` element.
- *
- * `JSON.stringify` escapes quotes and backslashes, but not `<`. Inside a `<script>` element, `</script>` ends the script early, and the start of an HTML comment followed by `<script>` stops the next `</script>` from ending it. Escaping `<` as `\u003c` keeps the string's value the same, and prevents both.
+ * Returns `true` while rendering on the server or hydrating server rendered HTML, and `false` when rendering in the browser
  */
-const toInlineScriptString = (value: string) =>
-  JSON.stringify(value).replaceAll("<", "\\u003c");
+const useIsServerOrHydrating = () =>
+  useSyncExternalStore(
+    subscribeToNothing,
+    () => false,
+    () => true,
+  );
 
 export interface ThemePersistenceScriptProps extends Omit<
   ComponentProps<"script">,
@@ -161,7 +166,11 @@ export interface ThemePersistenceScriptProps extends Omit<
  *
  * Once it runs, the theme is saved whenever the `data-vesper-theme` attribute on the document changes. Themes saved in other browser tabs are applied too. Clearing `localStorage` in another tab resets the theme to `system`.
  *
+ * The script only runs in server rendered HTML, since React doesn't run scripts that it renders in the browser. When `ThemePersistenceScript` is first rendered in the browser, it doesn't render a script, and sets up persistence before the browser paints instead. In apps that are only rendered in the browser, the page can be painted before your app renders. Add the script to their HTML with `getThemePersistenceScript` (from `@tenstorrent/vesper/theme-persistence`) to apply the saved theme before then.
+ *
  * @param {string} [props.storageKey] - (optional) The `localStorage` key to save the theme to. @default vesper-theme
+ *
+ * You may also pass any additional props to the underlying `script` element
  *
  * @example
  * <html lang="en" suppressHydrationWarning>
@@ -180,14 +189,25 @@ export interface ThemePersistenceScriptProps extends Omit<
  * <ThemePersistenceScript nonce={nonce} />
  */
 export function ThemePersistenceScript(props: ThemePersistenceScriptProps) {
-  const { storageKey = "vesper-theme", ...rest } = props;
+  const { storageKey, ...rest } = props;
+
+  const isServerOrHydrating = useIsServerOrHydrating();
+  // only the first render's value is kept. This keeps the script in the document after hydration finishes
+  const [isServerRendered] = useState(isServerOrHydrating);
+
+  // set up persistence for scripts that didn't run. React doesn't run scripts that it renders in the browser, and browsers don't run server rendered scripts that are blocked (eg. by a Content Security Policy). Persistence is only set up once per page, so this does nothing when the script already ran
+  useLayoutEffect(() => {
+    setupThemePersistence(storageKey);
+  }, [storageKey]);
+
+  // rendering a script in the browser makes React log an error, since it won't run
+  if (!isServerRendered) return null;
 
   return (
     <script
       {...rest}
-      data-vesper-theme-storage-key={storageKey} // must match `STORAGE_KEY_ATTRIBUTE`
       dangerouslySetInnerHTML={{
-        __html: `(${persistTheme.toString()})(${toInlineScriptString(storageKey)})`,
+        __html: getThemePersistenceScript(storageKey),
       }}
     />
   );

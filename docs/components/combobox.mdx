@@ -45,6 +45,7 @@ export default function ComboboxDemo() {
 | `options` | `(ComboboxItem \| string)[]` | The list of selectable options displayed in the dropdown. Strings are treated as both the label and the value. | — |
 | `size` | `"sm" \| "md" \| "lg"` | The size of the combobox. Affects padding and typography. | `"md"` |
 | `variant` | `"default" \| "warning" \| "success" \| "error"` | The visual variant which determines color scheme. | `"default"` |
+| `icon` | `ReactNode` | An icon rendered at the leading edge of the input. Falls back to a search icon when empty. | `<Search />` |
 | `placeholder` | `string` | Placeholder text shown in the input when it is empty. | `"Search..."` |
 | `emptyStateText` | `string` | The text displayed in the dropdown when no options match the input's value. | `"No results"` |
 | `value` | `string \| null` | The currently selected value (controlled mode). Pass `null` to represent no selection. | — |
@@ -73,8 +74,9 @@ Form props (`value`, `disabled`, `name`, `form`, etc.) are forwarded to the hidd
 
 | Property | Type | Description |
 | --- | --- | --- |
-| `label` | `string` | The text displayed for this option in the dropdown, and used to filter options as the user types. |
+| `label` | `string` | The text displayed in the input when this option is selected, and used to filter options as the user types. Displayed in the dropdown unless `content` is provided. |
 | `value` | `string` | The underlying value submitted with form data and passed to `onValueChange`. Must be unique. |
+| `content` | `ReactNode` | Custom content rendered for this option in the dropdown. Falls back to `label` when empty. |
 
 ## Examples
 
@@ -117,6 +119,79 @@ export default function StringOptionsCombobox() {
 ```
 
 Both shapes can be mixed in the same `options` array. Options are filtered against their `label` as the user types, and selecting an option fills the input with that option's `label` while reporting its `value`.
+
+### Customising option content
+
+By default, each option displays its `label` in the dropdown. Pass `content` to render something else in its place, like an icon and a description alongside the label:
+
+```tsx demo
+import { Combobox } from "@tenstorrent/vesper/combobox";
+import {
+  ModelDeepSeek,
+  ModelGoogle,
+  ModelLlama,
+  ModelQwen,
+} from "@tenstorrent/vesper/icons";
+import { Typography } from "@tenstorrent/vesper/typography";
+
+const MODELS = [
+  {
+    label: "DeepSeek R1",
+    value: "deepseek-r1",
+    provider: "DeepSeek",
+    Icon: ModelDeepSeek,
+  },
+  { label: "Gemma 3", value: "gemma-3", provider: "Google", Icon: ModelGoogle },
+  {
+    label: "Llama 3.1",
+    value: "llama-3.1",
+    provider: "Meta",
+    Icon: ModelLlama,
+  },
+  { label: "Qwen 3", value: "qwen-3", provider: "Alibaba", Icon: ModelQwen },
+];
+
+export default function ComboboxWithCustomOptionContent() {
+  return (
+    <Combobox
+      aria-label="Model"
+      placeholder="Search models"
+      options={MODELS.map(({ label, value, provider, Icon }) => ({
+        label,
+        value,
+        content: (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "var(--vesper-spacing-2)",
+            }}
+          >
+            <Icon aria-hidden width={20} height={20} />
+            <div>
+              {label}
+              <Typography
+                variant="copy-xs"
+                style={{ color: "var(--vesper-color-text-secondary)" }}
+              >
+                {provider}
+              </Typography>
+            </div>
+          </div>
+        ),
+      }))}
+    />
+  );
+}
+```
+
+The `content` of an option is only rendered in the dropdown. Options are still filtered against their `label` alone, and selecting an option fills the input with its `label`. Options without `content` display their `label`, so you can mix both in the same list.
+
+Content is rendered inside a `<div>` that applies the option's text styles, but no layout, so arrange it however you need. Options grow to fit content that is taller than one line.
+
+> [!IMPORTANT]
+>
+> An option's accessible name comes from its content, so make sure the content includes the option's `label`, and hide decorative icons with `aria-hidden`. Options can't contain interactive elements, so don't render buttons or links inside `content`.
 
 ### Uncontrolled vs controlled
 
@@ -295,6 +370,32 @@ export default function ComboboxSizes() {
   );
 }
 ```
+
+### Rendering a custom icon
+
+A `Combobox` renders a search icon at the leading edge of its input by default. Pass an `icon` to replace it with one that better describes the options being searched:
+
+```tsx demo
+import { Combobox } from "@tenstorrent/vesper/combobox";
+import { Globe } from "@tenstorrent/vesper/icons";
+
+export default function ComboboxWithIcon() {
+  return (
+    <Combobox
+      aria-label="Country"
+      icon={<Globe />}
+      placeholder="Select your country"
+      options={["Canada", "Japan", "Norway"]}
+    />
+  );
+}
+```
+
+The icon is decorative, and stays in place as the user types and selects options. Passing an empty value, like `null`, `false`, or an empty string, renders the default search icon.
+
+> [!NOTE]
+>
+> The trailing clear button and caret are rendered by the component itself. Only the leading icon is configurable.
 
 ### Variants
 
