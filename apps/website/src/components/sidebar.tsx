@@ -12,6 +12,26 @@ import { type getSidebarData } from "@/lib/filesystem/docs";
 import { convertKebabToTitleCase } from "@/lib/filesystem/utils";
 import { cn } from "@/lib/tailwind/cn";
 
+type SidebarPage = ReturnType<
+  typeof getSidebarData
+>["items"][number]["pages"][number];
+
+/**
+ * pages that are app routes rather than docs, listed after the doc whose
+ * `href` they follow
+ */
+const APP_PAGES: { after: string; page: SidebarPage }[] = [
+  { after: "/getting-started", page: { href: "/examples", title: "Examples" } },
+];
+
+const withAppPages = (pages: SidebarPage[]) =>
+  pages.flatMap((page) => [
+    page,
+    ...APP_PAGES.filter(({ after }) => after === page.href).map(
+      (appPage) => appPage.page,
+    ),
+  ]);
+
 export function Sidebar({ data }: { data: ReturnType<typeof getSidebarData> }) {
   const pathname = usePathname();
 
@@ -40,7 +60,7 @@ export function Sidebar({ data }: { data: ReturnType<typeof getSidebarData> }) {
               {title}
             </Typography>
           )}
-          {pages.map(({ href, title }) => (
+          {withAppPages(pages).map(({ href, title }) => (
             <SidebarLink key={href} href={href} active={pathname === href}>
               {title ?? convertKebabToTitleCase(href.split("/").pop() ?? "")}
             </SidebarLink>
