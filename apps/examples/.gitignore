@@ -1,2 +1,18 @@
+# dependencies
+/node_modules
+
 # next.js (written by `next dev`, `next build` and `next typegen`)
+/.next/
 next-env.d.ts
+
+# typescript
+*.tsbuildinfo
+
+# env files
+.env*
+
+# vercel
+.vercel
+
+# misc
+.DS_Store

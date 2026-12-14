@@ -3,9 +3,14 @@
 Example apps built with Vesper. This app is a [zone](https://nextjs.org/docs/app/guides/multi-zones) of the docs site, which serves it at `/examples`. Each example runs at its own path there (`/examples/sprout`, `/examples/fleet` and so on), and the gallery at `/examples` lists them all.
 
 ```sh
+# on its own, from this folder
+yarn install
+yarn dev     # http://localhost:3001/examples
+yarn build   # production build in .next
+
+# in the vesper monorepo, from its root
 yarn dev:website    # the docs site, with the examples at http://localhost:3000/examples
 yarn dev:examples   # just the examples, at http://localhost:3001/examples
-yarn build:examples # production build in apps/examples/.next
 ```
 
 ## Origins
