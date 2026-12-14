@@ -61,19 +61,17 @@ export default function Page() {
           </Typography>
         </Material>
         <Material
-          as="a"
-          href="/storybook"
-          target="_blank"
-          rel="noopener noreferrer"
+          as={Link}
+          href="/examples"
           variant="interactive"
           className="gap-vesper-1 p-vesper-6 flex flex-col"
         >
-          <Typography variant="heading-sm">Playground</Typography>
+          <Typography variant="heading-sm">Examples</Typography>
           <Typography
             variant="copy-sm"
             className="home-card-description text-vesper-text-secondary whitespace-normal"
           >
-            Try every component and prop combination in Storybook.
+            Apps and UIs built with Vesper.
           </Typography>
         </Material>
       </div>
