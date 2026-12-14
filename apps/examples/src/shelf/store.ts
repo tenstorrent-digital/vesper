@@ -78,6 +78,29 @@ const uid = (prefix: string) =>
 const patchBook = (id: string, patch: Partial<Book>) =>
   state.books.map((b) => (b.id === id ? { ...b, ...patch } : b));
 
+function restoreAt<T extends { id: string }>(
+  list: T[],
+  item: T,
+  index: number,
+): T[] {
+  if (list.some((x) => x.id === item.id)) return list;
+  return [...list.slice(0, index), item, ...list.slice(index)];
+}
+
+function restoreAll<T extends { id: string }>(
+  list: T[],
+  removed: { item: T; index: number }[],
+): T[] {
+  return removed.reduce(
+    (next, { item, index }) => restoreAt(next, item, index),
+    list,
+  );
+}
+
+function removedWhere<T>(list: T[], match: (item: T) => boolean) {
+  return list.flatMap((item, index) => (match(item) ? [{ item, index }] : []));
+}
+
 export const actions = {
   logSession(bookId: string, to: number, minutes: number, date = todayKey()) {
     const book = state.books.find((b) => b.id === bookId);
@@ -107,10 +130,11 @@ export const actions = {
   },
 
   removeSession(sessionId: string) {
-    const prev = state;
-    const session = state.sessions.find((s) => s.id === sessionId);
+    const index = state.sessions.findIndex((s) => s.id === sessionId);
+    const session = state.sessions[index];
     if (!session) return () => {};
     const book = state.books.find((b) => b.id === session.bookId);
+    const rewound = book !== undefined && book.position === session.to;
     set({
       ...state,
       sessions: state.sessions.filter((s) => s.id !== sessionId),
@@ -123,7 +147,22 @@ export const actions = {
             })
           : state.books,
     });
-    return () => set(prev);
+    return () => {
+      const current = state.books.find((b) => b.id === session.bookId);
+      if (!current) return;
+      set({
+        ...state,
+        sessions: restoreAt(state.sessions, session, index),
+        books:
+          rewound && current.position === session.from
+            ? patchBook(current.id, {
+                position: book.position,
+                status: book.status,
+                finishedAt: book.finishedAt,
+              })
+            : state.books,
+      });
+    };
   },
 
   addBook(catalogId: string, format: Format, status: Status, position = 0) {
@@ -142,7 +181,6 @@ export const actions = {
   },
 
   setStatus(bookId: string, status: Status) {
-    const prev = state;
     const book = state.books.find((b) => b.id === bookId);
     if (!book) return () => {};
     const today = todayKey();
@@ -163,18 +201,48 @@ export const actions = {
       patch.finishedAt = undefined;
     }
     set({ ...state, books: patchBook(bookId, patch) });
-    return () => set(prev);
+    return () => {
+      const current = state.books.find((b) => b.id === bookId);
+      if (
+        !current ||
+        current.status !== status ||
+        current.position !== (patch.position ?? book.position)
+      )
+        return;
+      set({
+        ...state,
+        books: patchBook(bookId, {
+          status: book.status,
+          position: book.position,
+          startedAt: book.startedAt,
+          finishedAt: book.finishedAt,
+          lastReadAt: book.lastReadAt,
+        }),
+      });
+    };
   },
 
   removeBook(bookId: string) {
-    const prev = state;
+    const index = state.books.findIndex((b) => b.id === bookId);
+    const book = state.books[index];
+    if (!book) return () => {};
+    const sessions = removedWhere(state.sessions, (s) => s.bookId === bookId);
+    const notes = removedWhere(state.notes, (n) => n.bookId === bookId);
     set({
       ...state,
       books: state.books.filter((b) => b.id !== bookId),
       sessions: state.sessions.filter((s) => s.bookId !== bookId),
       notes: state.notes.filter((n) => n.bookId !== bookId),
     });
-    return () => set(prev);
+    return () => {
+      if (state.books.some((b) => b.id === bookId)) return;
+      set({
+        ...state,
+        books: restoreAt(state.books, book, index),
+        sessions: restoreAll(state.sessions, sessions),
+        notes: restoreAll(state.notes, notes),
+      });
+    };
   },
 
   addNote(bookId: string, kind: Note["kind"], text: string, at?: number) {
@@ -191,9 +259,14 @@ export const actions = {
   },
 
   removeNote(noteId: string) {
-    const prev = state;
+    const index = state.notes.findIndex((n) => n.id === noteId);
+    const note = state.notes[index];
+    if (!note) return () => {};
     set({ ...state, notes: state.notes.filter((n) => n.id !== noteId) });
-    return () => set(prev);
+    return () => {
+      if (!state.books.some((b) => b.id === note.bookId)) return;
+      set({ ...state, notes: restoreAt(state.notes, note, index) });
+    };
   },
 
   setGoal(goal: number) {
