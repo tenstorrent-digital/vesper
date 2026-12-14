@@ -5,6 +5,9 @@
 /.next/
 next-env.d.ts
 
+# the static export from `next build`, copied into the docs site by `build:static`
+/out/
+
 # typescript
 *.tsbuildinfo
 

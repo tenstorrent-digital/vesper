@@ -40,8 +40,8 @@ export default function Page() {
 }
 
 /**
- * links with a plain `<a>`: the examples are a separate next.js zone, and
- * `<Link>` only navigates within one zone
+ * links with a plain `<a>`: the examples are a separate next.js app, and
+ * `<Link>` only navigates within one
  */
 function ExampleCell({
   example,

@@ -10,7 +10,7 @@
     "build": "turbo run build",
     "build:vesper": "turbo run build --filter=@tenstorrent/vesper",
     "build:website": "turbo run build --filter=website",
-    "build:examples": "turbo run build --filter=examples",
+    "build:examples": "turbo run build:static --filter=examples",
     "dev": "turbo run dev",
     "dev:vesper": "turbo run dev --filter=@tenstorrent/vesper",
     "dev:website": "turbo run dev --filter=website",

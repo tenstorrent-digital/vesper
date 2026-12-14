@@ -2,13 +2,13 @@
   "name": "examples",
   "version": "0.1.0",
   "private": true,
-  "description": "Example apps built with Vesper and its design skill, served at /examples on the docs site as a Next.js zone",
+  "description": "Example apps built with Vesper, exported as static files that the docs site serves at /examples",
   "type": "module",
   "scripts": {
     "dev": "next dev --port 3001",
     "build": "next build",
-    "start": "next start --port 3001",
-    "clean": "npx --yes rimraf .next",
+    "build:static": "node scripts/copy-static.mjs",
+    "clean": "npx --yes rimraf .next out",
     "lint": "next typegen && oxlint .",
     "lint:fix": "next typegen && oxlint --fix .",
     "check-types": "next typegen && tsc --noEmit --incremental false"

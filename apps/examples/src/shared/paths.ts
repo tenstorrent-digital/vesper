@@ -1,5 +1,5 @@
 /**
- * The path this zone serves on the docs site, and on its own.
+ * The path the examples are served at, on the docs site and on their own.
  *
  * Must match the rewrites in `apps/website/next.config.ts`.
  */

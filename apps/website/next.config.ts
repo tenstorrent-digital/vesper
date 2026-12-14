@@ -8,17 +8,13 @@ const appRoot = path.dirname(fileURLToPath(import.meta.url));
 const monorepoRoot = path.join(appRoot, "..", "..");
 
 /**
- * the examples zone (`apps/examples`), a separate next.js app this site serves
- * at `/examples` with multi-zones
+ * the examples (`apps/examples`) dev server, which `yarn dev:website` starts
+ * too: in development, this site sends the examples' paths to it
  *
- * in development it runs on port 3001 (`yarn dev:website` starts it too), and
- * deployed, `EXAMPLES_URL` is where it's deployed
- *
- * @see https://nextjs.org/docs/app/guides/multi-zones
+ * built, the examples are static files in `public/` instead (copied there by
+ * `examples#build:static`), and each example's paths are rewritten to its page
  */
-const EXAMPLES_URL =
-  process.env.EXAMPLES_URL ||
-  (process.env.NODE_ENV === "development" ? "http://localhost:3001" : "");
+const EXAMPLES_DEV_URL = "http://localhost:3001";
 
 const nextConfig: NextConfig = {
   /**
@@ -74,40 +70,57 @@ const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
 
   async rewrites() {
-    if (!EXAMPLES_URL) {
-      console.warn(
-        "`EXAMPLES_URL` isn't set, so this build won't serve the example apps at `/examples/*`. Set it to the URL the examples zone (`apps/examples`) is deployed at.",
-      );
-    }
+    /**
+     * serves each example at `/examples/<name>`, and the files under its asset
+     * prefix (the `/examples` page itself is this site's, in
+     * `src/app/examples/page.tsx`)
+     *
+     * must match `assetPrefix` in `apps/examples/next.config.ts`, and the
+     * paths in `apps/examples/src/shared/paths.ts`
+     */
+    const examples =
+      process.env.NODE_ENV === "development"
+        ? {
+            // before `public/`, so a static export left from a build can't
+            // stand in for the dev server
+            beforeFiles: [
+              {
+                source: "/examples/:path+",
+                destination: `${EXAMPLES_DEV_URL}/examples/:path+`,
+              },
+              {
+                source: "/examples-static/:path+",
+                destination: `${EXAMPLES_DEV_URL}/examples-static/:path+`,
+              },
+            ],
+            afterFiles: [],
+          }
+        : {
+            beforeFiles: [],
+            // after `public/`, so the export's own files (scripts, icons) are
+            // served as they are, and every other path under an example loads
+            // its page, where the example's router takes over
+            afterFiles: [
+              {
+                source: "/examples/:name/:path*",
+                destination: "/examples/:name.html",
+              },
+            ],
+          };
 
-    return [
-      /**
-       * routes each example's path, and the asset prefix the examples zone
-       * serves its own files under, to the zone (the `/examples` page itself
-       * is this site's, in `src/app/examples/page.tsx`)
-       *
-       * must match `assetPrefix` in `apps/examples/next.config.ts`, and the
-       * paths in `apps/examples/src/shared/paths.ts`
-       */
-      ...(EXAMPLES_URL
-        ? [
-            {
-              source: "/examples/:path+",
-              destination: `${EXAMPLES_URL}/examples/:path+`,
-            },
-            {
-              source: "/examples-static/:path+",
-              destination: `${EXAMPLES_URL}/examples-static/:path+`,
-            },
-          ]
-        : []),
+    return {
+      beforeFiles: examples.beforeFiles,
+      afterFiles: [
+        ...examples.afterFiles,
 
-      /**
-       * serves the source of a doc next to the page that renders it
-       * @see [`src/app/raw/[...doc]/route.ts`](apps/website/src/app/raw/[...doc]/route.ts)
-       */
-      { source: "/:doc+.md", destination: "/raw/:doc+" },
-    ];
+        /**
+         * serves the source of a doc next to the page that renders it
+         * @see [`src/app/raw/[...doc]/route.ts`](apps/website/src/app/raw/[...doc]/route.ts)
+         */
+        { source: "/:doc+.md", destination: "/raw/:doc+" },
+      ],
+      fallback: [],
+    };
   },
 
   async redirects() {
@@ -119,8 +132,8 @@ const nextConfig: NextConfig = {
       { source: "/raw/:doc+", destination: "/:doc+.md", permanent: false },
 
       /**
-       * drops the trailing slash from the examples' paths, as the examples
-       * zone does when it's opened on its own (this site skips that redirect)
+       * drops the trailing slash from the examples' paths, as next does for
+       * this site's own pages (this site skips that redirect)
        */
       { source: "/examples/", destination: "/examples", permanent: true },
       {

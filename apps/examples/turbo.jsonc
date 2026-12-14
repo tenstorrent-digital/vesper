@@ -1,0 +1,20 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    // `next build` exports every example as static files to `out/`
+    "build": {
+      "outputs": ["$TURBO_EXTENDS$", "out/**"]
+    },
+
+    // copies the export into the docs site, which serves it at `/examples`
+    // (see `scripts/copy-static.mjs`)
+    "build:static": {
+      "dependsOn": ["build"],
+      "outputs": [
+        "$TURBO_ROOT$/apps/website/public/examples/**",
+        "$TURBO_ROOT$/apps/website/public/examples-static/**"
+      ]
+    }
+  }
+}

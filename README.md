@@ -35,6 +35,7 @@ yarn build            # build all apps and packages
 yarn build:vesper     # build the component library only
 yarn build:website    # build the documentation website only
 yarn build:storybook  # build Storybook into apps/website/public/storybook
+yarn build:examples   # build the examples into apps/website/public/examples
 ```
 
 You usually don't need to build anything yourself locally.

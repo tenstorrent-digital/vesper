@@ -1,4 +1,4 @@
-/** An example app, served by the examples zone at `/examples/<path>`. */
+/** An example app from `apps/examples`, served at `/examples/<path>`. */
 export interface Example {
   /** The path the example runs at under `/examples`, and its preview's file name */
   path: string;

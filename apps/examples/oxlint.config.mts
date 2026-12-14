@@ -72,7 +72,7 @@ export default defineConfig({
     // it, which is what the rule's fix does
     "oxc/no-map-spread": "off",
     // `next/image` requests `/_next/image`, which is the docs site's optimizer
-    // and not this zone's, and the examples' images are data urls anyway
+    // and not this app's, and the examples' images are data urls anyway
     "nextjs/no-img-element": "off",
   },
   settings: {
