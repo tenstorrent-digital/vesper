@@ -141,8 +141,10 @@
     ".agents/skills/**/references/**",
     ".agents/skills/**/rules/**",
 
-    // all files in `.claude` (symlinks to .agents)
+    // all files in .claude/ (symlinks to .agents)
     ".claude/**",
+    // skills in .pi/ (symlinks to .agents/skills/)
+    ".pi/skills/**",
 
     // vale styles (rules)
     ".vale/**"
