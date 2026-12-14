@@ -57,7 +57,6 @@ function ExampleCell({
     <Material
       as="a"
       href={`/examples/${example.path}`}
-      variant="interactive"
       className="gap-vesper-4 p-vesper-4 flex w-full min-w-0 flex-col no-underline"
     >
       <Image
