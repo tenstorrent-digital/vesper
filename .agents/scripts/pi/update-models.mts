@@ -6,6 +6,9 @@
  * matches exact `provider/modelId` entries (a `github-copilot/*` glob scopes
  * nothing, so subagents could pick models from any other provider)
  *
+ * when `.pi/settings.json` doesn't exist yet, it's created from
+ * `DEFAULT_SETTINGS` (with `enabledModels` filled in)
+ *
  * usage:
  *
  * ```sh
@@ -15,7 +18,7 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { styleText } from "node:util";
 
 /** the provider pi and its subagents are scoped to */
@@ -31,6 +34,14 @@ interface PiSettings {
   enabledModels?: unknown;
   [key: string]: unknown;
 }
+
+/** the settings to start from when `.pi/settings.json` doesn't exist yet */
+const DEFAULT_SETTINGS: PiSettings = {
+  $schema: "https://pi.dev/schemas/settings.schema.json",
+  defaultProvider: PROVIDER,
+  defaultModel: "claude-opus-5.5",
+  enabledModels: [],
+};
 
 /** whether a value is a JSON object */
 const isObject = (value: unknown): value is PiSettings =>
@@ -117,6 +128,19 @@ const describeChanges = (added: string[], removed: string[]) => {
 
 const main = () => {
   const isCheck = process.argv.includes("--check");
+  const isNew = !existsSync(SETTINGS_URL);
+
+  if (isNew && isCheck) {
+    console.error(
+      [
+        "Pi settings `.pi/settings.json` don't exist",
+        "To create them with scoped models, run:",
+        "yarn agent:pi:update-models",
+      ].join("\n\n") + "\n",
+    );
+    process.exitCode = 1;
+    return;
+  }
 
   const models = listProviderModels();
   if (models.length === 0) {
@@ -126,7 +150,7 @@ const main = () => {
     );
   }
 
-  const settings = readSettings();
+  const settings = isNew ? DEFAULT_SETTINGS : readSettings();
   const current = isStringList(settings.enabledModels)
     ? settings.enabledModels
     : [];
@@ -166,10 +190,13 @@ const main = () => {
 
   // keep every other setting (and the key order) as it is
   const updated = { ...settings, enabledModels: models };
+  mkdirSync(new URL(".", SETTINGS_URL), { recursive: true });
   writeFileSync(SETTINGS_URL, `${JSON.stringify(updated, null, 2)}\n`);
   console.log(
     [
-      "Scoped models `enabledModels` in Pi have been updated",
+      isNew
+        ? "Pi settings `.pi/settings.json` have been created with scoped models `enabledModels`"
+        : "Scoped models `enabledModels` in Pi have been updated",
       describeChanges(added, removed),
     ].join("\n\n"),
   );
