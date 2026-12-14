@@ -95,7 +95,7 @@ if (!/vesper\/(styles|tailwind)\.css/.test(all))
     0,
     "Vesper styles aren't imported (`@tenstorrent/vesper/styles.css`, or `tailwind.css` after `tailwindcss`)",
   );
-if (!/Inter[+ ]Tight/.test(all))
+if (!/Inter[+ _]Tight/.test(all))
   report(
     "error",
     "setup",
@@ -103,7 +103,7 @@ if (!/Inter[+ ]Tight/.test(all))
     0,
     "Inter Tight is never loaded; Vesper only ships the font stack (see assets/head.html)",
   );
-if (!/IBM[+ ]Plex[+ ]Mono/.test(all))
+if (!/IBM[+ _]Plex[+ _]Mono/.test(all))
   report(
     "error",
     "setup",
