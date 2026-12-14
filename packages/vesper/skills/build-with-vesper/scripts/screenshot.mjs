@@ -910,6 +910,13 @@ function inspect() {
         el.closest('[aria-hidden="true"], .sr-only') !== null
       );
     };
+    const scrolled = new Map();
+    const remember = (el) => {
+      for (let node = el.parentElement; node; node = node.parentElement)
+        if (!scrolled.has(node))
+          scrolled.set(node, [node.scrollLeft, node.scrollTop]);
+    };
+    const [startX, startY] = [scrollX, scrollY];
     // with a modal open, only what's inside it can be tapped
     const small = [
       ...(modal ?? document).querySelectorAll(
@@ -929,10 +936,15 @@ function inspect() {
       const target = targetOf(el);
       const box = target.getBoundingClientRect();
       if (box.width >= 24 && box.height >= 24) return false;
+      remember(target);
       target.scrollIntoView({ block: "center", inline: "center" });
       return !covered(target) && !reaches(target);
     });
-    scrollTo(0, 0);
+    for (const [node, [left, top]] of scrolled) {
+      node.scrollLeft = left;
+      node.scrollTop = top;
+    }
+    scrollTo(startX, startY);
     if (small.length) {
       const kinds = {};
       for (const el of small) {
