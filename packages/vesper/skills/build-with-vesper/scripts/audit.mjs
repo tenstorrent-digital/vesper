@@ -391,7 +391,7 @@ for (const file of files.filter(code)) {
 scan(
   "layering",
   "error",
-  /\[data-base-ui-portal\][^{]*\{[^}]*position\s*:\s*(?:relative|absolute|fixed)/g,
+  /\[data-base-ui-portal\]\s*(?:,[^{]*)?\{[^}]*position\s*:\s*(?:relative|absolute|fixed)/g,
   code,
   "positioning the `[data-base-ui-portal]` wrapper misplaces every popup; lift its children instead: `[data-base-ui-portal] > * { z-index: 40 }`",
 );
