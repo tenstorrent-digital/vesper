@@ -66,7 +66,7 @@ const listProviderModels = () => {
     });
   } catch (error) {
     if (isNotFound(error)) {
-      throw new Error("pi isn't installed, see `.pi/readme.md`", {
+      throw new Error("pi isn't installed, see https://pi.dev", {
         cause: error,
       });
     }
