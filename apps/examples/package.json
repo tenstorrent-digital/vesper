@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev --port 3001",
-    "build": "next build",
+    "build": "NEXT_ADAPTER_PATH= next build",
     "build:static": "node scripts/copy-static.mjs",
     "clean": "npx --yes rimraf .next out",
     "lint": "next typegen && oxlint .",
