@@ -15,7 +15,7 @@ yarn dev:examples   # just the examples, at http://localhost:3001/examples
 
 ## Origins
 
-- **Built with the design skill:** agents built these with Vesper and the [`vesper-design`](../../packages/vesper/skills/vesper-design/SKILL.md) skill, reviewing their own screenshots in rounds.
+- **Built with the design skill:** agents built these with Vesper and the [`build-with-vesper`](../../packages/vesper/skills/build-with-vesper/SKILL.md) skill, reviewing their own screenshots in rounds.
 - **From the design lab:** agents first built these with no design guidance. Rounds of critique reworked them, and the skill's rules came from those rounds.
 
 Their data is mocked in the browser, and some of them keep it in `localStorage`. They're demos, so treat them as examples of design and of how Vesper's components fit together, not as production code.
@@ -28,7 +28,7 @@ Their data is mocked in the browser, and some of them keep it in `localStorage`.
 - **Titles and scrolling:** an example renders after the page has loaded, too late for the browser to scroll to the URL's fragment (`/examples/kiln#faq`) or back to where the page was before a reload. [`RestoreScroll`](./src/shared/restore-scroll.tsx) does that instead. [`ExampleDocument`](./src/shared/document.tsx) renders the first `<title>`, and the example changes it as you move around.
 - **Paths:** an example that routes by path takes its base from `examplePath()` in [`src/shared/paths.ts`](./src/shared/paths.ts). One that routes by hash doesn't need to change.
 - **Styles:** each example's stylesheet scans only its own folder and `src/shared/` for Tailwind classes.
-- **Logos:** [`src/shared/app-logo.tsx`](./src/shared/app-logo.tsx) is the logo lockup every example uses, as described in the skill's [components reference](../../packages/vesper/skills/vesper-design/references/components.md#app-logo).
+- **Logos:** [`src/shared/app-logo.tsx`](./src/shared/app-logo.tsx) is the logo lockup every example uses, as described in the skill's [components reference](../../packages/vesper/skills/build-with-vesper/references/components.md#app-logo).
 - **Previews:** `public/examples/previews/` holds the screenshots in the gallery. Files in `public/` aren't served from the asset prefix, so they live under `/examples`, where the docs site sends requests to this app.
 - **Links:** links between the docs site and the examples are plain `<a>` elements, because Next.js's `<Link>` only works inside one zone.
 

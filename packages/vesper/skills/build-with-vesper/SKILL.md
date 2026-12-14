@@ -1,5 +1,5 @@
 ---
-name: vesper-design
+name: build-with-vesper
 description: Design guidance for building interfaces with Vesper (@tenstorrent/vesper), Tenstorrent's React design system. Use it when building, styling, restyling or reviewing any UI that uses Vesper components or tokens (dashboards, consoles, developer tools, forms, settings, consumer apps, landing pages), even when the user only asks for features, and when a Vesper UI looks generic, cluttered, flat, empty or "AI-made". Covers the setup Vesper leaves to you, how to turn a request into a design, design moves with real before/after examples, a screenshot critique routine run in rounds, and the rules for type, color, surfaces, states, motion and copy.
 license: MIT
 metadata:

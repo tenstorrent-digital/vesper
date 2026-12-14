@@ -4,7 +4,7 @@
 @source "./";
 @source "../shared/";
 
-/* Vesper page foundation (from the vesper-design skill's base.css) */
+/* Vesper page foundation (from the build-with-vesper skill's base.css) */
 @layer base {
   :root {
     color-scheme: light dark;

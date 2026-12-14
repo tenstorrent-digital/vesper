@@ -172,7 +172,7 @@ Or you can use them as inline styles in JSX:
 
 ## Agent skill
 
-The package includes an agent skill, `vesper-design`, in its `skills` folder. It gives a coding agent the setup Vesper leaves to you, rules for designing with Vesper's components and tokens, and a routine for reviewing its own screenshots. To link it into your project for your coding agents, use the [skills](https://skills.sh) CLI:
+The package includes an agent skill, `build-with-vesper`, in its `skills` folder. It gives a coding agent the setup Vesper leaves to you, rules for designing with Vesper's components and tokens, and a routine for reviewing its own screenshots. To link it into your project for your coding agents, use the [skills](https://skills.sh) CLI:
 
 ```sh
 npx skills sync

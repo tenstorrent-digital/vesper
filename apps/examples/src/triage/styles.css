@@ -10,7 +10,7 @@
 }
 
 /*
- * Vesper page foundation (assets/base.css from the vesper-design skill).
+ * Vesper page foundation (assets/base.css from the build-with-vesper skill).
  * Vesper styles its components and leaves `html` and `body` to the app.
  */
 @layer base {

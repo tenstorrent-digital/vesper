@@ -12,7 +12,7 @@ const SECTIONS: { origin: Example["origin"]; title: string; facts: string }[] =
       origin: "skill",
       title: "Built with the design skill",
       facts:
-        "Agents built these with Vesper and its vesper-design skill, then reviewed their screenshots in rounds.",
+        "Agents built these with Vesper and its build-with-vesper skill, then reviewed their screenshots in rounds.",
     },
     {
       origin: "lab",

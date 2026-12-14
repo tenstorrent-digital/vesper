@@ -10,7 +10,7 @@
 // Needs the Playwright package, found from the folder you run it in (your app)
 // or from this script's folder. CHROME_PATH picks a Chrome/Chromium binary in
 // place of Playwright's own browser download. The package is still needed.
-// vesper-design skill script: run it from your app's folder by its path in
+// build-with-vesper skill script: run it from your app's folder by its path in
 // the skill folder. Don't copy it into apps.
 import {
   appendFileSync,

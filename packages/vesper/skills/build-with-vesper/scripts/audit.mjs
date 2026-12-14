@@ -6,7 +6,7 @@
 //
 // Exits with 1 when it finds errors, so it can gate a build or a review loop.
 // It has no dependencies and runs on Node 18 or later.
-// vesper-design skill script: run it from your app's folder by its path in
+// build-with-vesper skill script: run it from your app's folder by its path in
 // the skill folder. Don't copy it into apps.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, relative, resolve } from "node:path";
@@ -51,7 +51,7 @@ const files = walk(root)
     text: readFileSync(path, "utf8"),
   }))
   // copies of this skill's scripts aren't app code
-  .filter((file) => !file.text.includes("vesper-design skill script"));
+  .filter((file) => !file.text.includes("build-with-vesper skill script"));
 const all = files.map((file) => file.text).join("\n");
 const findings = [];
 const report = (level, rule, file, index, detail) => {
