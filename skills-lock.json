@@ -1,23 +1,26 @@
 {
-  "version": 1,
   "skills": {
     "linear-cli": {
-      "source": "schpet/linear-cli",
-      "sourceType": "github",
+      "commit": "ee8775e49cc6c81e51ca39a298e761064797b7af",
+      "computedHash": "eee853b04965bde7d1844b4bd05ba6e16892bcc7da8c6e020891ea84bdc51f58",
       "skillPath": "skills/linear-cli/SKILL.md",
-      "computedHash": "5f8516b9aa8157e7710ec5d029e1c44a0e55be1c3f834f844d0c7f27dae62580"
+      "source": "schpet/linear-cli",
+      "sourceType": "github"
     },
     "playwright-cli": {
-      "source": "microsoft/playwright-cli",
-      "sourceType": "github",
+      "commit": "08f3db174ac08d6145de6de675a1837315724b27",
+      "computedHash": "96f6387ae279535deef88f8cb397c60b5bc4a3902c7f987e1b44920f746cd277",
       "skillPath": "skills/playwright-cli/SKILL.md",
-      "computedHash": "84495cfda62b6c012afc4cc34a0c35bfc7923ba35983b8c04ce4cace0f35a5d8"
+      "source": "microsoft/playwright-cli",
+      "sourceType": "github"
     },
     "turborepo": {
-      "source": "vercel/turborepo",
-      "sourceType": "github",
+      "commit": "8f19c9de5c9f8c05c85329b8b973a1625d1b9f4f",
+      "computedHash": "49bb6427015253ce5d93f15dfa6c9ade3f8528f0fbe54769b6da1e1458f058d4",
       "skillPath": "skills/turborepo/SKILL.md",
-      "computedHash": "b7c3165ae67a2892d6195a5b2cba15c8d96341f5c64ddd0d3ce4225c94a2ae83"
+      "source": "vercel/turborepo",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

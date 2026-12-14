@@ -40,6 +40,7 @@
     "agent:skills:add": "DISABLE_TELEMETRY=true npx skills add --yes --agent pi claude-code codex --",
     "agent:skills:remove": "DISABLE_TELEMETRY=true npx skills remove --yes --agent '*'",
     "agent:skills:update": "DISABLE_TELEMETRY=true npx skills update --yes --project",
+    "agent:pi:update-models": "node .agents/scripts/pi/update-models.mts",
     "clean": "turbo run clean && turbo run clean-caches",
     "clean-caches": "npx --yes rimraf --glob .turbo '{apps,packages}/*/.turbo'",
     "clean-install": "npx --yes rimraf --glob node_modules '{apps,packages}/*/node_modules' && rm -f yarn.lock && yarn cache clean && yarn",
