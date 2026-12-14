@@ -1,189 +1,125 @@
 /**
- * One clock for the whole app. `?now=2026-12-10T08:30` in the URL sets it,
- * so every phase of the schedule (a summer week, a late plant) can be shot.
- *
- * Dates are handled as local calendar days ("day numbers"): whole days since
- * 1 Jan 1970 in the person's own time zone, so DST never shifts a due date.
+ * One clock for the whole app. `?now=2026-07-14T08:30` pins it, so every
+ * phase (late plants, summer feeding, winter rest) can be reached by URL.
+ * A pinned clock still moves forward from the pinned time while the page is
+ * open, so events logged in a session keep their order.
  */
+const DAY_MS = 86_400_000;
 
-const MS_PER_DAY = 86_400_000;
+const loadedAt = Date.now();
+const pinned = (() => {
+  if (typeof location === "undefined") return null;
+  const value = new URLSearchParams(location.search).get("now");
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.getTime();
+})();
 
-function readClockParam(): Date | null {
-  if (typeof window === "undefined") return null;
-  const raw = new URLSearchParams(window.location.search).get("now");
-  if (!raw) return null;
-  const parsed = new Date(raw);
-  return Number.isNaN(parsed.getTime()) ? null : parsed;
-}
+export const clockIsPinned = pinned !== null;
 
-const fixedNow = readClockParam();
-// a fixed clock still ticks, so "just now" and times stay believable
-const startedAt = Date.now();
-
-/** The current moment, from `?now=` when it's set. */
 export function now(): Date {
-  if (!fixedNow) return new Date();
-  return new Date(fixedNow.getTime() + (Date.now() - startedAt));
+  return pinned === null
+    ? new Date()
+    : new Date(pinned + (Date.now() - loadedAt));
 }
 
-/** Whether the URL sets the clock. */
-export const clockIsFixed = fixedNow !== null;
+export function startOfDay(date: Date): Date {
+  const copy = new Date(date);
+  copy.setHours(0, 0, 0, 0);
+  return copy;
+}
 
-/** The local calendar day of a moment, as a day number. */
-export function dayOf(date: Date): number {
-  return Math.floor(
-    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / MS_PER_DAY,
+export function addDays(date: Date, days: number): Date {
+  const copy = new Date(date);
+  copy.setDate(copy.getDate() + days);
+  return copy;
+}
+
+/** Whole calendar days from `from` to `to` (local time, DST-safe). */
+export function dayDiff(to: Date, from: Date): number {
+  return Math.round(
+    (startOfDay(to).getTime() - startOfDay(from).getTime()) / DAY_MS,
   );
 }
 
-/** Today's day number. */
-export function today(): number {
-  return dayOf(now());
+export function sameDay(a: Date, b: Date): boolean {
+  return dayDiff(a, b) === 0;
 }
 
-/** A day number back to a Date at local midnight. */
-export function dateOfDay(day: number): Date {
-  const utc = new Date(day * MS_PER_DAY);
-  return new Date(utc.getUTCFullYear(), utc.getUTCMonth(), utc.getUTCDate());
+export function dayOfYear(date: Date): number {
+  return dayDiff(date, new Date(date.getFullYear(), 0, 1));
 }
 
-/** Month (0 to 11) of a day number. */
-export function monthOfDay(day: number): number {
-  return new Date(day * MS_PER_DAY).getUTCMonth();
+/** Months between two dates, as a person would count them. */
+export function monthDiff(to: Date, from: Date): number {
+  let months =
+    (to.getFullYear() - from.getFullYear()) * 12 +
+    (to.getMonth() - from.getMonth());
+  if (to.getDate() < from.getDate()) months -= 1;
+  return Math.max(0, months);
 }
 
-/** Day of the month (1 to 31) of a day number. */
-export function dateNumberOfDay(day: number): number {
-  return new Date(day * MS_PER_DAY).getUTCDate();
-}
-
-/** The day number for a given year, month (0 to 11) and date. */
-export function dayFromParts(
-  year: number,
-  month: number,
-  date: number,
-): number {
-  return Math.floor(Date.UTC(year, month, date) / MS_PER_DAY);
-}
-
-/** Year of a day number. */
-export function yearOfDay(day: number): number {
-  return new Date(day * MS_PER_DAY).getUTCFullYear();
-}
-
-/** An ISO timestamp for a day number at a local time of day. */
-export function isoAt(day: number, hours: number, minutes = 0): string {
-  const date = dateOfDay(day);
-  date.setHours(hours, minutes, 0, 0);
-  return date.toISOString();
-}
-
-const LOCALE = "en-GB";
-
-// month and weekday names are spelled out here, because Intl's en-GB writes "Sept"
-const MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
-const MONTHS_LONG = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const WEEKDAYS_LONG = [
-  "Sunday",
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-];
-
-function parts(day: number) {
-  const date = new Date(day * MS_PER_DAY);
-  return {
-    weekday: date.getUTCDay(),
-    date: date.getUTCDate(),
-    month: date.getUTCMonth(),
-    year: date.getUTCFullYear(),
-  };
-}
-
-const time = new Intl.DateTimeFormat(LOCALE, {
+const weekdayLong = new Intl.DateTimeFormat("en-US", { weekday: "long" });
+const weekdayShort = new Intl.DateTimeFormat("en-US", { weekday: "short" });
+const monthDay = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+});
+const monthDayYear = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
+const fullDate = new Intl.DateTimeFormat("en-US", {
+  weekday: "long",
+  month: "long",
+  day: "numeric",
+});
+const time = new Intl.DateTimeFormat("en-US", {
   hour: "numeric",
   minute: "2-digit",
 });
+const monthShort = new Intl.DateTimeFormat("en-US", { month: "short" });
 
-/** "Fri 18 Dec" */
-export function formatDay(day: number): string {
-  const p = parts(day);
-  return `${WEEKDAYS[p.weekday]} ${p.date}\u00a0${MONTHS[p.month]}`;
-}
-
-/** "18 Dec"; the year only when the date is more than half a year away */
-export function formatDate(day: number): string {
-  const p = parts(day);
-  return Math.abs(day - today()) < 183
-    ? `${p.date}\u00a0${MONTHS[p.month]}`
-    : `${p.date}\u00a0${MONTHS[p.month]} ${p.year}`;
-}
-
-/** "Thursday 10 December" */
-export function formatLongDay(day: number): string {
-  const p = parts(day);
-  return `${WEEKDAYS_LONG[p.weekday]} ${p.date} ${MONTHS_LONG[p.month]}`;
-}
-
-/** "Thu" */
-export function formatWeekday(day: number): string {
-  return WEEKDAYS[parts(day).weekday];
-}
-
-/** "Dec" */
-export function formatMonth(day: number): string {
-  return MONTHS[parts(day).month];
-}
-
-/** "08:12" */
-export function formatTime(iso: string): string {
-  return time.format(new Date(iso));
-}
-
-/** "1 day", "3 days" */
-export function days(count: number): string {
-  return `${count}\u00a0${count === 1 ? "day" : "days"}`;
-}
-
-/**
- * When something happened, said one way everywhere (lists scan as a column):
- * "Today", "Yesterday", then "Wed 2 Dec" ("Wed 5 Nov 2025" more than half a
- * year back).
- */
-export function formatPast(day: number): string {
-  const ago = today() - day;
-  if (ago <= 0) return "Today";
-  if (ago === 1) return "Yesterday";
-  if (ago >= 183) return `${formatDay(day)} ${parts(day).year}`;
-  return formatDay(day);
-}
+export const format = {
+  weekday: (date: Date) => weekdayLong.format(date),
+  weekdayShort: (date: Date) => weekdayShort.format(date),
+  /** "Oct 18", kept on one line */
+  monthDay: (date: Date) => monthDay.format(date).replace(" ", "\u00a0"),
+  monthShort: (date: Date) => monthShort.format(date),
+  fullDate: (date: Date) => fullDate.format(date),
+  time: (date: Date) => time.format(date),
+  /** "today", "yesterday", "3 days ago" up to a week, then "Nov 26". */
+  ago(date: Date, reference = now()): string {
+    const days = dayDiff(reference, date);
+    if (days <= 0) return "today";
+    if (days === 1) return "yesterday";
+    if (days < 7) return `${days} days ago`;
+    if (date.getFullYear() !== reference.getFullYear())
+      return monthDayYear.format(date);
+    return monthDay.format(date).replace(" ", "\u00a0");
+  },
+  /** "today", "tomorrow", "Sunday" within a week, then "Dec 14". */
+  ahead(date: Date, reference = now()): string {
+    const days = dayDiff(date, reference);
+    if (days <= 0) return "today";
+    if (days === 1) return "tomorrow";
+    if (days < 7) return weekdayLong.format(date);
+    return monthDay.format(date).replace(" ", "\u00a0");
+  },
+  /** "Today 8:12 AM", "Yesterday 7:40 AM", "Nov 26" */
+  logged(date: Date, reference = now()): string {
+    const days = dayDiff(reference, date);
+    if (days <= 0) return `Today, ${time.format(date)}`;
+    if (days === 1) return `Yesterday, ${time.format(date)}`;
+    if (date.getFullYear() !== reference.getFullYear())
+      return monthDayYear.format(date);
+    return monthDay.format(date).replace(" ", "\u00a0");
+  },
+  months: (count: number) =>
+    `${count}\u00a0${count === 1 ? "month" : "months"}`,
+  /** a date for an `<input type="date">` */
+  isoDay: (date: Date) =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`,
+  days: (count: number) => `${count}\u00a0${count === 1 ? "day" : "days"}`,
+};

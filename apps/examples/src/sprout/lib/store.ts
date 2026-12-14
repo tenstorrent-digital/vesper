@@ -1,249 +1,343 @@
-/**
- * The garden store saves plants, care logs and notes in localStorage.
- *
- * - First run (or untouched demo data from an earlier day) gets demo data
- *   generated relative to today. Once someone logs anything, the data is theirs
- *   and is never shifted: time passing is what the app is about.
- * - URL states never touch saved data: `?now=` (a fixed clock), `?state=empty`
- *   (first run), `?state=all-watered` (today's round done) and
- *   `?state=nothing-due` (a quiet morning) run in memory.
- */
 import { useSyncExternalStore } from "react";
 
-import { clockIsFixed, isoAt, now, today } from "./clock";
 import {
+  waterStatus,
   type CareEvent,
   type CareKind,
-  type Condition,
-  type Garden,
+  type Health,
+  type Hemisphere,
   type Note,
   type Plant,
-  todayRows,
-} from "./model";
-import { seedGarden } from "./seed";
+} from "./care";
+import { now } from "./clock";
+import { seedData } from "./seed";
 
-const STORAGE_KEY = "sprout-garden";
-const VERSION = 1;
-
-type Saved = {
-  version: number;
-  garden: Garden;
-  /** still the untouched demo data */
-  pristine: boolean;
-  /** the day the demo data was generated for */
-  anchoredOn: number;
+export type Data = {
+  version: 1;
+  plants: Plant[];
+  events: CareEvent[];
+  notes: Note[];
+  hemisphere: Hemisphere;
+  /** rooms in the order you walk through the home */
+  roomOrder?: string[];
 };
 
-const params =
-  typeof window === "undefined"
-    ? new URLSearchParams()
-    : new URLSearchParams(window.location.search);
-export const urlState = params.get("state");
-/** In-memory only: a URL state or a fixed clock is a preview, not the person's data. */
-const ephemeral = clockIsFixed || urlState !== null;
+/**
+ * Demo states are reachable by URL (`?state=empty|loading|error|done`), and
+ * any URL with `?now=` or `?state=` runs on in-memory data so it never
+ * overwrites the plants saved in this browser.
+ */
+export type Mode = "normal" | "empty" | "loading" | "error" | "done";
 
-function fresh(): Saved {
-  const day = today();
+const KEY = "sprout-v3:garden";
+const params = new URLSearchParams(location.search);
+const requested = params.get("state");
+
+/** Blocked storage (or saved data that can't be read) is the real error state. */
+let unreadable = false;
+try {
+  const saved = localStorage.getItem(KEY);
+  if (saved) JSON.parse(saved);
+} catch {
+  unreadable = true;
+}
+
+export const mode: Mode =
+  requested === "empty" ||
+  requested === "loading" ||
+  requested === "error" ||
+  requested === "done"
+    ? requested
+    : unreadable
+      ? "error"
+      : "normal";
+const ephemeral = params.has("now") || params.has("state");
+
+let counter = 0;
+export function makeId(prefix: string): string {
+  counter += 1;
+  return `${prefix}-${Date.now().toString(36)}${counter.toString(36)}`;
+}
+
+/** A first guess from the time zone, which can be changed in settings. */
+function guessHemisphere(): Hemisphere {
+  try {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
+    const south =
+      /^(Australia|Antarctica)\//.test(zone) ||
+      /^Pacific\/(Auckland|Chatham|Fiji|Tongatapu|Noumea|Efate)$/.test(zone) ||
+      /^America\/(Sao_Paulo|Argentina|Buenos_Aires|Santiago|Montevideo|Asuncion|La_Paz|Lima|Punta_Arenas)/.test(
+        zone,
+      ) ||
+      /^Africa\/(Johannesburg|Maputo|Harare|Windhoek|Lusaka|Gaborone|Maseru|Mbabane|Blantyre|Lubumbashi)$/.test(
+        zone,
+      ) ||
+      /^Indian\/(Antananarivo|Mauritius|Reunion)$/.test(zone);
+    return south ? "south" : "north";
+  } catch {
+    return "north";
+  }
+}
+
+function fresh(): Data {
+  const hemisphere = guessHemisphere();
+  const seeded = seedData(now(), hemisphere);
   return {
-    version: VERSION,
-    garden: seedGarden(day),
-    pristine: true,
-    anchoredOn: day,
+    version: 1,
+    hemisphere,
+    ...seeded,
+    roomOrder: ["Living room", "Kitchen", "Bathroom", "Bedroom", "Office"],
   };
 }
 
-function load(): Saved {
-  if (urlState === "empty") {
+function load(): Data {
+  if (mode === "empty" || mode === "error")
     return {
-      version: VERSION,
-      garden: { plants: [], events: [], notes: [] },
-      pristine: false,
-      anchoredOn: today(),
+      version: 1,
+      hemisphere: "north",
+      plants: [],
+      events: [],
+      notes: [],
     };
-  }
-  if (ephemeral) return fresh();
+  if (unreadable) return fresh();
+  if (ephemeral || params.has("reset")) return fresh();
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const saved: Saved = JSON.parse(raw);
-      const stale = saved.pristine && saved.anchoredOn !== today();
-      if (saved.version === VERSION && !stale) return saved;
+    const saved = localStorage.getItem(KEY);
+    if (saved) {
+      const parsed: Data = JSON.parse(saved);
+      if (parsed.version === 1 && Array.isArray(parsed.plants)) return parsed;
     }
   } catch {
-    // unreadable data falls back to fresh demo data
+    // unreadable or blocked storage gets fresh demo data
   }
   return fresh();
 }
 
-let saved = load();
+let data = load();
+if (mode === "done") {
+  // the moment after the morning round: everything due has been watered
+  const at = new Date(now().getTime() - 25 * 60_000).toISOString();
+  const due = data.plants.filter((plant) => {
+    const status = waterStatus(plant, data.events, now(), data.hemisphere);
+    return status.state === "due" || status.state === "late";
+  });
+  data = {
+    ...data,
+    events: [
+      ...data.events,
+      ...due.map((plant) => ({
+        id: makeId("e"),
+        plantId: plant.id,
+        kind: "water" as const,
+        at,
+      })),
+    ],
+  };
+}
+
 const listeners = new Set<() => void>();
 
 function persist() {
-  if (ephemeral) return;
+  if (ephemeral || mode === "error") return;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    localStorage.setItem(KEY, JSON.stringify(data));
   } catch {
     // storage full or blocked: the session keeps working in memory
   }
 }
 
-function commit(garden: Garden) {
-  saved = { ...saved, garden, pristine: false };
+function update(next: (current: Data) => Data) {
+  data = next(data);
   persist();
   for (const listener of listeners) listener();
 }
 
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
+export function useData(): Data {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    () => data,
+  );
 }
 
-/** The current garden, re-rendered when it changes. */
-export function useGarden(): Garden {
-  return useSyncExternalStore(subscribe, () => saved.garden);
+export function getData(): Data {
+  return data;
 }
 
-export function getGarden(): Garden {
-  return saved.garden;
-}
+// actions
 
-const newId = (prefix: string) =>
-  `${prefix}-${typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID().slice(0, 8) : Math.random().toString(36).slice(2, 10)}`;
-
-// care logs
-
-/** Logs watering, feeding or repotting now. */
-export function logCare(plantId: string, kind: CareKind): CareEvent {
-  const event: CareEvent = {
-    id: newId(kind[0]),
+export function logCare(
+  plantIds: string[],
+  kind: CareKind,
+  at: Date = now(),
+): CareEvent[] {
+  const created = plantIds.map((plantId) => ({
+    id: makeId("e"),
     plantId,
     kind,
-    at: now().toISOString(),
-  };
-  const garden = saved.garden;
-  commit({ ...garden, events: [...garden.events, event] });
-  return event;
+    at: at.toISOString(),
+  }));
+  update((current) => ({
+    ...current,
+    events: [...current.events, ...created],
+  }));
+  return created;
 }
 
-export function removeEvent(eventId: string): CareEvent | undefined {
-  const garden = saved.garden;
-  const event = garden.events.find((e) => e.id === eventId);
-  if (!event) return undefined;
-  commit({ ...garden, events: garden.events.filter((e) => e.id !== eventId) });
-  return event;
+export function removeEvents(ids: string[]): CareEvent[] {
+  const removed = data.events.filter((event) => ids.includes(event.id));
+  update((current) => ({
+    ...current,
+    events: current.events.filter((event) => !ids.includes(event.id)),
+  }));
+  return removed;
 }
 
-export function restoreEvent(event: CareEvent) {
-  const garden = saved.garden;
-  if (garden.events.some((e) => e.id === event.id)) return;
-  commit({ ...garden, events: [...garden.events, event] });
+/** Move a logged care event or a note to another day, keeping its time of day. */
+export function redate(
+  id: string,
+  day: Date,
+): { id: string; at: string } | null {
+  const target =
+    data.events.find((event) => event.id === id) ??
+    data.notes.find((note) => note.id === id);
+  if (!target) return null;
+  const previous = { id, at: target.at };
+  const original = new Date(target.at);
+  const moved = new Date(day);
+  moved.setHours(original.getHours(), original.getMinutes(), 0, 0);
+  setDate(id, moved.toISOString());
+  return previous;
 }
 
-// plants
+export function setDate(id: string, at: string) {
+  update((current) => ({
+    ...current,
+    events: current.events.map((event) =>
+      event.id === id ? { ...event, at } : event,
+    ),
+    notes: current.notes.map((note) =>
+      note.id === id ? { ...note, at } : note,
+    ),
+  }));
+}
 
-export type PlantInput = Pick<
-  Plant,
-  "name" | "speciesId" | "room" | "light" | "potCm"
->;
+export function restoreEvents(events: CareEvent[]) {
+  update((current) => ({
+    ...current,
+    events: [...current.events, ...events],
+  }));
+}
 
-export function addPlant(input: PlantInput, lastWatered: number): Plant {
+export type PlantInput = Omit<Plant, "id" | "addedAt">;
+
+export function addPlant(input: PlantInput, lastWatered: Date | null): Plant {
   const plant: Plant = {
     ...input,
-    id: newId("p"),
+    id: makeId("p"),
     addedAt: now().toISOString(),
   };
-  const water: CareEvent = {
-    id: newId("w"),
-    plantId: plant.id,
-    kind: "water",
-    at: lastWatered === today() ? now().toISOString() : isoAt(lastWatered, 9),
-  };
-  const garden = saved.garden;
-  commit({
-    ...garden,
-    plants: [...garden.plants, plant],
-    events: [...garden.events, water],
-  });
+  update((current) => ({
+    ...current,
+    plants: [...current.plants, plant],
+    events: lastWatered
+      ? [
+          ...current.events,
+          {
+            id: makeId("e"),
+            plantId: plant.id,
+            kind: "water",
+            at: lastWatered.toISOString(),
+          },
+        ]
+      : current.events,
+  }));
   return plant;
 }
 
-export function updatePlant(plantId: string, input: PlantInput) {
-  const garden = saved.garden;
-  commit({
-    ...garden,
-    plants: garden.plants.map((plant) =>
-      plant.id === plantId ? { ...plant, ...input } : plant,
+export function updatePlant(id: string, patch: Partial<PlantInput>) {
+  update((current) => ({
+    ...current,
+    plants: current.plants.map((plant) =>
+      plant.id === id ? { ...plant, ...patch } : plant,
     ),
-  });
+  }));
 }
 
-export function removePlant(plantId: string) {
-  const garden = saved.garden;
-  commit({
-    plants: garden.plants.filter((plant) => plant.id !== plantId),
-    events: garden.events.filter((event) => event.plantId !== plantId),
-    notes: garden.notes.filter((note) => note.plantId !== plantId),
-  });
+export function deletePlant(id: string) {
+  update((current) => ({
+    ...current,
+    plants: current.plants.filter((plant) => plant.id !== id),
+    events: current.events.filter((event) => event.plantId !== id),
+    notes: current.notes.filter((note) => note.plantId !== id),
+  }));
 }
 
-// notes
-
-export function addNote(
-  plantId: string,
-  text: string,
-  condition?: Condition,
-): Note {
+export function addNote(plantId: string, text: string, health: Health | null) {
   const note: Note = {
-    id: newId("n"),
+    id: makeId("n"),
     plantId,
     at: now().toISOString(),
     text,
-    condition,
+    health,
   };
-  const garden = saved.garden;
-  commit({ ...garden, notes: [...garden.notes, note] });
+  update((current) => ({ ...current, notes: [...current.notes, note] }));
   return note;
 }
 
-export function removeNote(noteId: string): Note | undefined {
-  const garden = saved.garden;
-  const note = garden.notes.find((n) => n.id === noteId);
-  if (!note) return undefined;
-  commit({ ...garden, notes: garden.notes.filter((n) => n.id !== noteId) });
-  return note;
+export function deleteNote(id: string): Note | undefined {
+  const removed = data.notes.find((note) => note.id === id);
+  update((current) => ({
+    ...current,
+    notes: current.notes.filter((note) => note.id !== id),
+  }));
+  return removed;
 }
 
 export function restoreNote(note: Note) {
-  const garden = saved.garden;
-  if (garden.notes.some((n) => n.id === note.id)) return;
-  commit({ ...garden, notes: [...garden.notes, note] });
+  update((current) => ({ ...current, notes: [...current.notes, note] }));
 }
 
-// demo
-
-/** Replaces everything with fresh demo data for today. */
-export function resetDemo() {
-  saved = fresh();
-  persist();
-  for (const listener of listeners) listener();
+export function setHemisphere(hemisphere: Hemisphere) {
+  update((current) => ({ ...current, hemisphere }));
 }
 
-// `?state=all-watered`: today's round is done (in memory)
-if (urlState === "all-watered") {
-  for (const row of todayRows(saved.garden)) logCare(row.plant.id, "water");
+/** Rooms in walking order: the saved order first, then any new rooms as they appear. */
+export function roomsOf(
+  plants: Plant[],
+  order: string[] = data.roomOrder ?? [],
+): string[] {
+  const present = new Set(plants.map((plant) => plant.room));
+  return [
+    ...order.filter((room) => present.has(room)),
+    ...[...present].filter((room) => !order.includes(room)),
+  ];
 }
 
-// `?state=nothing-due`: a quiet morning, because today's plants were watered last night (in memory)
-if (urlState === "nothing-due") {
-  const yesterday = today() - 1;
-  const events = todayRows(saved.garden).map((row) => ({
-    id: newId("w"),
-    plantId: row.plant.id,
-    kind: "water" as const,
-    at: isoAt(yesterday, 19, 30),
-  }));
-  saved = {
-    ...saved,
-    garden: { ...saved.garden, events: [...saved.garden.events, ...events] },
-  };
+export function moveRoom(room: string, by: -1 | 1) {
+  update((current) => {
+    const rooms = roomsOf(current.plants, current.roomOrder ?? []);
+    const from = rooms.indexOf(room);
+    const to = from + by;
+    if (from < 0 || to < 0 || to >= rooms.length) return current;
+    const next = [...rooms];
+    [next[from], next[to]] = [next[to], next[from]];
+    return { ...current, roomOrder: next };
+  });
+}
+
+/** Undo the most recent care of one kind logged today. */
+export function undoToday(plantId: string, kind: CareKind) {
+  const today = now().toDateString();
+  const latest = data.events
+    .filter(
+      (event) =>
+        event.plantId === plantId &&
+        event.kind === kind &&
+        new Date(event.at).toDateString() === today,
+    )
+    .toSorted((a, b) => b.at.localeCompare(a.at))[0];
+  if (latest) removeEvents([latest.id]);
 }

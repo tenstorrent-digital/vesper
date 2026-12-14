@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 
-// render in the browser only: the router and store read `window` and
+// render in the browser only: the clock and store read `location` and
 // `localStorage` as their modules load
 const Sprout = dynamic(() => import("./App").then((module) => module.App), {
   ssr: false,

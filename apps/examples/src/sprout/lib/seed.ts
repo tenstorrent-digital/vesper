@@ -1,372 +1,392 @@
-/**
- * Demo data for Sprout, mocked on the client as the brief asked. This module
- * generates a realistic collection relative to a given day. Each plant's care
- * history follows its computed schedule with human slips (a day or two late,
- * now and then early). There are also a few notes, feeds through the growing
- * season and two repots. Replace it with real data by replacing this module.
- */
-import { dayFromParts, isoAt, yearOfDay } from "./clock";
 import {
+  feedingSlowed,
+  waterInterval,
   type CareEvent,
-  type Condition,
-  type Garden,
-  type Light,
+  type Hemisphere,
+  type Health,
   type Note,
   type Plant,
-  dueAfter,
-} from "./model";
+} from "./care";
+import { addDays, startOfDay } from "./clock";
+import { speciesOf, type Light } from "./species";
 
-type SeedPlant = {
+/**
+ * Mock data, generated relative to "now" so that the states that matter always
+ * show. Some plants are due today and two are running late, with one already
+ * watered this morning. A feed is due, and a pot is overdue for repotting.
+ */
+type Seed = {
   id: string;
   name: string;
-  speciesId: string;
+  species: string;
   room: string;
   light: Light;
-  potCm: number;
-  /** days since it joined the collection */
-  addedAgo: number;
-  /** days until it's due today (negative: that many days late), which sets its last watering */
-  dueIn: number;
-  /** the hour this person usually waters it */
-  hour: number;
-  /** fed only every other month (slow growers) */
-  sparseFeeding?: boolean;
-  repotAgo?: number;
-  notes?: { ago: number; text: string; condition?: Condition }[];
+  pot: number;
+  /** days of water left today: 0 is due, negative is late, "today" was just watered */
+  left: number | "today";
+  /** days until the next feed is due: 0 is due today */
+  feedLeft: number;
+  repotDaysAgo?: number;
+  addedDaysAgo: number;
+  notes?: { daysAgo: number; health: Health | null; text: string }[];
 };
 
-const PLANTS: SeedPlant[] = [
+const SEEDS: Seed[] = [
   {
-    id: "fernando",
-    name: "Fernando",
-    speciesId: "boston-fern",
-    room: "Bathroom",
-    light: "medium",
-    potCm: 18,
-    addedAgo: 260,
-    dueIn: -2,
-    hour: 8,
+    id: "monty",
+    name: "Monty",
+    species: "monstera",
+    room: "Living room",
+    light: "bright",
+    pot: 24,
+    left: 0,
+    feedLeft: 12,
+    addedDaysAgo: 610,
     notes: [
       {
-        ago: 41,
-        text: "Fronds crisping at the back. Moved him next to the shower for the humidity.",
-        condition: "struggling",
+        daysAgo: 6,
+        health: "thriving",
+        text: "New leaf unfurling, the first one with real splits.",
       },
       {
-        ago: 16,
-        text: "Fresh fiddleheads coming up from the crown.",
-        condition: "okay",
+        daysAgo: 24,
+        health: null,
+        text: "Moved it about a metre closer to the window for the winter.",
       },
     ],
   },
   {
-    id: "orbi",
-    name: "Orbi",
-    speciesId: "calathea",
-    room: "Bedroom",
-    light: "medium",
-    potCm: 14,
-    addedAgo: 150,
-    dueIn: -1,
-    hour: 19,
+    id: "fig",
+    name: "Fig",
+    species: "fiddle",
+    room: "Living room",
+    light: "bright",
+    pot: 30,
+    left: -2,
+    feedLeft: 9,
+    addedDaysAgo: 1100,
+    repotDaysAgo: 790,
     notes: [
       {
-        ago: 26,
-        text: "Leaf edges browning. Switched to filtered water.",
-        condition: "struggling",
+        daysAgo: 3,
+        health: "struggling",
+        text: "Dropped two lower leaves. Probably the draught from the balcony door, so I moved it away.",
       },
       {
-        ago: 3,
-        text: "Two more brown edges this week. The air is dry since the heating came on; the newest leaf is clean though.",
-        condition: "struggling",
+        daysAgo: 19,
+        health: "okay",
+        text: "A few brown spots on one leaf. Watching it.",
       },
     ],
   },
   {
     id: "lily",
     name: "Peace lily",
-    speciesId: "peace-lily",
-    room: "Office",
-    light: "low",
-    potCm: 17,
-    addedAgo: 520,
-    dueIn: 0,
-    hour: 9,
-    notes: [
-      {
-        ago: 38,
-        text: "Drooped hard on Sunday and perked up within an hour of watering.",
-        condition: "okay",
-      },
-    ],
+    species: "lily",
+    room: "Living room",
+    light: "medium",
+    pot: 17,
+    left: 1,
+    feedLeft: 20,
+    addedDaysAgo: 420,
   },
   {
-    id: "pip",
-    name: "Pip",
-    speciesId: "pilea",
-    room: "Kitchen",
-    light: "bright",
-    potCm: 12,
-    addedAgo: 95,
-    dueIn: 0,
-    hour: 8,
+    id: "ruby",
+    name: "Ruby",
+    species: "rubber",
+    room: "Living room",
+    light: "medium",
+    pot: 21,
+    left: 4,
+    feedLeft: 5,
+    addedDaysAgo: 300,
   },
   {
-    id: "goldie",
-    name: "Goldie",
-    speciesId: "pothos",
+    id: "abuela",
+    name: "Abuela’s pothos cutting",
+    species: "pothos",
     room: "Kitchen",
     light: "medium",
-    potCm: 12,
-    addedAgo: 610,
-    dueIn: 1,
-    hour: 8,
-    repotAgo: 53,
+    pot: 14,
+    left: "today",
+    feedLeft: 14,
+    addedDaysAgo: 140,
+    repotDaysAgo: 40,
     notes: [
       {
-        ago: 53,
-        text: "Repotted from 10 cm into 12 cm. Trimmed two leggy vines and put the cuttings in water.",
-        condition: "okay",
-      },
-      {
-        ago: 20,
-        text: "Cuttings have roots about 2 cm long.",
-        condition: "thriving",
+        daysAgo: 40,
+        health: "thriving",
+        text: "The cutting from Abuela’s plant has rooted. Potted it up in fresh mix.",
       },
     ],
   },
   {
-    id: "monty",
-    name: "Monty",
-    speciesId: "monstera",
-    room: "Living room",
-    light: "bright",
-    potCm: 24,
-    addedAgo: 430,
-    dueIn: 3,
-    hour: 19,
-    repotAgo: 75,
-    notes: [
-      {
-        ago: 75,
-        text: "Moved up to a 24 cm pot with chunky aroid mix. Roots were circling the old one.",
-        condition: "okay",
-      },
-      {
-        ago: 12,
-        text: "New leaf unfurled with full fenestrations, the biggest one yet.",
-        condition: "thriving",
-      },
-    ],
+    id: "basil",
+    name: "Basil",
+    species: "basil",
+    room: "Kitchen",
+    light: "direct",
+    pot: 12,
+    left: 1,
+    feedLeft: 3,
+    addedDaysAgo: 60,
   },
   {
-    id: "figaro",
-    name: "Figaro",
-    speciesId: "fiddle-leaf-fig",
-    room: "Living room",
-    light: "bright",
-    potCm: 30,
-    addedAgo: 380,
-    dueIn: 5,
-    hour: 19,
-    notes: [
-      {
-        ago: 59,
-        text: "Dropped two lower leaves a week after the heating came on.",
-        condition: "struggling",
-      },
-      {
-        ago: 31,
-        text: "Moved a metre away from the radiator. No drops since.",
-        condition: "okay",
-      },
-      {
-        ago: 7,
-        text: "New leaf at the top, about hand-sized.",
-        condition: "thriving",
-      },
-    ],
+    id: "spike",
+    name: "Spike",
+    species: "cactus",
+    room: "Kitchen",
+    light: "direct",
+    pot: 9,
+    left: 9,
+    feedLeft: 40,
+    addedDaysAgo: 900,
   },
   {
     id: "pearl",
-    name: "String of pearls",
-    speciesId: "string-of-pearls",
-    room: "Living room",
+    name: "Pearl",
+    species: "pearls",
+    room: "Kitchen",
     light: "bright",
-    potCm: 10,
-    addedAgo: 200,
-    dueIn: 9,
-    hour: 19,
+    pot: 12,
+    left: 3,
+    feedLeft: 18,
+    addedDaysAgo: 210,
+  },
+  {
+    id: "fern",
+    name: "Boston fern",
+    species: "fern",
+    room: "Bathroom",
+    light: "medium",
+    pot: 15,
+    left: -1,
+    feedLeft: 7,
+    addedDaysAgo: 380,
     notes: [
       {
-        ago: 14,
-        text: "A few pearls shrivelled at the top. Too much sun, or too little water?",
-        condition: "okay",
+        daysAgo: 12,
+        health: "okay",
+        text: "Shedding a little since the heating came on.",
       },
     ],
   },
   {
-    id: "sansa",
-    name: "Sansa",
-    speciesId: "snake-plant",
-    room: "Bedroom",
-    light: "low",
-    potCm: 15,
-    addedAgo: 760,
-    dueIn: 8,
-    hour: 19,
-    sparseFeeding: true,
+    id: "orchid",
+    name: "Orchid",
+    species: "orchid",
+    room: "Bathroom",
+    light: "bright",
+    pot: 12,
+    left: 2,
+    feedLeft: 0,
+    addedDaysAgo: 500,
     notes: [
       {
-        ago: 71,
-        text: "New pup coming up beside the main clump.",
-        condition: "thriving",
+        daysAgo: 30,
+        health: "thriving",
+        text: "Two new flower spikes.",
+      },
+    ],
+  },
+  {
+    id: "snake",
+    name: "Snake plant",
+    species: "snake",
+    room: "Bedroom",
+    light: "low",
+    pot: 17,
+    left: 11,
+    feedLeft: 30,
+    addedDaysAgo: 1400,
+  },
+  {
+    id: "calathea",
+    name: "Calathea",
+    species: "calathea",
+    room: "Bedroom",
+    light: "medium",
+    pot: 15,
+    left: 0,
+    feedLeft: 11,
+    addedDaysAgo: 250,
+    notes: [
+      {
+        daysAgo: 9,
+        health: "okay",
+        text: "Leaf edges going crispy. Started misting it in the mornings.",
+      },
+    ],
+  },
+  {
+    id: "aloe",
+    name: "Aloe",
+    species: "aloe",
+    room: "Bedroom",
+    light: "bright",
+    pot: 14,
+    left: 6,
+    feedLeft: 25,
+    addedDaysAgo: 720,
+  },
+  {
+    id: "pilea",
+    name: "Pilea",
+    species: "pilea",
+    room: "Office",
+    light: "bright",
+    pot: 12,
+    left: 1,
+    feedLeft: 6,
+    addedDaysAgo: 560,
+    repotDaysAgo: 120,
+    notes: [
+      {
+        daysAgo: 15,
+        health: "thriving",
+        text: "Three pups coming up at the base.",
       },
     ],
   },
   {
     id: "zed",
     name: "Zed",
-    speciesId: "zz",
+    species: "zz",
     room: "Office",
     light: "low",
-    potCm: 18,
-    addedAgo: 330,
-    dueIn: 6,
-    hour: 9,
-    sparseFeeding: true,
-    notes: [
-      { ago: 66, text: "Two new stems this autumn.", condition: "thriving" },
-    ],
+    pot: 19,
+    left: 8,
+    feedLeft: 35,
+    addedDaysAgo: 800,
   },
   {
-    id: "spike",
-    name: "Spike",
-    speciesId: "barrel-cactus",
-    room: "Kitchen",
-    light: "direct",
-    potCm: 10,
-    addedAgo: 900,
-    dueIn: 4,
-    hour: 8,
-    sparseFeeding: true,
+    id: "spider",
+    name: "Spider plant",
+    species: "spider",
+    room: "Office",
+    light: "medium",
+    pot: 15,
+    left: 2,
+    feedLeft: 16,
+    addedDaysAgo: 330,
   },
 ];
 
-/** Deterministic, so that the demo looks the same on every run. */
+/** A small deterministic random generator, so that the history looks the same on every load. */
 function random(seed: number) {
   let state = seed;
   return () => {
-    state = (state * 1_103_515_245 + 12_345) % 2_147_483_648;
-    return state / 2_147_483_648;
+    state |= 0;
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
 
-/** A person waters mostly on time, sometimes a day or two late and now and then early. */
-function slip(next: () => number): number {
-  const roll = next();
-  if (roll < 0.62) return 0;
-  if (roll < 0.8) return 1;
-  if (roll < 0.88) return 2;
-  return -1;
+function at(day: Date, minutes: number): string {
+  const copy = new Date(day);
+  copy.setHours(0, minutes, 0, 0);
+  return copy.toISOString();
 }
 
-/** Demo plants joined at most this long ago, and their history starts on the day they joined. */
-const MAX_AGE_DAYS = 400;
-
-export function seedGarden(today: number): Garden {
+export function seedData(
+  now: Date,
+  hemisphere: Hemisphere,
+): { plants: Plant[]; events: CareEvent[]; notes: Note[] } {
+  const today = startOfDay(now);
   const plants: Plant[] = [];
   const events: CareEvent[] = [];
   const notes: Note[] = [];
-  let counter = 0;
-  const id = (prefix: string) => `${prefix}-${(counter++).toString(36)}`;
-
-  PLANTS.forEach((seed, index) => {
-    const next = random(index * 97 + 13);
-    const added = today - Math.min(seed.addedAgo, MAX_AGE_DAYS);
+  for (const [index, seed] of SEEDS.entries()) {
+    const next = random(index + 7);
     const plant: Plant = {
       id: seed.id,
       name: seed.name,
-      speciesId: seed.speciesId,
+      speciesId: seed.species,
       room: seed.room,
       light: seed.light,
-      potCm: seed.potCm,
-      addedAt: isoAt(added, 12),
+      potCm: seed.pot,
+      addedAt: addDays(today, -seed.addedDaysAgo).toISOString(),
     };
     plants.push(plant);
+    const morning = () => 7 * 60 + Math.floor(next() * 120);
+    const interval = (date: Date) =>
+      waterInterval(plant, date, hemisphere).days;
 
-    // the last watering: the latest day whose cycle ends `dueIn` days from today
-    let last = today;
-    while (last > today - 60 && dueAfter(plant, last) > today + seed.dueIn)
-      last--;
-
-    // waterings, walking back from the last one
-    const start = added;
-    const watered: number[] = [last];
-    while (true) {
-      const later = watered[watered.length - 1];
-      const late = slip(next);
-      // the latest earlier day whose cycle runs out `late` days before `later`
-      let earlier = later - 1;
-      while (earlier > start - 60 && dueAfter(plant, earlier) + late > later)
-        earlier--;
-      if (earlier < start) break;
-      watered.push(earlier);
-    }
-    for (const day of watered) {
+    // the most recent watering, placed so today's state comes out as planned
+    let last: Date;
+    if (seed.left === "today") {
+      const minutes = Math.min(
+        7 * 60 + 42,
+        now.getHours() * 60 + now.getMinutes() - 20,
+      );
       events.push({
-        id: id("w"),
-        plantId: plant.id,
+        id: `${seed.id}-w0`,
+        plantId: seed.id,
         kind: "water",
-        at: isoAt(day, seed.hour, Math.floor(next() * 40)),
+        at: at(today, Math.max(0, minutes)),
       });
+      last = addDays(today, -interval(today));
+    } else {
+      last = addDays(today, -(interval(today) - seed.left));
     }
 
-    // feeds once a month through the growing season (April to September)
-    const year = yearOfDay(today);
-    const months = seed.sparseFeeding ? [4, 6, 8] : [3, 4, 5, 6, 7, 8];
-    const offset = Math.floor(next() * 8);
-    for (const feedYear of [year - 1, year]) {
-      for (const month of months) {
-        const day = dayFromParts(feedYear, month, 18 + offset);
-        if (day >= start && day < today) {
-          events.push({
-            id: id("f"),
-            plantId: plant.id,
-            kind: "feed",
-            at: isoAt(day, seed.hour, 45),
-          });
-        }
-      }
-    }
-
-    if (seed.repotAgo !== undefined) {
+    // walk back through about twelve weeks of waterings, mostly on time
+    const start = addDays(today, -Math.min(84, seed.addedDaysAgo));
+    let day = last;
+    let count = 1;
+    while (day >= start) {
       events.push({
-        id: id("r"),
-        plantId: plant.id,
+        id: `${seed.id}-w${count}`,
+        plantId: seed.id,
+        kind: "water",
+        at: at(day, morning()),
+      });
+      const roll = next();
+      const drift = roll < 0.12 ? -1 : roll < 0.72 ? 0 : roll < 0.9 ? 1 : 2;
+      const gap = interval(day) + drift;
+      day = addDays(day, -Math.max(1, gap));
+      count++;
+    }
+
+    // feeding: the last two feeds, placed against this season's feeding interval
+    const feedEvery =
+      speciesOf(seed.species).feedDays *
+      (feedingSlowed(now, hemisphere) ? 2 : 1);
+    const fed = addDays(
+      today,
+      -(feedEvery - Math.min(seed.feedLeft, feedEvery - 1)),
+    );
+    events.push({
+      id: `${seed.id}-f1`,
+      plantId: seed.id,
+      kind: "feed",
+      at: at(fed, morning()),
+    });
+    events.push({
+      id: `${seed.id}-f2`,
+      plantId: seed.id,
+      kind: "feed",
+      at: at(addDays(fed, -feedEvery), morning()),
+    });
+    if (seed.repotDaysAgo !== undefined) {
+      events.push({
+        id: `${seed.id}-r1`,
+        plantId: seed.id,
         kind: "repot",
-        at: isoAt(today - seed.repotAgo, 11, 20),
+        at: at(addDays(today, -seed.repotDaysAgo), 10 * 60),
       });
     }
-
-    for (const note of seed.notes ?? []) {
+    for (const [noteIndex, note] of (seed.notes ?? []).entries()) {
       notes.push({
-        id: id("n"),
-        plantId: plant.id,
-        at: isoAt(today - note.ago, seed.hour, 50),
+        id: `${seed.id}-n${noteIndex}`,
+        plantId: seed.id,
+        at: at(addDays(today, -note.daysAgo), 19 * 60 + noteIndex * 7),
         text: note.text,
-        condition: note.condition,
+        health: note.health,
       });
     }
-  });
-
+  }
   return { plants, events, notes };
 }
-
-/** Example species to start from on an empty collection. */
-export const STARTER_SPECIES = [
-  "monstera",
-  "pothos",
-  "snake-plant",
-  "peace-lily",
-];

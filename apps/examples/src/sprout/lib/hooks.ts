@@ -1,33 +1,33 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-/** Whether a media query matches, kept in sync. */
 export function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(
-    (onChange) => {
-      const list = window.matchMedia(query);
-      list.addEventListener("change", onChange);
-      return () => list.removeEventListener("change", onChange);
+    (listener) => {
+      const list = matchMedia(query);
+      list.addEventListener("change", listener);
+      return () => list.removeEventListener("change", listener);
     },
-    () => window.matchMedia(query).matches,
+    () => matchMedia(query).matches,
   );
 }
 
-/** Whether the window is at least as wide as Tailwind's `lg` breakpoint, where the desktop layout starts. */
-export function useIsDesktop(): boolean {
+/** Desktop layouts start at Tailwind's `lg` breakpoint. */
+export function useWide(): boolean {
   return useMediaQuery("(min-width: 1024px)");
 }
 
-/** An element's width, kept in sync with a ResizeObserver. */
-export function useElementWidth<T extends HTMLElement>() {
-  const [element, setElement] = useState<T | null>(null);
+/** The rendered width of an element, for drawings that keep their text crisp. */
+export function useWidth<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
   const [width, setWidth] = useState(0);
   useEffect(() => {
+    const element = ref.current;
     if (!element) return undefined;
-    const observer = new ResizeObserver(([entry]) => {
-      setWidth(Math.round(entry.contentRect.width));
-    });
+    const observer = new ResizeObserver(([entry]) =>
+      setWidth(Math.round(entry.contentRect.width)),
+    );
     observer.observe(element);
     return () => observer.disconnect();
-  }, [element]);
-  return [setElement, width] as const;
+  }, []);
+  return [ref, width] as const;
 }
