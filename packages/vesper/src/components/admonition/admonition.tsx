@@ -122,7 +122,11 @@ export function Admonition<C extends ElementType = "button">(
           {variant === "success" && <SuccessSolid />}
           {variant === "warning" && <WarningSolid />}
         </span>
-        <Typography as="div" variant={ADMONITION_TYPOGRAPHY_VARIANTS[size]}>
+        <Typography
+          as="div"
+          variant={ADMONITION_TYPOGRAPHY_VARIANTS[size]}
+          className="vesper-admonition-children"
+        >
           {children}
         </Typography>
       </div>

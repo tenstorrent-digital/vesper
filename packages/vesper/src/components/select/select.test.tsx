@@ -9,6 +9,7 @@ import {
   Select,
   SELECT_SIZES,
   SELECT_VARIANTS,
+  type SelectItem,
   type SelectProps,
 } from "@/components/select/select";
 import {
@@ -23,6 +24,32 @@ const OPTIONS = [
   { value: "bears", label: "Bears" },
   { value: "oh_my", label: "Oh my" },
 ];
+
+/** Options with custom content, missing content, and empty content */
+const OPTIONS_WITH_CONTENT: SelectItem[] = [
+  {
+    value: "lions",
+    label: "Lions",
+    content: (
+      <div data-testid="lions-content">
+        <Server width={20} height={20} />
+        Lions
+        <div>Big cats that live in prides</div>
+      </div>
+    ),
+  },
+  { value: "tigers", label: "Tigers" },
+  { value: "bears", label: "Bears", content: null },
+  { value: "oh_my", label: "Oh my", content: "" },
+];
+
+/** Opens the dropdown by clicking the supplied trigger, and resolves once the popup is rendered */
+async function openPopup(trigger: Element) {
+  await userEvent.click(trigger);
+  await waitFor(() => {
+    expect(document.querySelector(".vesper-select-popup")).not.toBeNull();
+  });
+}
 
 type SelectPermutation = SelectProps & { permutationName: string };
 
@@ -55,8 +82,21 @@ const SELECT_PERMUTATIONS: SelectPermutation[] = SELECT_SIZES.flatMap((size) =>
       options: OPTIONS,
       defaultValue: "tigers",
     },
+    {
+      permutationName: `${size}, ${variant}, open, with custom option content`,
+      size,
+      variant,
+      options: OPTIONS_WITH_CONTENT,
+      defaultValue: "lions",
+      defaultOpen: true,
+    },
   ]),
 );
+
+/** The select, and its popup when open. The popup is portalled outside of the render `container`, so it gets checked separately */
+function getSelectAndPopup(container: HTMLElement): Node[] {
+  return [container, ...document.querySelectorAll(".vesper-select-positioner")];
+}
 
 afterEach(cleanup);
 
@@ -316,6 +356,41 @@ describe("select [unit]", () => {
     expect(items[3]).not.toHaveAttribute("data-selected");
   });
 
+  test("renders custom content for options, falling back to their label", async () => {
+    const result = render(<Select options={OPTIONS_WITH_CONTENT} />);
+    await openPopup(result.getByRole("combobox"));
+
+    const labels = document.querySelectorAll(".vesper-select-item-label");
+
+    expect(labels[0]).toContainElement(result.getByTestId("lions-content"));
+    expect(
+      Array.from(labels)
+        .slice(1)
+        .map((label) => label.textContent),
+    ).toEqual(["Tigers", "Bears", "Oh my"]);
+  });
+
+  test("typeahead matches an option's label, not its content", async () => {
+    const result = render(
+      <Select
+        options={[
+          { value: "lions", label: "Lions", content: "Tigers" },
+          { value: "tigers", label: "Tigers", content: "Lions" },
+        ]}
+      />,
+    );
+    await openPopup(result.getByRole("combobox"));
+
+    await userEvent.keyboard("t");
+
+    // the second option's label is "Tigers", even though its content reads "Lions"
+    const items = document.querySelectorAll(".vesper-select-item");
+    await waitFor(() => {
+      expect(items[1]).toHaveAttribute("data-highlighted");
+    });
+    expect(items[0]).not.toHaveAttribute("data-highlighted");
+  });
+
   test("keyboard open with Enter", async () => {
     const result = render(<Select options={OPTIONS} />);
     const trigger = result.getByRole("combobox");
@@ -528,7 +603,9 @@ describe("select [a11y]", () => {
         const { container } = render(
           <Select {...props} aria-label="Select label" />,
         );
-        expect(await axe.run(container)).toHaveNoViolations();
+        expect(
+          await axe.run(getSelectAndPopup(container)),
+        ).toHaveNoViolations();
       });
     });
   });
@@ -556,7 +633,9 @@ describe("select [a11y, high contrast]", () => {
         const { container } = render(
           <Select {...props} aria-label="Select label" />,
         );
-        expect(await runAxeWcag2aaa(container)).toHaveNoViolations();
+        expect(
+          await runAxeWcag2aaa(getSelectAndPopup(container)),
+        ).toHaveNoViolations();
       });
     });
   });
