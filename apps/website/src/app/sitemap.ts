@@ -7,6 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: BASE_URL },
     { url: `${BASE_URL}/components` },
+    { url: `${BASE_URL}/examples` },
     ...getDocsSlugs().map((slug) => ({
       url: `${BASE_URL}/${slug.join("/")}`,
     })),

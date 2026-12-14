@@ -6,6 +6,15 @@ import type { NextConfig } from "next";
  *
  * @see https://nextjs.org/docs/app/guides/multi-zones
  */
+/**
+ * where the docs site lists the examples, at `/examples`: this zone serves
+ * only the examples themselves, under `/examples/<name>`
+ */
+const GALLERY_URL =
+  process.env.NODE_ENV === "development"
+    ? "http://localhost:3000/examples"
+    : "https://vesper.tenstorrent.com/examples";
+
 const nextConfig: NextConfig = {
   /**
    * serves next's own files (`/_next/*`) under a prefix that's unique to this
@@ -18,10 +27,12 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       /**
-       * everything this zone serves is under `/examples`, so send its root
-       * there when it runs on its own (at http://localhost:3001)
+       * this zone has no page at its root or at `/examples`, so send them to
+       * the docs site's list of examples when it runs on its own (at
+       * http://localhost:3001)
        */
-      { source: "/", destination: "/examples", permanent: false },
+      { source: "/", destination: GALLERY_URL, permanent: false },
+      { source: "/examples", destination: GALLERY_URL, permanent: false },
     ];
   },
 };

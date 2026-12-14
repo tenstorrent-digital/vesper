@@ -76,21 +76,21 @@ const nextConfig: NextConfig = {
   async rewrites() {
     if (!EXAMPLES_URL) {
       console.warn(
-        "`EXAMPLES_URL` isn't set, so this build won't serve `/examples`. Set it to the URL the examples zone (`apps/examples`) is deployed at.",
+        "`EXAMPLES_URL` isn't set, so this build won't serve the example apps at `/examples/*`. Set it to the URL the examples zone (`apps/examples`) is deployed at.",
       );
     }
 
     return [
       /**
-       * routes the examples zone's paths, and the asset prefix it serves its
-       * own files under, to the zone
+       * routes each example's path, and the asset prefix the examples zone
+       * serves its own files under, to the zone (the `/examples` page itself
+       * is this site's, in `src/app/examples/page.tsx`)
        *
        * must match `assetPrefix` in `apps/examples/next.config.ts`, and the
        * paths in `apps/examples/src/shared/paths.ts`
        */
       ...(EXAMPLES_URL
         ? [
-            { source: "/examples", destination: `${EXAMPLES_URL}/examples` },
             {
               source: "/examples/:path+",
               destination: `${EXAMPLES_URL}/examples/:path+`,
@@ -119,8 +119,8 @@ const nextConfig: NextConfig = {
       { source: "/raw/:doc+", destination: "/:doc+.md", permanent: false },
 
       /**
-       * drops the trailing slash from the examples zone's paths, as the zone
-       * does when it's opened on its own (this site skips that redirect)
+       * drops the trailing slash from the examples' paths, as the examples
+       * zone does when it's opened on its own (this site skips that redirect)
        */
       { source: "/examples/", destination: "/examples", permanent: true },
       {

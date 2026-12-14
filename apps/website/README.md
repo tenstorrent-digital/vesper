@@ -15,8 +15,8 @@ yarn dev        # docs + storybook + the examples + the @tenstorrent/vesper watc
 | Docs site | [localhost:3000](http://localhost:3000) |
 | Storybook | [localhost:5173](http://localhost:5173) |
 | Storybook (proxied in dev) | [localhost:3000/storybook](http://localhost:3000/storybook) |
-| Examples | [localhost:3001/examples](http://localhost:3001/examples) |
-| Examples (served by the docs site) | [localhost:3000/examples](http://localhost:3000/examples) |
+| Examples | [localhost:3000/examples](http://localhost:3000/examples) |
+| Examples zone | [localhost:3001/examples/sprout](http://localhost:3001/examples/sprout) |
 
 ### Notes
 
@@ -26,7 +26,7 @@ Storybook runs with `--exact-port`, so a process already sitting on port 5173 fa
 
 ### Examples
 
-The examples in [`apps/examples`](../examples) are a separate Next.js app, a [zone](https://nextjs.org/docs/app/guides/multi-zones) this site serves at `/examples`. The rewrites in [`next.config.ts`](./next.config.ts) send `/examples/*` to it, at `EXAMPLES_URL`. In dev that's [localhost:3001](http://localhost:3001), and `yarn dev:website` starts it. Deployed, set `EXAMPLES_URL` to where the examples are deployed (see [their README](../examples/README.md#deploy)).
+The examples in [`apps/examples`](../examples) are a separate Next.js app, a [zone](https://nextjs.org/docs/app/guides/multi-zones) this site serves at `/examples/<name>`. This site's own [`/examples`](./src/app/examples/page.tsx) page lists them, from [`src/lib/examples.ts`](./src/lib/examples.ts), with the screenshots in [`public/images/examples`](./public/images/examples). The rewrites in [`next.config.ts`](./next.config.ts) send `/examples/*` to the zone, at `EXAMPLES_URL`. In dev that's [localhost:3001](http://localhost:3001), and `yarn dev:website` starts it. Deployed, set `EXAMPLES_URL` to where the examples are deployed (see [their README](../examples/README.md#deploy)).
 
 ### Turbopack caching
 
