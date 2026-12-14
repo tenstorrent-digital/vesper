@@ -53,14 +53,29 @@ export function simulateGeneration(
   if (ERROR_TRIGGER.test(prompt)) {
     timer = setTimeout(() => {
       if (cancelled) return;
+      cancelled = true;
       callbacks.onError({
         status: 429,
         message: `Rate limit exceeded for ${model.id}: 40,000 input tokens per minute. Retry after 12s or request a higher limit.`,
       });
     }, ttft * 1.5);
     return () => {
+      if (cancelled) return;
       cancelled = true;
       clearTimeout(timer);
+      const totalMs = performance.now() - startedAt;
+      callbacks.onDone({
+        text: "",
+        finishReason: "cancelled",
+        stats: {
+          ttftMs: totalMs,
+          tokensPerSec: 0,
+          inputTokens,
+          outputTokens: 0,
+          totalMs,
+          cost: computeCost(model, inputTokens, 0),
+        },
+      });
     };
   }
 
