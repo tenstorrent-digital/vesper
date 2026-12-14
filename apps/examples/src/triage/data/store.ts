@@ -539,7 +539,7 @@ export function arrive(): string | null {
   const target = state.conversations.find((c) => c.id === next.conversationId);
   if (!target || target.status === "closed") {
     set({ ...state, arrivals: state.arrivals + 1 });
-    return null;
+    return arrive();
   }
   const customer = customerById[target.customerId];
   set({
