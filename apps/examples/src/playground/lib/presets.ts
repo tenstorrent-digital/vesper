@@ -27,7 +27,7 @@ export const PRESETS = {
 export type PresetName = keyof typeof PRESETS;
 
 export function isPreset(value: string | null): value is PresetName {
-  return value !== null && value in PRESETS;
+  return value !== null && Object.hasOwn(PRESETS, value);
 }
 
 export function buildPreset(
