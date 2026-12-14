@@ -132,6 +132,10 @@
       "types": "./dist/components/theme-switcher/theme-switcher.d.ts",
       "import": "./dist/components/theme-switcher/theme-switcher.js"
     },
+    "./theme-persistence": {
+      "types": "./dist/components/theme-switcher/theme-persistence.d.ts",
+      "import": "./dist/components/theme-switcher/theme-persistence.js"
+    },
     "./admonition": {
       "types": "./dist/components/admonition/admonition.d.ts",
       "import": "./dist/components/admonition/admonition.js"

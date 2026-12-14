@@ -8,6 +8,9 @@
     var(--vesper-color-border-tertiary);
   background: var(--vesper-color-background-primary);
   box-shadow: var(--vesper-shadow-200);
+  /* --available-height comes from base-ui */
+  max-height: min(var(--available-height), 20rem);
+  overflow-y: auto;
 }
 
 .vesper-menu-item {

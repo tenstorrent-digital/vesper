@@ -233,7 +233,13 @@ export interface TabPanelProps extends ComponentProps<"div"> {
  */
 export function TabPanel(props: TabPanelProps) {
   useTabsContext("TabPanel", "TabsRoot");
-  const { value, ...rest } = props;
+  const { value, className, ...rest } = props;
 
-  return <BaseTabs.Panel {...rest} value={value} />;
+  return (
+    <BaseTabs.Panel
+      {...rest}
+      value={value}
+      className={cn("vesper-tabs-panel", className)}
+    />
+  );
 }

@@ -87,6 +87,7 @@ exports[`tabs [snapshot] > primary, no value 1`] = `
   </div>
   <div
     aria-labelledby="base-ui-_r_2u_"
+    class="vesper-tabs-panel"
     data-activation-direction="none"
     data-index="0"
     data-orientation="horizontal"
@@ -194,6 +195,7 @@ exports[`tabs [snapshot] > primary, value 1`] = `
   </div>
   <div
     aria-labelledby="base-ui-_r_34_"
+    class="vesper-tabs-panel"
     data-activation-direction="none"
     data-index="0"
     data-orientation="horizontal"
@@ -300,6 +302,7 @@ exports[`tabs [snapshot] > secondary, no value 1`] = `
   </div>
   <div
     aria-labelledby="base-ui-_r_3a_"
+    class="vesper-tabs-panel"
     data-activation-direction="none"
     data-index="0"
     data-orientation="horizontal"
@@ -407,6 +410,7 @@ exports[`tabs [snapshot] > secondary, value 1`] = `
   </div>
   <div
     aria-labelledby="base-ui-_r_3g_"
+    class="vesper-tabs-panel"
     data-activation-direction="none"
     data-index="0"
     data-orientation="horizontal"
