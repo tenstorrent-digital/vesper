@@ -15,6 +15,7 @@ import {
   type PortalContainer,
 } from "@/utils/get-portal-container";
 import { useBaseRemSize } from "@/utils/hooks/use-base-rem-size";
+import { isEmptyReactNode } from "@/utils/is-empty-react-node";
 import {
   FormInputProps,
   splitFormInputProps,
@@ -36,8 +37,10 @@ export type SelectSize = (typeof SELECT_SIZES)[number];
 export interface SelectItem {
   /** The underlying value submitted with form data and passed to `onValueChange`. Must be unique across all options. */
   value: string;
-  /** The human-readable text displayed for this option in the dropdown list. */
+  /** The human-readable text displayed when this option is selected in the dropdown list. */
   label: string;
+  /** The content to render for this item in the dropdown list. Leaving this empty falls back to rendering the item's plain text `label`. */
+  content?: ReactNode;
 }
 
 export interface SelectProps extends FormInputProps<
@@ -61,6 +64,12 @@ export interface SelectProps extends FormInputProps<
   value?: string | null;
   /** Callback invoked with the new value whenever the selection changes, or `null` when the selection is cleared. */
   onValueChange?: (value: string | null) => void;
+  /** Controls the open state of the dropdown (controlled mode). */
+  open?: boolean;
+  /** Whether the dropdown is open by default (uncontrolled mode). */
+  defaultOpen?: boolean;
+  /** Callback fired when the open state changes. Receives the new open state as an argument. */
+  onOpenChange?: (value: boolean) => void;
   /** When `true`, marks the underlying select as required for form validation */
   required?: boolean;
   /** Specify the element or shadow root to portal the dropdown into */
@@ -123,6 +132,9 @@ export function Select(props: SelectProps) {
     className,
     options,
     onValueChange,
+    open,
+    defaultOpen,
+    onOpenChange,
     size = "md",
     variant = "default",
     icon,
@@ -155,6 +167,9 @@ export function Select(props: SelectProps) {
     <BaseSelect.Root
       {...formProps}
       items={items}
+      open={open}
+      defaultOpen={defaultOpen}
+      onOpenChange={onOpenChange}
       onValueChange={(next) => onValueChange?.(next)}
     >
       <Typography
@@ -195,17 +210,21 @@ export function Select(props: SelectProps) {
                 <BaseSelect.Item
                   key={o.value}
                   value={o.value}
+                  // match typeahead against the plain text label, not custom content
+                  label={o.label}
                   className="vesper-select-item"
                 >
                   <BaseSelect.ItemText
                     render={
                       <Typography
+                        // a `div`, so that any content can be rendered inside of it
+                        as="div"
                         variant="label-md"
                         className="vesper-select-item-label"
                       />
                     }
                   >
-                    {o.label}
+                    {isEmptyReactNode(o.content) ? o.label : o.content}
                   </BaseSelect.ItemText>
                   <BaseSelect.ItemIndicator className="vesper-select-item-checkmark">
                     <Checkmark />
