@@ -42,6 +42,7 @@ storybook-static
 # Agents (local settings)
 .agents/settings.local.json
 .pi/settings.json
+.pi/subagents.json
 
 # Agents (other)
 .pi/todos
