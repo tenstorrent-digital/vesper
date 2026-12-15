@@ -4,7 +4,7 @@ import { IconButton } from "@tenstorrent/vesper/icon-button";
 import { Menu, Tenstorrent } from "@tenstorrent/vesper/icons";
 import { Typography } from "@tenstorrent/vesper/typography";
 
-import { Search } from "@/components/search/search";
+import { Search } from "@/components/search";
 import { BASE_URL } from "@/lib/constants";
 import { getPageTitles } from "@/lib/filesystem/docs";
 import { SEARCH_API_PATH } from "@/lib/search/engine";

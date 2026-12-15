@@ -1,44 +1,19 @@
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Button } from "@tenstorrent/vesper/button";
 import { Search as SearchIcon } from "@tenstorrent/vesper/icons";
 import { Material } from "@tenstorrent/vesper/material";
 
+import { Kbd } from "@/components/kbd";
 import type { SearchRecord } from "@/lib/search/types";
 import { cn } from "@/lib/tailwind/cn";
 
-import { Kbd } from "./kbd";
+import { useModifierKeyLabel } from "./hooks";
 import { SearchPanel } from "./search-panel";
-import { preloadSearchRecordsQuietly } from "./search-records";
-
-/** whether the user is typing into something, so `/` shouldn't open search */
-const isTyping = (target: EventTarget | null) =>
-  target instanceof HTMLElement &&
-  (target.isContentEditable ||
-    !!target.closest("input, textarea, select, [contenteditable]"));
-
-const subscribeToNothing = () => () => {};
-
-/**
- * the modifier key of the search shortcut, as it's labelled on the user's
- * keyboard - `null` on the server (and while hydrating), so the shortcut is
- * only shown once it's known
- */
-const useModifierKeyLabel = () =>
-  useSyncExternalStore(
-    subscribeToNothing,
-    () => (/mac|iphone|ipad/i.test(navigator.userAgent) ? "⌘" : "Ctrl "),
-    () => null,
-  );
+import { isTyping, preloadSearchRecordsQuietly } from "./utils";
 
 /**
  * searches the docs, in a dialog opened from the nav, or with ⌘K (Ctrl+K)

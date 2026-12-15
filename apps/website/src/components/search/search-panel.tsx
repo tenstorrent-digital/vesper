@@ -4,24 +4,21 @@ import { Autocomplete } from "@base-ui/react/autocomplete";
 import { Dialog } from "@base-ui/react/dialog";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  type MouseEvent,
-  type RefObject,
-  useCallback,
-  useMemo,
-  useState,
-} from "react";
+import { type RefObject, useCallback, useMemo, useState } from "react";
 
 import { IconButton } from "@tenstorrent/vesper/icon-button";
 import { Close, Document, List, Search } from "@tenstorrent/vesper/icons";
 import { Typography } from "@tenstorrent/vesper/typography";
 
+import { Kbd } from "@/components/kbd";
 import { splitHighlights } from "@/lib/search/engine";
 import type { SearchHit, SearchRecord } from "@/lib/search/types";
 import { cn } from "@/lib/tailwind/cn";
 
-import { Kbd } from "./kbd";
-import { getSearchIndex, useFullSearchRecords } from "./search-records";
+import type { HitGroup } from "./types";
+
+import { useFullSearchRecords } from "./hooks";
+import { getSearchIndex, groupByPage, isPlainClick } from "./utils";
 
 /** the most hits shown for a query */
 const MAX_HITS = 30;
@@ -32,47 +29,6 @@ const SHORTCUTS = [
   { keys: ["↵"], action: "to open" },
   { keys: ["Esc"], action: "to close" },
 ];
-
-/** the hits on one page, listed under the page's title */
-interface HitGroup {
-  /** the page's route */
-  value: string;
-  page: string;
-  items: SearchHit[];
-}
-
-/**
- * groups hits by the page they're on
- *
- * pages are listed in the order of their best hits, and each page lists its
- * hits in the order they were found
- */
-const groupByPage = (hits: SearchHit[]): HitGroup[] => {
-  const groups = new Map<string, HitGroup>();
-
-  for (const hit of hits) {
-    const [href = ""] = hit.record.href.split("#");
-
-    const group = groups.get(href) ?? {
-      value: href,
-      page: hit.record.page,
-      items: [],
-    };
-
-    group.items.push(hit);
-    groups.set(href, group);
-  }
-
-  return [...groups.values()];
-};
-
-/** whether a click opens a link in place (rather than a new tab, etc.) */
-const isPlainClick = (event: MouseEvent) =>
-  event.button === 0 &&
-  !event.metaKey &&
-  !event.ctrlKey &&
-  !event.shiftKey &&
-  !event.altKey;
 
 /** text with the parts that matched a query highlighted */
 function Highlighted({ text, terms }: { text: string; terms: string[] }) {

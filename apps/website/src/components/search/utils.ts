@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { type MouseEvent } from "react";
 
 import { createSearchIndex, SEARCH_INDEX_PATH } from "@/lib/search/engine";
 import type { SearchIndex } from "@/lib/search/engine";
-import type { SearchRecord } from "@/lib/search/types";
+import type { SearchHit, SearchRecord } from "@/lib/search/types";
+
+import type { HitGroup } from "./types";
 
 /** the request for every search record, shared by everything that needs it */
 let fullRecordsRequest: Promise<SearchRecord[]> | undefined;
@@ -41,34 +43,6 @@ export const preloadSearchRecordsQuietly = () => {
   preloadSearchRecords().catch(() => {});
 };
 
-/**
- * every search record (with their full text), once they've been fetched
- *
- * `undefined` until then, or if they can't be fetched (in which case the
- * records sent along with the page, which only hold titles, are searched)
- */
-export const useFullSearchRecords = () => {
-  const [records, setRecords] = useState<SearchRecord[]>();
-
-  useEffect(() => {
-    let ignore = false;
-
-    preloadSearchRecords()
-      .then((fullRecords) => {
-        if (!ignore) setRecords(fullRecords);
-      })
-      .catch((error: unknown) => {
-        console.error(error);
-      });
-
-    return () => {
-      ignore = true;
-    };
-  }, []);
-
-  return records;
-};
-
 /** indexes are kept for each set of records, so they're only built once */
 const indexes = new WeakMap<readonly SearchRecord[], SearchIndex>();
 
@@ -83,3 +57,42 @@ export const getSearchIndex = (records: readonly SearchRecord[]) => {
 
   return index;
 };
+
+/**
+ * groups hits by the page they're on
+ *
+ * pages are listed in the order of their best hits, and each page lists its
+ * hits in the order they were found
+ */
+export const groupByPage = (hits: SearchHit[]): HitGroup[] => {
+  const groups = new Map<string, HitGroup>();
+
+  for (const hit of hits) {
+    const [href = ""] = hit.record.href.split("#");
+
+    const group = groups.get(href) ?? {
+      value: href,
+      page: hit.record.page,
+      items: [],
+    };
+
+    group.items.push(hit);
+    groups.set(href, group);
+  }
+
+  return [...groups.values()];
+};
+
+/** whether a click opens a link in place (rather than a new tab, etc.) */
+export const isPlainClick = (event: MouseEvent) =>
+  event.button === 0 &&
+  !event.metaKey &&
+  !event.ctrlKey &&
+  !event.shiftKey &&
+  !event.altKey;
+
+/** whether the user is typing into something, so `/` shouldn't open search */
+export const isTyping = (target: EventTarget | null) =>
+  target instanceof HTMLElement &&
+  (target.isContentEditable ||
+    !!target.closest("input, textarea, select, [contenteditable]"));
