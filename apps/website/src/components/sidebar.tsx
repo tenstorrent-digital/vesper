@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ComponentProps, ComponentType } from "react";
 
-import { SocialGitHub } from "@tenstorrent/vesper/icons";
+import { SocialGitHub, Tenstorrent } from "@tenstorrent/vesper/icons";
 import { Typography } from "@tenstorrent/vesper/typography";
 
 import { type getSidebarData } from "@/lib/filesystem/docs";
@@ -30,6 +30,11 @@ export function Sidebar({ data }: { data: ReturnType<typeof getSidebarData> }) {
       text: data.packageJson.version,
       href: "https://www.npmjs.com/package/@tenstorrent/vesper",
       icon: NPMIcon,
+    },
+    {
+      text: "Tenstorrent",
+      href: "https://tenstorrent.com",
+      icon: Tenstorrent,
     },
   ];
 
