@@ -51,7 +51,8 @@
     "slugify": "^1.6.9",
     "tailwind-merge": "^3.6.0",
     "typescript": "^7.0.2",
-    "unified": "^11.0.5"
+    "unified": "^11.0.5",
+    "yaml-loader": "^0.9.0"
   },
   "engines": {
     "node": ">=24.22.1"

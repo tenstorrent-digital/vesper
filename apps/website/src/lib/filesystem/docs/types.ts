@@ -18,7 +18,15 @@ export interface Frontmatter {
   title?: string;
   /** short summary, used for `<meta name="description">` */
   description?: string;
-  /** sort weight within the doc's folder - unordered docs sort alphabetically */
+  /**
+   * name of the sidebar group a top-level doc belongs to, which has to be
+   * declared in `docs/meta.yml` (or be the name of a folder in `docs/`)
+   *
+   * ignored for docs inside a folder, which always belong to their folder's
+   * group - top-level docs without a group are listed before every group
+   */
+  group?: string;
+  /** sort weight within the doc's group - unordered docs sort alphabetically */
   order?: number;
   /**
    * deepest heading level listed in the doc's table of contents
@@ -63,8 +71,40 @@ export interface DocModule {
   frontmatter?: Frontmatter;
 }
 
+/**
+ * a sidebar group declared in `docs/meta.yml`
+ *
+ * every folder in `docs/` is also a group - declaring a group with the same
+ * name as a folder sets its `title` and `order`
+ */
+export interface GroupMeta {
+  /** matched against a doc's frontmatter `group`, or a folder in `docs/` */
+  name: string;
+  /**
+   * heading for the group, used for the sidebar and `llms.txt`
+   * @default the group's name in Title Case
+   */
+  title?: string;
+  /** sort weight among groups - unordered groups sort alphabetically */
+  order?: number;
+}
+
+/** the contents of `docs/meta.yml` */
+export interface DocsMeta {
+  groups: GroupMeta[];
+}
+
 export interface DocGroup {
-  /** the folder these docs came from, or `undefined` for top-level docs */
-  folder?: string;
-  docPaths: string[];
+  /**
+   * name of a folder in `docs/` or a group declared in `docs/meta.yml`
+   *
+   * `undefined` for top-level docs that don't declare a `group`
+   */
+  name?: string;
+  /** heading for the group (`undefined` when `name` is) */
+  title?: string;
+  /** sort weight among groups */
+  order?: number;
+  /** the group's docs, sorted by frontmatter `order`, then alphabetically */
+  docs: DocEntry[];
 }

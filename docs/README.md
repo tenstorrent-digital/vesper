@@ -27,10 +27,32 @@ The changelog at `/changelog` isn't in `docs/`: it's rendered from [`packages/ve
 ---
 title: Accordion
 description: A collapsible content panel
-order: 1 # optional
+group: handbook # optional, top-level docs only (see "Sidebar groups" below)
+order: 1 # optional, sort order within the doc's group
 maxTocDepth: 2 # optional, deepest heading level listed in "On this page"
 ---
 ```
+
+## Sidebar groups
+
+Documents are grouped in the sidebar (and in `llms.txt`):
+
+- every folder in `docs/` is a group, titled after the folder's name (`components/` → "Components")
+- top-level documents join a group by declaring its name in their frontmatter: `group: handbook`
+- top-level documents without a `group` are listed first, under no heading
+
+Groups for top-level documents are declared in [`meta.yml`](./meta.yml). Declaring a group with the same name as a folder sets that folder's `title` and `order` instead:
+
+```yaml
+groups:
+  - name: handbook # what documents reference in their `group` frontmatter
+    title: Handbook # optional, defaults to the name in Title Case
+    order: 1 # optional, sort order among groups
+  - name: components # a folder in `docs/`
+    order: 2
+```
+
+Groups and the documents inside them are sorted by `order` first, then alphabetically. A document whose `group` isn't a folder or declared in `meta.yml` fails the build.
 
 ## Components
 

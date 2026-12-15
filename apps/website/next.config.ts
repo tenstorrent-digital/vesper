@@ -17,6 +17,16 @@ const nextConfig: NextConfig = {
    */
   turbopack: {
     root: monorepoRoot,
+    rules: {
+      "*.yaml": {
+        loaders: ["yaml-loader"],
+        as: "*.js",
+      },
+      "*.yml": {
+        loaders: ["yaml-loader"],
+        as: "*.js",
+      },
+    },
   },
 
   experimental: {

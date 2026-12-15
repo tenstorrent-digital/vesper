@@ -47,17 +47,21 @@ export function Sidebar({ data }: { data: ReturnType<typeof getSidebarData> }) {
       className={cn(
         "p-vesper-4 w-full overflow-auto md:h-(--below-nav-height) md:w-[12.5rem]",
         "scroll-mt-(--nav-scroll-margin) md:sticky md:top-(--nav-height)",
+        "flex flex-col gap-vesper-4",
       )}
     >
-      {data.items.map(({ folder, pages }) => (
-        <div key={folder ?? "root"} className="gap-vesper-micro flex flex-col">
-          {folder && (
+      {data.items.map(({ name, title, pages }) => (
+        <div
+          key={name ?? "ungrouped"}
+          className="gap-vesper-micro flex flex-col"
+        >
+          {title && (
             <Typography
               as="span"
               variant="label-xs-mono"
-              className="p-vesper-2 mt-vesper-4 text-vesper-text-tertiary uppercase"
+              className="p-vesper-2 text-vesper-text-tertiary uppercase"
             >
-              {convertKebabToTitleCase(folder)}
+              {title}
             </Typography>
           )}
           {pages.map(({ href, title }) => (
@@ -75,7 +79,7 @@ export function Sidebar({ data }: { data: ReturnType<typeof getSidebarData> }) {
           ))}
         </div>
       ))}
-      <div className="flex flex-col gap-px mt-vesper-8">
+      <div className="flex flex-col gap-px">
         {externalLinks.map(({ icon: Icon, href, text, ariaLabel }) => (
           <Typography
             variant="label-md-bold"

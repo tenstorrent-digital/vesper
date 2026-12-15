@@ -1,7 +1,8 @@
 ---
 title: Usage with Agents
 description: Published resources for coding agents working with Vesper
-order: 3
+group: install
+order: 1
 ---
 
 # Using Vesper with Agents
