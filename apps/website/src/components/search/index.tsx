@@ -32,7 +32,13 @@ export function Search({ records }: { records: SearchRecord[] }) {
   // the shortcuts work from anywhere on the page
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.isComposing) return;
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        document.querySelector("dialog:modal")
+      ) {
+        return;
+      }
 
       const isShortcut =
         event.key.toLowerCase() === "k" &&
