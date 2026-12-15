@@ -90,9 +90,3 @@ export const isPlainClick = (event: MouseEvent) =>
   !event.ctrlKey &&
   !event.shiftKey &&
   !event.altKey;
-
-/** whether the user is typing into something, so `/` shouldn't open search */
-export const isTyping = (target: EventTarget | null) =>
-  target instanceof HTMLElement &&
-  (target.isContentEditable ||
-    !!target.closest("input, textarea, select, [contenteditable]"));

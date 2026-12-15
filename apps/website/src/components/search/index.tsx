@@ -13,7 +13,7 @@ import { cn } from "@/lib/tailwind/cn";
 
 import { useModifierKeyLabel } from "./hooks";
 import { SearchPanel } from "./search-panel";
-import { isTyping, preloadSearchRecordsQuietly } from "./utils";
+import { preloadSearchRecordsQuietly } from "./utils";
 
 /**
  * searches the docs, in a dialog opened from the nav, or with ⌘K (Ctrl+K)
@@ -49,12 +49,6 @@ export function Search({ records }: { records: SearchRecord[] }) {
       if (isShortcut) {
         event.preventDefault();
         setOpen((isOpen) => !isOpen);
-        return;
-      }
-
-      if (event.key === "/" && !isTyping(event.target)) {
-        event.preventDefault();
-        setOpen(true);
       }
     };
 
