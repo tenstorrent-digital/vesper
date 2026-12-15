@@ -78,6 +78,7 @@ import { Typography } from "@tenstorrent/vesper/typography";
 
 // docs-only components (not part of the design system)
 import { ColorChip } from "@/components/color-chip";
+import { DocActions } from "@/components/doc-actions";
 
 /**
  * github alert types (`> [!NOTE]`), as picked up by
@@ -241,6 +242,7 @@ const components = {
 
   // docs-only components
   ColorChip,
+  DocActions,
 
   // icons will need to be added here too if we want to use them directly
   Add,

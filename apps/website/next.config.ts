@@ -119,6 +119,12 @@ const withMDX = createMDX({
       path.join(appRoot, "src/lib/mdx/remark-changelog.mts"),
 
       /**
+       * renders a doc's actions ("view as markdown", and "view source" for
+       * components) right below its headline
+       */
+      path.join(appRoot, "src/lib/mdx/remark-doc-actions.mts"),
+
+      /**
        * keeps text written inside a JSX element from being parsed as markdown
        * flow, so `<Typography>`/`<Accordion>`/`<Admonition>`/etc. render their
        * children as-is instead of wrapping them in a paragraph (which
