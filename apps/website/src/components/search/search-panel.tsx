@@ -7,7 +7,13 @@ import { useRouter } from "next/navigation";
 import { type RefObject, useCallback, useMemo, useState } from "react";
 
 import { IconButton } from "@tenstorrent/vesper/icon-button";
-import { Close, Document, List, Search } from "@tenstorrent/vesper/icons";
+import {
+  CaretRight,
+  Close,
+  Document,
+  List,
+  Search,
+} from "@tenstorrent/vesper/icons";
 import { Typography } from "@tenstorrent/vesper/typography";
 
 import { Kbd } from "@/components/kbd";
@@ -36,7 +42,7 @@ function Highlighted({ text, terms }: { text: string; terms: string[] }) {
     highlight ? (
       <mark
         key={index}
-        className="bg-vesper-background-accent-subtle rounded-vesper-half text-inherit"
+        className="bg-vesper-teal-200 rounded-vesper-half text-inherit"
       >
         {part}
       </mark>
@@ -47,7 +53,7 @@ function Highlighted({ text, terms }: { text: string; terms: string[] }) {
 }
 
 /** one hit in the list of results */
-function HitItem({
+function SearchResult({
   hit,
   onNavigate,
 }: {
@@ -68,7 +74,7 @@ function HitItem({
         if (isPlainClick(event)) onNavigate();
       }}
       className={cn(
-        "gap-vesper-3 p-vesper-3 rounded-vesper-2 flex items-start",
+        "gap-vesper-3 px-vesper-3 py-vesper-4 rounded-vesper-2 flex items-start",
         "cursor-pointer outline-none scroll-my-vesper-2",
         "data-highlighted:bg-vesper-state-neutral-hover",
         "forced-colors:data-highlighted:outline forced-colors:data-highlighted:outline-[CanvasText]",
@@ -78,11 +84,20 @@ function HitItem({
         aria-hidden
         className="text-vesper-icon-secondary mt-vesper-half size-4 shrink-0"
       />
-      <span className="gap-vesper-half flex min-w-0 flex-col">
-        <Typography as="span" variant="label-md-bold">
+      <span className="gap-vesper-1 flex min-w-0 flex-col">
+        <Typography
+          as="span"
+          variant="label-md-bold"
+          className="flex items-center gap-vesper-1"
+        >
           {record.parents.length > 0 && (
-            <span className="text-vesper-text-tertiary">
-              {record.parents.join(" › ")} ›{" "}
+            <span className="text-vesper-text-tertiary inline-flex items-center gap-vesper-1">
+              {record.parents.map((parent, index) => (
+                <span key={index} className="flex items-center gap-vesper-1">
+                  {parent}
+                  <CaretRight className="size-3" />
+                </span>
+              ))}
             </span>
           )}
           <Highlighted text={record.title} terms={terms} />
@@ -172,7 +187,7 @@ export function SearchPanel({
         <Typography
           as={Autocomplete.Input}
           ref={inputRef}
-          variant="copy-md"
+          variant="copy-sm"
           placeholder="Search documentation"
           aria-label="Search documentation"
           className={cn(
@@ -223,7 +238,7 @@ export function SearchPanel({
                 render={
                   <Typography
                     variant="label-xs-mono"
-                    className="px-vesper-3 pt-vesper-2 pb-vesper-1 text-vesper-text-tertiary uppercase"
+                    className="px-vesper-3 pt-vesper-2 pb-vesper-1 uppercase"
                   />
                 }
               >
@@ -231,7 +246,7 @@ export function SearchPanel({
               </Autocomplete.GroupLabel>
               <Autocomplete.Collection>
                 {(hit: SearchHit) => (
-                  <HitItem
+                  <SearchResult
                     key={hit.record.href}
                     hit={hit}
                     onNavigate={onNavigate}

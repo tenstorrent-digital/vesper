@@ -89,7 +89,7 @@ export function Search({ records }: { records: SearchRecord[] }) {
       >
         <span className="hidden md:inline">Search</span>
         {modifierKey && (
-          <Kbd className="ml-vesper-2 hidden md:inline-flex">
+          <Kbd className="ml-vesper-2 hidden md:inline-flex normal-case">
             {modifierKey}K
           </Kbd>
         )}

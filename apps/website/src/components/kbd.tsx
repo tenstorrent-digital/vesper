@@ -17,8 +17,8 @@ export function Kbd({
       as="kbd"
       variant="label-xs-mono"
       className={cn(
-        "rounded-vesper-1 border-vesper-border-secondary text-vesper-text-secondary",
-        "px-vesper-1 inline-flex min-w-5 items-center justify-center border",
+        "bg-vesper-background-primary border rounded-vesper-1 border-vesper-border-secondary text-vesper-text-secondary border-b-vesper-strong",
+        "px-vesper-1 py-vesper-half inline-flex min-w-5 items-center justify-center",
         className,
       )}
     >
