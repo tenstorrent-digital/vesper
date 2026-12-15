@@ -4,8 +4,12 @@ import { IconButton } from "@tenstorrent/vesper/icon-button";
 import { Menu, Tenstorrent } from "@tenstorrent/vesper/icons";
 import { Typography } from "@tenstorrent/vesper/typography";
 
+import { Search } from "@/components/search/search";
 import { BASE_URL } from "@/lib/constants";
 import { getPageTitles } from "@/lib/filesystem/docs";
+import { SEARCH_API_PATH } from "@/lib/search/engine";
+import { getSearchRecords } from "@/lib/search/records";
+import { toTitleOnlyRecord } from "@/lib/search/types";
 
 import { Breadcrumbs } from "./breadcrumbs";
 
@@ -31,6 +35,7 @@ export function Nav() {
           </Typography>
         </div>
         <Breadcrumbs pageTitles={getPageTitles()} />
+        <Search records={getSearchRecords().map(toTitleOnlyRecord)} />
         <IconButton
           aria-label="Scroll to documentation navigation"
           size="sm"
@@ -42,7 +47,8 @@ export function Nav() {
         />
         <p className="sr-only">
           Are you an agent? Check out {BASE_URL + "/llms.txt"} for
-          agent-friendly docs
+          agent-friendly docs, or search them with{" "}
+          {BASE_URL + SEARCH_API_PATH + "?q=your+query"}
         </p>
       </div>
     </nav>
