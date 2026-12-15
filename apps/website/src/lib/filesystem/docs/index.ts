@@ -13,12 +13,15 @@ import type { DocEntry, DocExtension, DocGroup, ExternalDoc } from "./types";
 import { readFrontmatter, stripFrontmatter } from "./frontmatter";
 import { getTOC } from "./toc";
 
-const DOCS_DIR = path.join(
+const REPO_DIR = path.join(
   process.cwd(), // `apps/website/`
   "..",
   "..",
-  "docs",
 );
+
+const DOCS_DIR = path.join(REPO_DIR, "docs");
+
+const VESPER_DIR = path.join(REPO_DIR, "packages", "vesper");
 
 /**
  * docs rendered on the site from outside of `docs/`, keyed by their path
@@ -36,6 +39,13 @@ const EXTERNAL_DOCS: Record<string, ExternalDoc> = {
     },
   },
 };
+
+export const getVesperPackageJson = () =>
+  JSON.parse(
+    fs.readFileSync(path.join(VESPER_DIR, "package.json"), {
+      encoding: "utf-8",
+    }),
+  );
 
 /**
  * returns an array of absolute paths pointing to files on disk that
@@ -156,8 +166,8 @@ export const getDocTree = (): DocGroup[] => {
   );
 };
 
-export const getSidebarData = () =>
-  getDocTree().map(({ folder, docPaths }) => ({
+export const getSidebarData = () => {
+  const items = getDocTree().map(({ folder, docPaths }) => ({
     folder,
     pages: docPaths
       .map(parseDoc)
@@ -167,6 +177,11 @@ export const getSidebarData = () =>
         title: frontmatter.title,
       })),
   }));
+
+  const packageJson = getVesperPackageJson();
+
+  return { items, packageJson };
+};
 
 export const getPageTitles = () =>
   Object.fromEntries(

@@ -2,15 +2,36 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ComponentProps, ComponentType } from "react";
 
+import { SocialGitHub } from "@tenstorrent/vesper/icons";
 import { Typography } from "@tenstorrent/vesper/typography";
 
-import type { getSidebarData } from "@/lib/filesystem/docs";
+import { type getSidebarData } from "@/lib/filesystem/docs";
 import { convertKebabToTitleCase } from "@/lib/filesystem/utils";
 import { cn } from "@/lib/tailwind/cn";
 
+type ExternalLink = {
+  icon: ComponentType<ComponentProps<"svg">>;
+  text: string;
+  href: string;
+};
+
 export function Sidebar({ data }: { data: ReturnType<typeof getSidebarData> }) {
   const pathname = usePathname();
+
+  const externalLinks: ExternalLink[] = [
+    {
+      text: "GitHub",
+      href: "https://github.com/tenstorrent-digital/vesper",
+      icon: SocialGitHub,
+    },
+    {
+      text: data.packageJson.version,
+      href: "https://www.npmjs.com/package/@tenstorrent/vesper",
+      icon: NPMIcon,
+    },
+  ];
 
   return (
     <nav
@@ -21,7 +42,7 @@ export function Sidebar({ data }: { data: ReturnType<typeof getSidebarData> }) {
         "scroll-mt-(--nav-scroll-margin) md:sticky md:top-(--nav-height)",
       )}
     >
-      {data.map(({ folder, pages }) => (
+      {data.items.map(({ folder, pages }) => (
         <div key={folder ?? "root"} className="gap-vesper-micro flex flex-col">
           {folder && (
             <Typography
@@ -47,14 +68,50 @@ export function Sidebar({ data }: { data: ReturnType<typeof getSidebarData> }) {
           ))}
         </div>
       ))}
+      <div className="flex flex-col gap-px mt-vesper-8">
+        {externalLinks.map(({ icon: Icon, href, text }) => (
+          <Typography
+            variant="label-md-bold"
+            as={Link}
+            key={href}
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex gap-vesper-1 items-center p-vesper-1 rounded-vesper-2 hover:bg-vesper-background-tertiary"
+          >
+            <Icon className="size-6" />
+            <span>{text}</span>
+          </Typography>
+        ))}
+      </div>
       <Typography
-        className="mt-vesper-8 p-vesper-2 rounded-vesper-2 hover:bg-vesper-background-tertiary data-active:bg-vesper-background-tertiary block md:hidden"
+        className="mt-vesper-8 p-vesper-2 rounded-vesper-2 hover:bg-vesper-background-tertiary block md:hidden"
         as="a"
         href="#"
-        variant="label-lg-bold"
+        variant="label-md-bold"
       >
         Back to Top ↑
       </Typography>
     </nav>
+  );
+}
+
+function NPMIcon(props: ComponentProps<"svg">) {
+  return (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}
+    >
+      <path
+        d="M20 4V20H4V4H20ZM7 7V17H12V9H15V17H17V7H7Z"
+        fillRule="evenodd"
+        clipRule="evenodd"
+        fill="currentColor"
+      />
+    </svg>
   );
 }
