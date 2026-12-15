@@ -15,6 +15,7 @@ type ExternalLink = {
   icon: ComponentType<ComponentProps<"svg">>;
   text: string;
   href: string;
+  ariaLabel?: string;
 };
 
 export function Sidebar({ data }: { data: ReturnType<typeof getSidebarData> }) {
@@ -30,6 +31,7 @@ export function Sidebar({ data }: { data: ReturnType<typeof getSidebarData> }) {
       text: data.packageJson.version,
       href: "https://www.npmjs.com/package/@tenstorrent/vesper",
       icon: NPMIcon,
+      ariaLabel: `npm (version ${data.packageJson.version})`,
     },
     {
       text: "Tenstorrent",
@@ -74,12 +76,13 @@ export function Sidebar({ data }: { data: ReturnType<typeof getSidebarData> }) {
         </div>
       ))}
       <div className="flex flex-col gap-px mt-vesper-8">
-        {externalLinks.map(({ icon: Icon, href, text }) => (
+        {externalLinks.map(({ icon: Icon, href, text, ariaLabel }) => (
           <Typography
             variant="label-md-bold"
             as={Link}
             key={href}
             href={href}
+            aria-label={ariaLabel}
             target="_blank"
             rel="noopener noreferrer"
             className="flex gap-vesper-1 items-center p-vesper-1 rounded-vesper-2 hover:bg-vesper-background-tertiary"
