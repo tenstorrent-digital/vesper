@@ -6,6 +6,8 @@
  * - "view source" links to a component's folder on github (on `main`), for
  *   docs of a component only, eg. `docs/components/button.mdx` links to
  *   `packages/vesper/src/components/button/`
+ * - "view in storybook" links to a component's stories (if it has any) in
+ *   storybook, eg. `?path=/story/components-button`
  *
  * documents without a headline, and files outside `docs/` (other than the
  * changelog), are left alone
@@ -33,6 +35,9 @@ const REPO_DIR = path.resolve(
   "../../../../..",
 );
 
+/** source of `@tenstorrent/vesper`, relative to the monorepo root */
+const SRC_PATH = "packages/vesper/src";
+
 /**
  * github url of the folder holding a component's code on `main`, or
  * `undefined` if the doc isn't of a component
@@ -45,10 +50,35 @@ const REPO_DIR = path.resolve(
  */
 const getSourceHref = (slug: DocumentSlug): string | undefined => {
   // don't link to a folder that isn't there
-  const modulePath = `packages/vesper/src/${slug.join("/")}`;
+  const modulePath = `${SRC_PATH}/${slug.join("/")}`;
   if (!fs.existsSync(path.join(REPO_DIR, modulePath))) return undefined;
 
   return `${REPOSITORY_URL}/tree/main/${modulePath}`;
+};
+
+/**
+ * storybook id of a component's stories, or `undefined` if the doc isn't of a
+ * component with stories
+ *
+ * stories aren't given a `title`, so storybook titles them after their path
+ * in `packages/vesper/src/` (dropping a file name that repeats its folder's
+ * name), and derives their id from that title:
+ *
+ * - ["components", "button"] -> `components-button` (from `components/button/button.stories.tsx`)
+ * - ["getting-started"] -> `undefined`
+ *
+ * @see https://storybook.js.org/docs/configure/user-interface/sidebar-and-urls#csf-30-auto-titles
+ */
+const getStorybookId = (slug: DocumentSlug): string | undefined => {
+  const storiesPath = path.join(
+    REPO_DIR,
+    SRC_PATH,
+    ...slug,
+    `${slug.at(-1)}.stories.tsx`,
+  );
+  if (!fs.existsSync(storiesPath)) return undefined;
+
+  return slug.join("-");
 };
 
 const attribute = (name: string, value: string): MdxJsxAttribute => ({
@@ -70,6 +100,7 @@ export default function remarkDocActions(): Transformer<Root> {
     if (headline === -1) return;
 
     const sourceHref = getSourceHref(slug);
+    const storybookId = getStorybookId(slug);
 
     const actions: MdxJsxFlowElement = {
       type: "mdxJsxFlowElement",
@@ -77,6 +108,7 @@ export default function remarkDocActions(): Transformer<Root> {
       attributes: [
         attribute("markdownHref", `/${slug.join("/")}.md`),
         ...(sourceHref ? [attribute("sourceHref", sourceHref)] : []),
+        ...(storybookId ? [attribute("storybookId", storybookId)] : []),
       ],
       children: [],
     };
