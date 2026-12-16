@@ -1,0 +1,4 @@
+groups:
+  - name: handbook
+    title: Handbook
+    order: 1

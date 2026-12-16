@@ -8,7 +8,6 @@ import { BASE_URL } from "@/lib/constants";
 import { getPageTitles } from "@/lib/filesystem/docs";
 
 import { Breadcrumbs } from "./breadcrumbs";
-import { PlaygroundLink } from "./playground-link";
 
 import "@/lib/style/css/globals.css";
 
@@ -32,7 +31,6 @@ export function Nav() {
           </Typography>
         </div>
         <Breadcrumbs pageTitles={getPageTitles()} />
-        <PlaygroundLink />
         <IconButton
           aria-label="Scroll to documentation navigation"
           size="sm"

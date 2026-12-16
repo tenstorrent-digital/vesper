@@ -7,18 +7,29 @@ import {
   CHANGELOG_SLUG,
   CHANGELOG_TITLE,
 } from "@/lib/changelog.mts";
+import { convertKebabToTitleCase } from "@/lib/filesystem/utils";
 
-import type { DocEntry, DocExtension, DocGroup, ExternalDoc } from "./types";
+import type {
+  DocEntry,
+  DocExtension,
+  DocGroup,
+  ExternalDoc,
+  GroupMeta,
+} from "./types";
 
 import { readFrontmatter, stripFrontmatter } from "./frontmatter";
+import { getDocsMeta } from "./meta";
 import { getTOC } from "./toc";
 
-const DOCS_DIR = path.join(
+const REPO_DIR = path.join(
   process.cwd(), // `apps/website/`
   "..",
   "..",
-  "docs",
 );
+
+const DOCS_DIR = path.join(REPO_DIR, "docs");
+
+const VESPER_DIR = path.join(REPO_DIR, "packages", "vesper");
 
 /**
  * docs rendered on the site from outside of `docs/`, keyed by their path
@@ -33,9 +44,17 @@ const EXTERNAL_DOCS: Record<string, ExternalDoc> = {
       description: CHANGELOG_DESCRIPTION,
       // list releases only (not their "Patch Changes", "Minor Changes", etc.)
       maxTocDepth: 2,
+      order: 2,
     },
   },
 };
+
+export const getVesperPackageJson = () =>
+  JSON.parse(
+    fs.readFileSync(path.join(VESPER_DIR, "package.json"), {
+      encoding: "utf-8",
+    }),
+  );
 
 /**
  * returns an array of absolute paths pointing to files on disk that
@@ -105,68 +124,119 @@ export const getDoc = (slug: string[]) => {
 };
 
 /**
+ * compares two optional `order`s: ordered items sort first (lowest to highest)
+ * and unordered items sort last
+ *
+ * returns `0` for a tie, so a fallback can be chained with `||`
+ */
+const compareOrder = (x: number | undefined, y: number | undefined) => {
+  if (x !== undefined && y !== undefined) return x - y;
+  if (x !== undefined) return -1;
+  if (y !== undefined) return 1;
+  return 0;
+};
+
+/**
  * sort parsed docs according to the `order` property in their frontmatter (if available),
  * falling back to the doc's href
  */
-export const docsSortOrder = (a: DocEntry, b: DocEntry) => {
-  const [x, y] = [a.frontmatter.order, b.frontmatter.order];
+const docsSortOrder = (a: DocEntry, b: DocEntry) =>
+  compareOrder(a.frontmatter.order, b.frontmatter.order) ||
+  a.href.localeCompare(b.href);
 
-  // sort by `order` (if avail)
-  if (x !== undefined && y !== undefined && x !== y) return x - y;
-  if (x !== undefined && y === undefined) return -1;
-  if (y !== undefined && x === undefined) return 1;
-
-  // then by href
-  return a.href.localeCompare(b.href);
-};
+/**
+ * sort groups according to their `order` in `docs/meta.yml` (if available),
+ * falling back to the group's name
+ */
+const groupsSortOrder = (a: DocGroup, b: DocGroup) =>
+  compareOrder(a.order, b.order) || (a.name ?? "").localeCompare(b.name ?? "");
 
 /** returns an array of slug segments for every doc */
 export const getDocsSlugs = () => getDocsPaths().map(getDocSlug);
 
 /**
- * get every doc in `docs/`, grouped by folder for navigation
+ * the folder a doc is in, or `undefined` for top-level docs
  *
- * top-level docs come first, then each folder alphabetically
+ * only the first segment counts - `docs/a/b/c.mdx` is in `a`
+ */
+const getDocFolder = ({ slug }: DocEntry) =>
+  slug.length > 1 ? slug[0] : undefined;
+
+/**
+ * get every doc in `docs/`, grouped for navigation
+ *
+ * - docs in a folder belong to the folder's group
+ * - top-level docs belong to the group named by their frontmatter `group`
+ * - top-level docs without a `group` come first, untitled
+ *
+ * every folder is a group titled after its name, and `docs/meta.yml` declares
+ * the rest (or sets the title and order of a folder's group) - groups are
+ * sorted by their `order` first, then alphabetically
  *
  * docs inside a group are sorted by frontmatter `order` first, then
- * alphabetical
+ * alphabetically
+ *
+ * @throws if a doc's `group` isn't a folder or declared in `docs/meta.yml`
  *
  * @example
  * const tree = getDocTree();
- * // [{ docs: [getting-started] }, { folder: "components", docs: [...] }]
+ * // [{ name: "install", title: "Installation", docs: [...] }, { name: "components", title: "Components", docs: [...] }]
  */
 export const getDocTree = (): DocGroup[] => {
-  const groups = new Map<string, string[]>();
+  // sorted up front: pushing to a group (below) keeps this order
+  const docs = getDocsPaths().map(parseDoc).toSorted(docsSortOrder);
 
-  getDocsPaths().forEach((path) => {
-    const slug = getDocSlug(path);
+  const groups = new Map<string, DocGroup>();
+  const addGroup = ({ name, title, order }: GroupMeta) =>
+    groups.set(name, {
+      name,
+      title: title ?? convertKebabToTitleCase(name),
+      order,
+      docs: [],
+    });
 
-    // only the first segment groups a doc — `docs/a/b/c.mdx` groups under `a`
-    const folder = slug.length > 1 ? slug[0]! : "";
-    groups.set(folder, [...(groups.get(folder) ?? []), path]);
+  // every folder is a group...
+  for (const folder of new Set(docs.map(getDocFolder))) {
+    if (folder) addGroup({ name: folder });
+  }
+
+  // ...as is every group in `meta.yml` (which overrides a folder's defaults)
+  getDocsMeta().groups.forEach(addGroup);
+
+  const ungrouped: DocGroup = { docs: [] };
+
+  docs.forEach((doc) => {
+    const name = getDocFolder(doc) ?? doc.frontmatter.group;
+    const group = name === undefined ? ungrouped : groups.get(name);
+
+    if (!group)
+      throw new Error(
+        `"${doc.path}" declares \`group: ${name}\` in its frontmatter, but ` +
+          `"${name}" isn't a folder in \`docs/\` or a group in \`docs/meta.yml\``,
+      );
+
+    group.docs.push(doc);
   });
 
-  return (
-    [...groups.entries()]
-      // sort top-level docs first, then folders alphabetically
-      .toSorted(([a], [b]) =>
-        a === "" ? -1 : b === "" ? 1 : a.localeCompare(b),
-      )
-      .map(([folder, docPaths]) => ({ folder: folder || undefined, docPaths }))
+  return [ungrouped, ...[...groups.values()].toSorted(groupsSortOrder)].filter(
+    (group) => group.docs.length > 0,
   );
 };
 
-export const getSidebarData = () =>
-  getDocTree().map(({ folder, docPaths }) => ({
-    folder,
-    pages: docPaths
-      .map(parseDoc)
-      .toSorted(docsSortOrder)
-      .map(({ href, frontmatter }) => ({
-        href,
-        title: frontmatter.title,
-      })),
+export const getSidebarData = () => {
+  const items = getDocTree().map(({ name, title, docs }) => ({
+    name,
+    title,
+    pages: docs.map(({ href, frontmatter }) => ({
+      href,
+      title: frontmatter.title,
+    })),
   }));
+
+  const packageJson = getVesperPackageJson();
+
+  return { items, packageJson };
+};
 
 export const getPageTitles = () =>
   Object.fromEntries(
@@ -175,14 +245,3 @@ export const getPageTitles = () =>
       return frontmatter.title ? [[href, frontmatter.title]] : [];
     }),
   );
-
-export const markdownFileAsPrompt = (title: string, markdown: string) =>
-  [
-    `You are helping me use Vesper, Tenstorrent's React design system.`,
-    `Below is the full documentation for "${title}".`,
-    `Answer using only these APIs, and prefer the documented defaults.`,
-    ``,
-    `---`,
-    ``,
-    markdown,
-  ].join("\n");

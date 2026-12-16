@@ -1,5 +1,5 @@
 import { BASE_URL, VESPER_SUMMARY } from "@/lib/constants";
-import { docsSortOrder, getDocTree, parseDoc } from "@/lib/filesystem/docs";
+import { getDocTree } from "@/lib/filesystem/docs";
 import type { DocEntry } from "@/lib/filesystem/docs/types";
 import { isRelativeDoc, resolveDocUrl } from "@/lib/mdx/remark-doc-links.mts";
 
@@ -58,7 +58,7 @@ export function GET() {
   ].join("\n");
 
   const sections = getDocTree()
-    .flatMap(({ docPaths }) => docPaths.map(parseDoc).toSorted(docsSortOrder))
+    .flatMap(({ docs }) => docs)
     .map(({ markdown, slug, href }) =>
       [
         "---",

@@ -1,5 +1,5 @@
 import { BASE_URL, VESPER_SUMMARY } from "@/lib/constants";
-import { docsSortOrder, getDocTree, parseDoc } from "@/lib/filesystem/docs";
+import { getDocTree } from "@/lib/filesystem/docs";
 import type { DocEntry } from "@/lib/filesystem/docs/types";
 import { convertKebabToTitleCase } from "@/lib/filesystem/utils";
 
@@ -30,18 +30,15 @@ export function GET() {
     `For the full text of every page in a single request, see ${BASE_URL}/llms-full.txt`,
   ].join("\n");
 
-  const sections = getDocTree().map(({ folder, docPaths }) =>
+  const sections = getDocTree().map(({ title, docs }) =>
     [
-      `## ${folder ? convertKebabToTitleCase(folder) : "High-level documentation"}`,
+      `## ${title ?? "High-level documentation"}`,
       "",
-      ...docPaths
-        .map(parseDoc)
-        .toSorted(docsSortOrder)
-        .map((doc) => {
-          const link = getDocLink(doc);
-          if (!doc.frontmatter.description) return `- ${link}`;
-          return `- ${link}: ${doc.frontmatter.description}`;
-        }),
+      ...docs.map((doc) => {
+        const link = getDocLink(doc);
+        if (!doc.frontmatter.description) return `- ${link}`;
+        return `- ${link}: ${doc.frontmatter.description}`;
+      }),
       "",
     ].join("\n"),
   );

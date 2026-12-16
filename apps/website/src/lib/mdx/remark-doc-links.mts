@@ -13,46 +13,7 @@
 import type { Link, Nodes, Root } from "mdast";
 import type { Transformer } from "unified";
 
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-/**
- * monorepo root `docs/` folder
- *
- * resolved from this file (`apps/website/src/lib/mdx/`) rather than `cwd` so
- * the plugin works no matter where the build is run from
- */
-const DOCS_DIR = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "../../../../..",
-  "docs",
-);
-
-/** a document's own path segments, relative to `docs/` */
-type DocumentSlug = string[];
-
-/**
- * get a document's own path segments, relative to `docs/`
- *
- * - `docs/getting-started.mdx` -> ["getting-started"]
- * - `docs/components/accordion.mdx` -> ["components", "accordion"]
- * - `docs/guides/react/forms.mdx` -> ["guides", "react", "forms"]
- *
- * returns `null` for files outside `docs/` (eg. `src/app/page.mdx`), which
- * have no doc route to resolve relative links against
- *
- * (`VFile["path"]` (the virtual file used under the hood by `remark` and `rehype`)
- * is typed as a `string`, but is `undefined` for a file
- * compiled from a value rather than read from disk)
- */
-const documentSlug = (filePath: string | undefined): DocumentSlug | null => {
-  if (!filePath) return null;
-
-  const relativePath = path.relative(DOCS_DIR, filePath);
-  if (!relativePath || relativePath.startsWith("..")) return null;
-
-  return relativePath.replace(/\.mdx?$/, "").split(/[\\/]/);
-};
+import { type DocumentSlug, documentSlug } from "./doc-slug.mts";
 
 /** only rewrite relative links that point at a document */
 export const isRelativeDoc = (url: string): boolean =>

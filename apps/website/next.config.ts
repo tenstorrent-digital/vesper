@@ -17,6 +17,16 @@ const nextConfig: NextConfig = {
    */
   turbopack: {
     root: monorepoRoot,
+    rules: {
+      "*.yaml": {
+        loaders: ["yaml-loader"],
+        as: "*.js",
+      },
+      "*.yml": {
+        loaders: ["yaml-loader"],
+        as: "*.js",
+      },
+    },
   },
 
   experimental: {
@@ -117,6 +127,12 @@ const withMDX = createMDX({
        * the site: links its commits to github and sizes its avatars
        */
       path.join(appRoot, "src/lib/mdx/remark-changelog.mts"),
+
+      /**
+       * renders a doc's actions ("view as markdown", and "view source" for
+       * components) right below its headline
+       */
+      path.join(appRoot, "src/lib/mdx/remark-doc-actions.mts"),
 
       /**
        * keeps text written inside a JSX element from being parsed as markdown

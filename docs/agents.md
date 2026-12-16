@@ -1,7 +1,7 @@
 ---
 title: Usage with Agents
 description: Published resources for coding agents working with Vesper
-order: 3
+order: 1
 ---
 
 # Using Vesper with Agents
@@ -22,7 +22,7 @@ Every page of this documentation is also published as plain Markdown, so agents 
 
 > [!TIP]
 >
-> You can also use the **copy as markdown** and **copy as prompt** buttons at the bottom of each page to paste into an agent chat directly.
+> You can also open the Markdown of any page with the **view as markdown** button below its title, and paste it into an agent chat directly.
 
 ## For Agents
 

@@ -26,7 +26,7 @@
     height of the sticky top nav — sticky columns (sidebar, ToC) offset
     themselves by this so they pin directly underneath it
   */
-  --nav-height: var(--vesper-spacing-20);
+  --nav-height: var(--vesper-spacing-16);
   /* viewport height below the top nav, ie. the tallest a sticky column can be */
   --below-nav-height: calc(100svh - var(--nav-height));
   /* keep anchor targets clear of the sticky top nav */
