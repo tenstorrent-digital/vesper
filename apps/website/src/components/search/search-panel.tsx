@@ -84,7 +84,7 @@ function SearchResult({
         aria-hidden
         className="text-vesper-icon-secondary mt-vesper-half size-4 shrink-0"
       />
-      <span className="gap-vesper-1 flex min-w-0 flex-col">
+      <span className="gap-vesper-2 flex min-w-0 flex-col">
         <Typography
           as="span"
           variant="label-md-bold"
@@ -179,7 +179,7 @@ export function SearchPanel({
       autoHighlight="always"
       keepHighlight
     >
-      <div className="gap-vesper-3 px-vesper-4 border-vesper-border-secondary flex items-center border-b">
+      <div className="gap-vesper-3 px-vesper-4 flex items-center">
         <Search
           aria-hidden
           className="text-vesper-icon-secondary size-5 shrink-0"
@@ -204,31 +204,40 @@ export function SearchPanel({
           render={
             <IconButton
               variant="ghost"
-              size="sm"
+              size="xs"
               icon={<Close />}
               aria-label="Close search"
-              className="shrink-0 md:hidden"
+              className="shrink-0"
             />
           }
         />
       </div>
 
-      <div className="p-vesper-2 min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      {/*
+        stays mounted when there's no query (but is empty, so the dialog is
+        just the search input), since `Autocomplete.Status` and
+        `Autocomplete.Empty` only announce changes while they're mounted
+      */}
+      <div
+        className={cn(
+          "min-h-0 flex-1 overflow-y-auto overscroll-contain",
+          isSearching && "p-vesper-2 border-vesper-border-secondary border-t",
+        )}
+      >
         <Autocomplete.Status className="sr-only">
-          {/* (`Autocomplete.Empty` announces when there aren't any) */}
           {hits.length > 0 &&
             `${hits.length} result${hits.length === 1 ? "" : "s"}`}
         </Autocomplete.Status>
 
         <Autocomplete.Empty>
-          <Typography
-            variant="copy-sm"
-            className="p-vesper-6 text-vesper-text-secondary text-center whitespace-normal"
-          >
-            {isSearching
-              ? `No results for “${query.trim()}”`
-              : "Search components, guides, and release notes"}
-          </Typography>
+          {isSearching && (
+            <Typography
+              variant="copy-sm"
+              className="p-vesper-6 text-vesper-text-secondary text-center whitespace-normal"
+            >
+              {`No results for "${query.trim()}"`}
+            </Typography>
+          )}
         </Autocomplete.Empty>
 
         <Autocomplete.List className="gap-vesper-2 flex flex-col">
@@ -237,8 +246,8 @@ export function SearchPanel({
               <Autocomplete.GroupLabel
                 render={
                   <Typography
-                    variant="label-xs-mono"
-                    className="px-vesper-3 pt-vesper-2 pb-vesper-1 uppercase"
+                    variant="heading-xs"
+                    className="px-vesper-3 py-vesper-4"
                   />
                 }
               >
@@ -258,24 +267,28 @@ export function SearchPanel({
         </Autocomplete.List>
       </div>
 
-      <div
-        aria-hidden
-        className="gap-vesper-4 px-vesper-4 py-vesper-2 border-vesper-border-secondary hidden items-center border-t md:flex"
-      >
-        {SHORTCUTS.map(({ keys, action }) => (
-          <Typography
-            key={action}
-            as="span"
-            variant="label-xs"
-            className="gap-vesper-1 text-vesper-text-secondary flex items-center"
-          >
-            {keys.map((key) => (
-              <Kbd key={key}>{key}</Kbd>
-            ))}
-            {action}
-          </Typography>
-        ))}
-      </div>
+      {isSearching && hits.length > 0 && (
+        <div
+          aria-hidden
+          className="gap-vesper-4 p-vesper-4 border-vesper-border-secondary hidden items-center border-t md:flex"
+        >
+          {SHORTCUTS.map(({ keys, action }) => (
+            <Typography
+              key={action}
+              as="span"
+              variant="label-xs"
+              className="gap-vesper-2 text-vesper-text-secondary flex items-center"
+            >
+              <span className="gap-vesper-1 flex items-center">
+                {keys.map((key) => (
+                  <Kbd key={key}>{key}</Kbd>
+                ))}
+              </span>
+              {action}
+            </Typography>
+          ))}
+        </div>
+      )}
     </Autocomplete.Root>
   );
 }
