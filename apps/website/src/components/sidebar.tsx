@@ -119,7 +119,7 @@ function SidebarLink({
       aria-label={ariaLabel}
       aria-current={active ? "page" : undefined}
       data-active={active ? "" : undefined}
-      className="shrink-0 flex items-center px-vesper-2 h-vesper-8 rounded-vesper-2 hover:bg-vesper-background-tertiary data-active:bg-vesper-background-tertiary"
+      className="shrink-0 flex items-center px-vesper-2 gap-vesper-2 h-vesper-8 rounded-vesper-2 hover:bg-vesper-background-tertiary data-active:bg-vesper-background-tertiary"
     >
       {children}
     </Typography>
