@@ -1,7 +1,4 @@
 groups:
-  - name: install
-    title: Installation
-    order: 0
   - name: handbook
     title: Handbook
     order: 1

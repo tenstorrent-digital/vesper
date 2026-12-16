@@ -42,10 +42,9 @@ const EXTERNAL_DOCS: Record<string, ExternalDoc> = {
     frontmatter: {
       title: CHANGELOG_TITLE,
       description: CHANGELOG_DESCRIPTION,
-      // (see `docs/meta.yml`)
-      group: "handbook",
       // list releases only (not their "Patch Changes", "Minor Changes", etc.)
       maxTocDepth: 2,
+      order: 2,
     },
   },
 };
