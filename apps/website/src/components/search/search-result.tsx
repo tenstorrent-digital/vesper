@@ -60,7 +60,9 @@ export function SearchResult({
               ))}
             </span>
           )}
-          <HighlightedText text={record.title} terms={terms} />
+          <span>
+            <HighlightedText text={record.title} terms={terms} />
+          </span>
         </Typography>
         {excerpt && (
           <Typography
