@@ -25,7 +25,7 @@ export function DocActions({
   storybookId?: string;
 }) {
   return (
-    <div className="gap-vesper-2 flex flex-wrap">
+    <div className="gap-vesper-2 flex flex-wrap [&:not(:has(+h1,+h2,+h3,+h4,+h5,+h6))]:mb-vesper-4">
       <Button
         as="a"
         href={markdownHref}
