@@ -33,7 +33,7 @@ export function DocActions({
         variant="tertiary"
         iconLeft={<Document />}
       >
-        view as markdown
+        markdown
       </Button>
       {sourceHref && (
         <Button
@@ -45,7 +45,7 @@ export function DocActions({
           variant="tertiary"
           iconLeft={<SocialGitHub />}
         >
-          view source
+          source
         </Button>
       )}
       {storybookId && (
@@ -58,7 +58,7 @@ export function DocActions({
           variant="tertiary"
           iconLeft={<SliderHorizontal />}
         >
-          view in storybook
+          storybook
         </Button>
       )}
     </div>
