@@ -2,29 +2,22 @@
 
 import { Autocomplete } from "@base-ui/react/autocomplete";
 import { Dialog } from "@base-ui/react/dialog";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type RefObject, useCallback, useMemo, useState } from "react";
 
 import { IconButton } from "@tenstorrent/vesper/icon-button";
-import {
-  CaretRight,
-  Close,
-  Document,
-  List,
-  Search,
-} from "@tenstorrent/vesper/icons";
+import { Close, Search } from "@tenstorrent/vesper/icons";
 import { Typography } from "@tenstorrent/vesper/typography";
 
 import { Kbd } from "@/components/kbd";
-import { splitHighlights } from "@/lib/search/engine";
 import type { SearchHit, SearchRecord } from "@/lib/search/types";
 import { cn } from "@/lib/tailwind/cn";
 
 import type { HitGroup } from "./types";
 
 import { useFullSearchRecords } from "./hooks";
-import { getSearchIndex, groupByPage, isPlainClick } from "./utils";
+import { SearchResult } from "./search-result";
+import { getSearchIndex, groupByPage } from "./utils";
 
 /** the most hits shown for a query */
 const MAX_HITS = 30;
@@ -35,86 +28,6 @@ const SHORTCUTS = [
   { keys: ["↵"], action: "to open" },
   { keys: ["Esc"], action: "to close" },
 ];
-
-/** text with the parts that matched a query highlighted */
-function Highlighted({ text, terms }: { text: string; terms: string[] }) {
-  return splitHighlights(text, terms).map(({ text: part, highlight }, index) =>
-    highlight ? (
-      <mark
-        key={index}
-        className="bg-vesper-teal-200 rounded-vesper-half text-inherit"
-      >
-        {part}
-      </mark>
-    ) : (
-      part
-    ),
-  );
-}
-
-/** one hit in the list of results */
-function SearchResult({
-  hit,
-  onNavigate,
-}: {
-  hit: SearchHit;
-  onNavigate: () => void;
-}) {
-  const { record, terms, excerpt } = hit;
-  const isPage = !record.href.includes("#");
-  const Icon = isPage ? Document : List;
-
-  return (
-    <Autocomplete.Item
-      value={hit}
-      // a link, so it can be opened in a new tab, copied, etc. (pressing
-      // `Enter` on the highlighted item clicks it)
-      render={<Link href={record.href} prefetch={false} />}
-      onClick={(event) => {
-        if (isPlainClick(event)) onNavigate();
-      }}
-      className={cn(
-        "gap-vesper-3 px-vesper-3 py-vesper-4 rounded-vesper-2 flex items-start",
-        "cursor-pointer outline-none scroll-my-vesper-2",
-        "data-highlighted:bg-vesper-state-neutral-hover",
-        "forced-colors:data-highlighted:outline forced-colors:data-highlighted:outline-[CanvasText]",
-      )}
-    >
-      <Icon
-        aria-hidden
-        className="text-vesper-icon-secondary mt-vesper-half size-4 shrink-0"
-      />
-      <span className="gap-vesper-2 flex min-w-0 flex-col">
-        <Typography
-          as="span"
-          variant="label-md-bold"
-          className="flex items-center gap-vesper-1"
-        >
-          {record.parents.length > 0 && (
-            <span className="text-vesper-text-tertiary inline-flex items-center gap-vesper-1">
-              {record.parents.map((parent, index) => (
-                <span key={index} className="flex items-center gap-vesper-1">
-                  {parent}
-                  <CaretRight className="size-3" />
-                </span>
-              ))}
-            </span>
-          )}
-          <Highlighted text={record.title} terms={terms} />
-        </Typography>
-        {excerpt && (
-          <Typography
-            as="span"
-            variant="copy-xs"
-            className="text-vesper-text-secondary line-clamp-2 whitespace-normal"
-          >
-            <Highlighted text={excerpt} terms={terms} />
-          </Typography>
-        )}
-      </span>
-    </Autocomplete.Item>
-  );
-}
 
 /**
  * the contents of the search dialog, which lists the hits for the query typed

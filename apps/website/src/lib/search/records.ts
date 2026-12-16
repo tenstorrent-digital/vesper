@@ -20,7 +20,7 @@ import { convertKebabToTitleCase } from "@/lib/filesystem/utils";
 import remarkBlockquoteAlerts from "@/lib/mdx/remark-blockquote-alerts.mts";
 import { createUniqueHeadingId, getMarkdownParser } from "@/lib/mdx/utils.mts";
 
-import type { SearchRecord } from "./types";
+import type { PendingRecord, SearchRecord } from "./types";
 
 /** the deepest heading that starts a new record (deeper ones don't) */
 const MAX_SECTION_DEPTH = 3;
@@ -91,9 +91,6 @@ const parseDoc = ({ markdown, ext }: DocEntry): Root => {
 
   return processor.runSync(processor.parse(markdown));
 };
-
-/** a record that's still having text added to it */
-type PendingRecord = Omit<SearchRecord, "text"> & { text: string[] };
 
 /** splits a doc into records, one per section */
 const getDocRecords = (doc: DocEntry, group?: string): SearchRecord[] => {
@@ -197,3 +194,16 @@ export const getSearchRecords = (): SearchRecord[] => {
 
   return (cachedRecords ??= buildSearchRecords());
 };
+
+/**
+ * strips the text from a record, leaving its titles (and the page's
+ * description)
+ *
+ * the titles of every page and section are small enough to be sent along with
+ * every page, so the search dialog can search them the moment it opens, while
+ * the full text (much bigger) is fetched separately
+ */
+export const toTitleOnlyRecord = (record: SearchRecord): SearchRecord => ({
+  ...record,
+  text: "",
+});

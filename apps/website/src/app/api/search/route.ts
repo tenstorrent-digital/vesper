@@ -5,10 +5,9 @@ import {
   createSearchIndex,
   SEARCH_API_PATH,
   SEARCH_INDEX_PATH,
-  type SearchIndex,
 } from "@/lib/search/engine";
 import { getSearchRecords } from "@/lib/search/records";
-import type { SearchHit } from "@/lib/search/types";
+import type { SearchHit, SearchIndex } from "@/lib/search/types";
 
 /** how many results are returned when `limit` isn't given */
 const DEFAULT_LIMIT = 10;
@@ -50,9 +49,9 @@ let cachedIndex: SearchIndex | undefined;
  * for every request in development, where docs change all the time)
  */
 const getSearchIndex = () => {
-  if (process.env.NODE_ENV === "development")
+  if (process.env.NODE_ENV === "development") {
     return createSearchIndex(getSearchRecords());
-
+  }
   return (cachedIndex ??= createSearchIndex(getSearchRecords()));
 };
 
@@ -100,11 +99,12 @@ export function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   const query = searchParams.get("q")?.trim() ?? "";
 
-  if (!query)
+  if (!query) {
     return Response.json(
       { error: "Missing the `q` parameter", usage: USAGE },
       { status: 400, headers: HEADERS },
     );
+  }
 
   const limit = parseLimit(searchParams.get("limit"));
   const hits = getSearchIndex().search(query, { limit });

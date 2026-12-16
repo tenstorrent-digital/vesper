@@ -2,9 +2,12 @@
 
 import { type MouseEvent } from "react";
 
-import { createSearchIndex, SEARCH_INDEX_PATH } from "@/lib/search/engine";
-import type { SearchIndex } from "@/lib/search/engine";
-import type { SearchHit, SearchRecord } from "@/lib/search/types";
+import {
+  createSearchIndex,
+  getTermsPattern,
+  SEARCH_INDEX_PATH,
+} from "@/lib/search/engine";
+import type { SearchHit, SearchIndex, SearchRecord } from "@/lib/search/types";
 
 import type { HitGroup } from "./types";
 
@@ -56,6 +59,28 @@ export const getSearchIndex = (records: readonly SearchRecord[]) => {
   }
 
   return index;
+};
+
+/**
+ * splits text into the parts that match the terms (from a `SearchHit`), and
+ * the parts that don't, so the matches can be highlighted
+ *
+ * @example
+ * splitHighlights("Self-dismissing toasts", ["toasts"]);
+ * // [{ text: "Self-dismissing ", highlight: false }, { text: "toasts", highlight: true }]
+ */
+export const splitHighlights = (
+  text: string,
+  terms: readonly string[],
+): { text: string; highlight: boolean }[] => {
+  const pattern = getTermsPattern(terms);
+  if (!pattern) return [{ text, highlight: false }];
+
+  // splitting on a capturing group alternates text, match, text, match...
+  return text
+    .split(pattern)
+    .map((part, index) => ({ text: part, highlight: index % 2 === 1 }))
+    .filter((part) => part.text.length > 0);
 };
 
 /**

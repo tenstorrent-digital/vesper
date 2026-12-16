@@ -48,6 +48,23 @@ export interface SearchRecord {
   source: SearchSource;
 }
 
+/** the fields of a record that are searched */
+export type SearchField = keyof Pick<
+  SearchRecord,
+  "title" | "page" | "parents" | "description" | "text"
+>;
+
+/** a record that's still having text added to it */
+export type PendingRecord = Omit<SearchRecord, "text"> & { text: string[] };
+
+/** a search index */
+export interface SearchIndex {
+  /** how many records the index holds */
+  size: number;
+  /** finds the records that match a query, best match first */
+  search: (query: string, options?: { limit?: number }) => SearchHit[];
+}
+
 /** a record that matched a query */
 export interface SearchHit {
   record: SearchRecord;
@@ -64,16 +81,3 @@ export interface SearchHit {
    */
   excerpt?: string;
 }
-
-/**
- * strips the text from a record, leaving its titles (and the page's
- * description)
- *
- * the titles of every page and section are small enough to be sent along with
- * every page, so the search dialog can search them the moment it opens, while
- * the full text (much bigger) is fetched separately
- */
-export const toTitleOnlyRecord = (record: SearchRecord): SearchRecord => ({
-  ...record,
-  text: "",
-});

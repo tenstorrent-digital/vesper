@@ -13,7 +13,12 @@
 
 import MiniSearch, { type SearchOptions } from "minisearch";
 
-import type { SearchHit, SearchRecord } from "./types";
+import type {
+  SearchField,
+  SearchHit,
+  SearchIndex,
+  SearchRecord,
+} from "./types";
 
 /** where the search records are served from, as JSON (`SearchRecord[]`) */
 export const SEARCH_INDEX_PATH = "/api/search/index.json";
@@ -23,12 +28,6 @@ export const SEARCH_API_PATH = "/api/search";
 
 /** how many hits `search` returns by default */
 export const DEFAULT_SEARCH_LIMIT = 20;
-
-/** the fields of a record that are searched */
-type SearchField = keyof Pick<
-  SearchRecord,
-  "title" | "page" | "parents" | "description" | "text"
->;
 
 const FIELDS: SearchField[] = [
   "title",
@@ -121,14 +120,6 @@ const SEARCH_OPTIONS: SearchOptions = {
   combineWith: "AND",
 };
 
-/** a search index, made by `createSearchIndex` */
-export interface SearchIndex {
-  /** how many records the index holds */
-  size: number;
-  /** finds the records that match a query, best match first */
-  search: (query: string, options?: { limit?: number }) => SearchHit[];
-}
-
 /**
  * indexes records for searching
  *
@@ -205,7 +196,7 @@ const escapeRegExp = (text: string) =>
  * longer terms come first, so the whole of "toasts" is matched instead of the
  * "toast" inside it
  */
-const getTermsPattern = (terms: readonly string[]) => {
+export const getTermsPattern = (terms: readonly string[]) => {
   const alternatives = terms
     .filter(Boolean)
     .toSorted((a, b) => b.length - a.length)
@@ -255,26 +246,4 @@ export const getExcerpt = (
     text.slice(start, end).trim(),
     end < text.length ? "…" : "",
   ].join("");
-};
-
-/**
- * splits text into the parts that match the terms (from a `SearchHit`), and
- * the parts that don't, so the matches can be highlighted
- *
- * @example
- * splitHighlights("Self-dismissing toasts", ["toasts"]);
- * // [{ text: "Self-dismissing ", highlight: false }, { text: "toasts", highlight: true }]
- */
-export const splitHighlights = (
-  text: string,
-  terms: readonly string[],
-): { text: string; highlight: boolean }[] => {
-  const pattern = getTermsPattern(terms);
-  if (!pattern) return [{ text, highlight: false }];
-
-  // splitting on a capturing group alternates text, match, text, match...
-  return text
-    .split(pattern)
-    .map((part, index) => ({ text: part, highlight: index % 2 === 1 }))
-    .filter((part) => part.text.length > 0);
 };

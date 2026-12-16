@@ -8,8 +8,7 @@ import { Search } from "@/components/search";
 import { BASE_URL } from "@/lib/constants";
 import { getPageTitles } from "@/lib/filesystem/docs";
 import { SEARCH_API_PATH } from "@/lib/search/engine";
-import { getSearchRecords } from "@/lib/search/records";
-import { toTitleOnlyRecord } from "@/lib/search/types";
+import { getSearchRecords, toTitleOnlyRecord } from "@/lib/search/records";
 
 import { Breadcrumbs } from "./breadcrumbs";
 
