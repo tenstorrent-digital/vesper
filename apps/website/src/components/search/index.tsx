@@ -3,9 +3,9 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { Button } from "@tenstorrent/vesper/button";
 import { Search as SearchIcon } from "@tenstorrent/vesper/icons";
 import { Material } from "@tenstorrent/vesper/material";
+import { Typography } from "@tenstorrent/vesper/typography";
 
 import { Kbd } from "@/components/kbd";
 import type { SearchRecord } from "@/lib/search/types";
@@ -73,23 +73,25 @@ export function Search({ records }: { records: SearchRecord[] }) {
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger
-        render={
-          <Button
-            variant="tertiary"
-            size="sm"
-            iconLeft={<SearchIcon />}
-            aria-label="Search documentation"
-            aria-keyshortcuts="Meta+K Control+K /"
-            className="shrink-0"
-          />
-        }
         // (in case the user is about to search before the browser was idle)
         onPointerEnter={preloadSearchRecordsQuietly}
         onFocus={preloadSearchRecordsQuietly}
+        render={
+          <Typography
+            as="button"
+            variant="copy-xs"
+            className={cn(
+              "h-8 md:w-56 gap-vesper-2 px-vesper-2 flex items-center rounded-vesper-2 text-vesper-text-tertiary md:cursor-text cursor-pointer",
+              "bg-vesper-tint-neutral-100 border border-vesper-border-secondary",
+              "focus-visible:border-vesper-border-strong hover:border-vesper-border-primary",
+            )}
+          />
+        }
       >
-        <span className="hidden md:inline">Search</span>
+        <SearchIcon className="size-4 shrink-0 text-vesper-icon-secondary" />
+        <span className="md:block hidden">Search</span>
         {modifierKey && (
-          <Kbd className="ml-vesper-2 hidden md:inline-flex normal-case">
+          <Kbd className="ml-auto hidden md:inline-flex normal-case">
             {modifierKey}K
           </Kbd>
         )}
