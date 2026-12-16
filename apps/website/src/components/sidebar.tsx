@@ -1,8 +1,9 @@
 "use client";
 
+import type { ComponentProps, ReactNode } from "react";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ComponentProps, ComponentType } from "react";
 
 import { SocialGitHub, Tenstorrent } from "@tenstorrent/vesper/icons";
 import { Typography } from "@tenstorrent/vesper/typography";
@@ -11,34 +12,8 @@ import { type getSidebarData } from "@/lib/filesystem/docs";
 import { convertKebabToTitleCase } from "@/lib/filesystem/utils";
 import { cn } from "@/lib/tailwind/cn";
 
-type ExternalLink = {
-  icon: ComponentType<ComponentProps<"svg">>;
-  text: string;
-  href: string;
-  ariaLabel?: string;
-};
-
 export function Sidebar({ data }: { data: ReturnType<typeof getSidebarData> }) {
   const pathname = usePathname();
-
-  const externalLinks: ExternalLink[] = [
-    {
-      text: "GitHub",
-      href: "https://github.com/tenstorrent-digital/vesper",
-      icon: SocialGitHub,
-    },
-    {
-      text: data.packageJson.version,
-      href: "https://www.npmjs.com/package/@tenstorrent/vesper",
-      icon: NPMIcon,
-      ariaLabel: `npm (version ${data.packageJson.version})`,
-    },
-    {
-      text: "Tenstorrent",
-      href: "https://tenstorrent.com",
-      icon: Tenstorrent,
-    },
-  ];
 
   return (
     <nav
@@ -65,37 +40,29 @@ export function Sidebar({ data }: { data: ReturnType<typeof getSidebarData> }) {
             </Typography>
           )}
           {pages.map(({ href, title }) => (
-            <Typography
-              as={Link}
-              href={href}
-              data-active={pathname === href || undefined}
-              aria-current={pathname === href ? "page" : undefined}
-              key={href}
-              className="p-vesper-2 rounded-vesper-2 hover:bg-vesper-background-tertiary data-active:bg-vesper-background-tertiary"
-              variant="label-md-bold"
-            >
+            <SidebarLink key={href} href={href} active={pathname === href}>
               {title ?? convertKebabToTitleCase(href.split("/").pop() ?? "")}
-            </Typography>
+            </SidebarLink>
           ))}
         </div>
       ))}
       <div className="flex flex-col gap-px">
-        {externalLinks.map(({ icon: Icon, href, text, ariaLabel }) => (
-          <Typography
-            variant="label-md-bold"
-            as={Link}
-            key={href}
-            href={href}
-            aria-label={ariaLabel}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex gap-vesper-1 items-center p-vesper-1 rounded-vesper-2 hover:bg-vesper-background-tertiary"
-          >
-            <Icon className="size-6" />
-            <span>{text}</span>
-          </Typography>
-        ))}
+        <SidebarLink href="https://github.com/tenstorrent-digital/vesper">
+          <SocialGitHub className="size-5" />
+          GitHub
+        </SidebarLink>
+        <SidebarLink
+          href="https://www.npmjs.com/package/@tenstorrent/vesper"
+          ariaLabel={`npm (version ${data.packageJson.version})`}
+        >
+          <NPMIcon className="size-5" />
+          {data.packageJson.version}
+        </SidebarLink>
       </div>
+      <SidebarLink href="https://tenstorrent.com">
+        <Tenstorrent className="size-4.5" />
+        Tenstorrent
+      </SidebarLink>
       <Typography
         className="mt-vesper-8 p-vesper-2 rounded-vesper-2 hover:bg-vesper-background-tertiary block md:hidden"
         as="a"
@@ -125,5 +92,36 @@ function NPMIcon(props: ComponentProps<"svg">) {
         fill="currentColor"
       />
     </svg>
+  );
+}
+
+function SidebarLink({
+  children,
+  href,
+  ariaLabel,
+  active,
+}: {
+  children?: ReactNode;
+  href: string;
+  ariaLabel?: string;
+  active?: boolean;
+}) {
+  const isExternal = href.startsWith("http");
+
+  return (
+    <Typography
+      variant="label-md-bold"
+      as={Link}
+      key={href}
+      href={href}
+      target={isExternal ? "_blank" : undefined}
+      rel={isExternal ? "noopener noreferrer" : undefined}
+      aria-label={ariaLabel}
+      aria-current={active ? "page" : undefined}
+      data-active={active ? "" : undefined}
+      className="shrink-0 flex items-center px-vesper-2 h-vesper-8 rounded-vesper-2 hover:bg-vesper-background-tertiary data-active:bg-vesper-background-tertiary"
+    >
+      {children}
+    </Typography>
   );
 }
