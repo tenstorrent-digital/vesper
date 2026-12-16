@@ -99,7 +99,12 @@ export function Search({ records }: { records: SearchRecord[] }) {
       <Dialog.Portal>
         <Dialog.Backdrop
           className={cn(
-            "bg-vesper-scrim-contrast-base fixed inset-0 z-50",
+            "bg-vesper-scrim-contrast-base fixed inset-0 z-50 min-h-dvh",
+            // iOS 26+ Safari doesn't draw `fixed` elements under its toolbars,
+            // and tints its toolbars to match them (even after they're gone),
+            // so the backdrop is positioned against `body` instead (see
+            // `body` in `globals.css`)
+            "supports-[-webkit-touch-callout:none]:absolute",
             "duration-(--vesper-transition-duration-fast) transition-opacity",
             "data-ending-style:opacity-0 data-starting-style:opacity-0",
           )}
