@@ -90,7 +90,7 @@ See the setup guide for each editor for more details:
 
 - [Zed](.zed/readme.md) (requires the `oxc` and `tsgo` extensions)
 - [Helix](.helix/readme.md)
-- [VSCode](.vscode/readme.md) (requires the Oxc and TypeScript 7 extensions)
+- [VSCode](.vscode/settings.json) (requires the [Oxc](https://marketplace.visualstudio.com/items?itemName=oxc.oxc-vscode) and [TypeScript 7](https://marketplace.visualstudio.com/items?itemName=TypeScriptTeam.native-preview) extensions)
 
 ### Vale
 
