@@ -2,6 +2,7 @@
 
 import { Dialog } from "@base-ui/react/dialog";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { Search as SearchIcon } from "@tenstorrent/vesper/icons";
 import { Material } from "@tenstorrent/vesper/material";
@@ -24,10 +25,34 @@ import { fitToVisualViewport, preloadSearchRecordsQuietly } from "./utils";
  */
 export function Search({ records }: { records: SearchRecord[] }) {
   const [open, setOpen] = useState(false);
+  // changed to reset the panel (which is kept mounted) once it's closed
+  const [panelKey, setPanelKey] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const modifierKey = useModifierKeyLabel();
 
   const close = useCallback(() => setOpen(false), []);
+
+  const handleOpenChange = useCallback(
+    (nextOpen: boolean, { reason }: Dialog.Root.ChangeEventDetails) => {
+      if (!nextOpen || reason !== "trigger-press") {
+        setOpen(nextOpen);
+        return;
+      }
+
+      // mobile Safari only opens the on-screen keyboard for an input that's
+      // focused while it handles a tap, and `initialFocus` is focused a frame
+      // after the dialog opens - so the dialog is rendered open right away
+      // (its contents are kept mounted, so the input's already there), and
+      // the input is focused before the press is over
+      flushSync(() => setOpen(true));
+      inputRef.current?.focus();
+    },
+    [],
+  );
+
+  const resetPanelOnceClosed = useCallback((isOpen: boolean) => {
+    if (!isOpen) setPanelKey((key) => key + 1);
+  }, []);
 
   // the shortcuts work from anywhere on the page
   useEffect(() => {
@@ -71,7 +96,11 @@ export function Search({ records }: { records: SearchRecord[] }) {
   }, []);
 
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
+    <Dialog.Root
+      open={open}
+      onOpenChange={handleOpenChange}
+      onOpenChangeComplete={resetPanelOnceClosed}
+    >
       <Dialog.Trigger
         // (in case the user is about to search before the browser was idle)
         onPointerEnter={preloadSearchRecordsQuietly}
@@ -96,7 +125,8 @@ export function Search({ records }: { records: SearchRecord[] }) {
           </Kbd>
         )}
       </Dialog.Trigger>
-      <Dialog.Portal>
+      {/* (see `handleOpenChange`) */}
+      <Dialog.Portal keepMounted>
         <Dialog.Backdrop
           className={cn(
             "bg-vesper-scrim-contrast-base fixed inset-0 z-50 min-h-dvh",
@@ -111,8 +141,9 @@ export function Search({ records }: { records: SearchRecord[] }) {
         />
         <Dialog.Viewport
           // covers only the part of the page that's on screen, so the popup
-          // doesn't run under the on-screen keyboard
-          ref={fitToVisualViewport}
+          // doesn't run under the on-screen keyboard (only while it's open,
+          // since it's kept mounted)
+          ref={open ? fitToVisualViewport : undefined}
           className={cn(
             "p-vesper-4 fixed inset-x-0 z-50 flex items-start justify-center md:pt-[12vh]",
             "top-[var(--visual-viewport-top,0px)] h-[var(--visual-viewport-height,100dvh)]",
@@ -122,7 +153,9 @@ export function Search({ records }: { records: SearchRecord[] }) {
             render={<Material variant="modal" />}
             aria-label="Search documentation"
             // focus the input, even when opened by touch (which would
-            // otherwise focus the popup, to keep the keyboard closed)
+            // otherwise focus the popup, to keep the keyboard closed) - when
+            // opened by the trigger, it's already focused (see
+            // `handleOpenChange`)
             initialFocus={inputRef}
             className={cn(
               "rounded-vesper-3 flex w-full max-w-[40rem] flex-col overflow-hidden",
@@ -134,6 +167,8 @@ export function Search({ records }: { records: SearchRecord[] }) {
             )}
           >
             <SearchPanel
+              key={panelKey}
+              open={open}
               records={records}
               inputRef={inputRef}
               onNavigate={close}

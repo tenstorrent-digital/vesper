@@ -34,8 +34,9 @@ const SHORTCUTS = [
  * into its input (grouped by page)
  *
  * searches the records it's given (which only hold titles) until the records
- * with the full text are fetched
+ * with the full text are fetched (which waits until the dialog's open)
  *
+ * @param {boolean} props.open - whether the dialog it's in is open
  * @param {SearchRecord[]} props.records - the records to search before the
  * full text is loaded
  * @param {RefObject<HTMLInputElement | null>} props.inputRef - a ref to the
@@ -43,23 +44,31 @@ const SHORTCUTS = [
  * @param {() => void} props.onNavigate - called when a hit is opened
  */
 export function SearchPanel({
+  open,
   records,
   inputRef,
   onNavigate,
 }: {
+  open: boolean;
   records: SearchRecord[];
   inputRef: RefObject<HTMLInputElement | null>;
   onNavigate: () => void;
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const isSearching = query.trim().length > 0;
 
-  const fullRecords = useFullSearchRecords();
-  const index = getSearchIndex(fullRecords ?? records);
+  const fullRecords = useFullSearchRecords(open);
+  const searchedRecords = fullRecords ?? records;
 
+  // (the panel is kept mounted while the dialog's closed, so the index is only
+  // built once there's something to search)
   const hits = useMemo(
-    () => index.search(query, { limit: MAX_HITS }),
-    [index, query],
+    () =>
+      isSearching
+        ? getSearchIndex(searchedRecords).search(query, { limit: MAX_HITS })
+        : [],
+    [isSearching, searchedRecords, query],
   );
 
   const groups = useMemo(() => groupByPage(hits), [hits]);
@@ -72,8 +81,6 @@ export function SearchPanel({
     },
     [router],
   );
-
-  const isSearching = query.trim().length > 0;
 
   return (
     <Autocomplete.Root

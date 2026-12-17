@@ -11,11 +11,15 @@ import { preloadSearchRecords } from "./utils";
  *
  * `undefined` until then, or if they can't be fetched (in which case the
  * records sent along with the page, which only hold titles, are searched)
+ *
+ * @param enabled - whether to fetch the records (if they aren't already)
  */
-export const useFullSearchRecords = () => {
+export const useFullSearchRecords = (enabled: boolean) => {
   const [records, setRecords] = useState<SearchRecord[]>();
 
   useEffect(() => {
+    if (!enabled) return;
+
     let ignore = false;
 
     preloadSearchRecords()
@@ -29,7 +33,7 @@ export const useFullSearchRecords = () => {
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [enabled]);
 
   return records;
 };
