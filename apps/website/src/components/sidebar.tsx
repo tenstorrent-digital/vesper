@@ -21,7 +21,7 @@ type SidebarPage = ReturnType<
  * `href` they follow
  */
 const APP_PAGES: { after: string; page: SidebarPage }[] = [
-  { after: "/getting-started", page: { href: "/examples", title: "Examples" } },
+  { after: "/polymorphism", page: { href: "/examples", title: "Examples" } },
 ];
 
 const withAppPages = (pages: SidebarPage[]) =>
