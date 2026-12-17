@@ -23,6 +23,7 @@ export function Sidebar({ data }: { data: ReturnType<typeof getSidebarData> }) {
         "p-vesper-4 w-full overflow-auto md:h-(--below-nav-height) md:w-[12.5rem]",
         "scroll-mt-(--nav-scroll-margin) md:sticky md:top-(--nav-height)",
         "flex flex-col gap-vesper-4",
+        "outline-none focus-visible:shadow-vesper-focus-ring",
       )}
     >
       {data.items.map(({ name, title, pages }) => (

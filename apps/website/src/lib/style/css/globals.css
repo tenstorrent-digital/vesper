@@ -45,6 +45,11 @@ html {
 }
 
 body {
+  /*
+    iOS 26+ Safari: lets backdrops use `position: absolute` to cover the page
+    under the browser's toolbars, even once it's been scrolled
+  */
+  position: relative;
   background: var(--vesper-color-background-primary);
   color: var(--vesper-color-text-primary);
   &:where([inert], :has(dialog[open]:modal)) {

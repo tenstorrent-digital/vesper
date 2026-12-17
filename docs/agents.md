@@ -19,6 +19,7 @@ Every page of this documentation is also published as plain Markdown, so agents 
 1. Appending `.md` to any documentation route URL
 2. Going to `/llms.txt` for an overview of Vesper, its APIs, and other agent resources
 3. Going to `/llms-full.txt` for everything in one network call
+4. Searching with `/api/search?q=` for the sections that match a query
 
 > [!TIP]
 >
@@ -36,3 +37,18 @@ Two entry points cover the whole documentation set:
 ### Markdown for any page
 
 Append `.md` to any documentation URL to get the Markdown source of that page. These responses are served as plain text, so an agent can fetch and read them as they are. This works for every page listed in `llms.txt`, including this one.
+
+### Search
+
+To find the sections of the docs that match a query without reading every page, search them with [`/api/search`](https://vesper.tenstorrent.com/api/search?q=toast+duration). It searches the same text as the search on the site, and returns JSON:
+
+```
+GET https://vesper.tenstorrent.com/api/search?q=toast+duration&limit=5
+```
+
+| Parameter | Description                                               |
+| --------- | --------------------------------------------------------- |
+| `q`       | What to search for. **Required.**                         |
+| `limit`   | How many results to return, from 1 to 50. Defaults to 10. |
+
+The best match comes first. Each result has the section's `title`, its `breadcrumbs`, a short `excerpt` around the match, its `url`, and a `markdown` URL for the whole page it's on, so an agent can fetch the page once it knows which one it needs.

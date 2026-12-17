@@ -76,3 +76,15 @@ Each demo is extracted into a real module under `generated/demos/` by the `gener
 While `yarn dev` is running, editing or adding a demo rewrites its module as the document is recompiled.
 
 See also [`scripts/generate-demos.mts`](./scripts/generate-demos.mts) and [`src/lib/mdx/remark-tsx-demos.mts`](./src/lib/mdx/remark-tsx-demos.mts).
+
+### Search
+
+The search dialog in the nav (opened with <kbd>⌘K</kbd>, <kbd>Ctrl+K</kbd>, or <kbd>/</kbd>) searches the full text of the docs, in the browser. It's built from three parts:
+
+1. **Records.** Every doc is split into one record per section (each `##` and `###` heading, or fewer with `maxTocDepth`), holding the section's title, its page, and its prose as plain text, without code blocks. They're built on the server by [`src/lib/search/records.ts`](./src/lib/search/records.ts), and served at `/api/search/index.json`.
+2. **Engine.** [`src/lib/search/engine.ts`](./src/lib/search/engine.ts) indexes records with [MiniSearch](https://lucaong.github.io/minisearch/), and decides how they're ranked. It runs in both the browser and on the server, so the search dialog and `/api/search` return the same results.
+3. **Dialog.** [`src/components/search/`](./src/components/search/) is built with Base UI's `Dialog` and `Autocomplete`. The titles of every page and section are sent along with every page, so search works as soon as the dialog opens. The full text is fetched when the browser is idle (or when the user is about to search), and searched as soon as it arrives.
+
+Agents can search the same records with `/api/search?q=` (see [`src/app/api/search/route.ts`](./src/app/api/search/route.ts) and [`docs/agents.md`](../../docs/agents.md)).
+
+Records are plain data, so anything that can be turned into one can be searched alongside the docs: add a `SearchSource` in [`src/lib/search/types.ts`](./src/lib/search/types.ts), and include the new records in the index.
