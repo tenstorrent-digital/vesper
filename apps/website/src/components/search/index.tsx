@@ -13,7 +13,7 @@ import { cn } from "@/lib/tailwind/cn";
 
 import { useModifierKeyLabel } from "./hooks";
 import { SearchPanel } from "./search-panel";
-import { preloadSearchRecordsQuietly } from "./utils";
+import { fitToVisualViewport, preloadSearchRecordsQuietly } from "./utils";
 
 /**
  * searches the docs, in a dialog opened from the nav, or with ⌘K (Ctrl+K)
@@ -109,7 +109,15 @@ export function Search({ records }: { records: SearchRecord[] }) {
             "data-ending-style:opacity-0 data-starting-style:opacity-0",
           )}
         />
-        <Dialog.Viewport className="p-vesper-4 fixed inset-0 z-50 flex items-start justify-center md:pt-[12vh]">
+        <Dialog.Viewport
+          // covers only the part of the page that's on screen, so the popup
+          // doesn't run under the on-screen keyboard
+          ref={fitToVisualViewport}
+          className={cn(
+            "p-vesper-4 fixed inset-x-0 z-50 flex items-start justify-center md:pt-[12vh]",
+            "top-[var(--visual-viewport-top,0px)] h-[var(--visual-viewport-height,100dvh)]",
+          )}
+        >
           <Dialog.Popup
             render={<Material variant="modal" />}
             aria-label="Search documentation"
@@ -118,7 +126,8 @@ export function Search({ records }: { records: SearchRecord[] }) {
             initialFocus={inputRef}
             className={cn(
               "rounded-vesper-3 flex w-full max-w-[40rem] flex-col overflow-hidden",
-              "max-h-[calc(100dvh-2*var(--vesper-spacing-4))] md:max-h-[min(40rem,76vh)]",
+              // (`100%` is the height of the viewport, inside its padding)
+              "max-h-full md:max-h-[min(40rem,76vh,100%)]",
               "duration-(--vesper-transition-duration-fast) transition-[opacity,translate]",
               "data-ending-style:translate-y-vesper-2 data-ending-style:opacity-0",
               "data-starting-style:translate-y-vesper-2 data-starting-style:opacity-0",

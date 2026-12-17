@@ -115,3 +115,43 @@ export const isPlainClick = (event: MouseEvent) =>
   !event.ctrlKey &&
   !event.shiftKey &&
   !event.altKey;
+
+/**
+ * a ref callback that sets CSS variables on an element to the top and height
+ * of the visual viewport (the part of the page that's on screen), for `fixed`
+ * elements that need to fit inside it (see the example)
+ *
+ * (mobile browsers make room for the on-screen keyboard in the visual viewport
+ * only, and `fixed` elements are otherwise sized to the layout viewport)
+ *
+ * @example
+ * <div
+ *   ref={fitToVisualViewport}
+ *   className="fixed top-[var(--visual-viewport-top,0px)] h-[var(--visual-viewport-height,100dvh)]"
+ * />
+ */
+export const fitToVisualViewport = (element: HTMLElement | null) => {
+  const viewport = window.visualViewport;
+  if (!element || !viewport) return;
+
+  const update = () => {
+    element.style.setProperty(
+      "--visual-viewport-top",
+      `${viewport.offsetTop}px`,
+    );
+    element.style.setProperty(
+      "--visual-viewport-height",
+      `${viewport.height}px`,
+    );
+  };
+
+  update();
+  viewport.addEventListener("resize", update);
+  // (as well as shrinking it, the keyboard can scroll the visual viewport)
+  viewport.addEventListener("scroll", update);
+
+  return () => {
+    viewport.removeEventListener("resize", update);
+    viewport.removeEventListener("scroll", update);
+  };
+};
