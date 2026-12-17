@@ -56,9 +56,9 @@
     "@vvago/vale": "^3.22.0",
     "inquirer": "^9.3.7",
     "inquirer-autocomplete-prompt": "^3.0.1",
-    "oxfmt": "^0.67.0",
-    "oxlint": "^1.82.0",
-    "oxlint-tsgolint": "^7.0.2001",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "tsrs": "^7.1.0-rc.5",
     "turbo": "^2.9.14"
   },
   "engines": {

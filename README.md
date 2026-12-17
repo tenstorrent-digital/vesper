@@ -84,13 +84,13 @@ For configurations, please see:
 
 #### Editor Support
 
-We have editor support for using `oxlint` and `oxfmt` for your editor's LSP, lint, and format tools.
+We have editor support for using `oxlint` and `oxfmt` for your editor's LSP, lint, and format tools, and [`tsrs`](https://oxc.rs/docs/guide/usage/typechecker.html) for TypeScript language features.
 
-See individual editor settings for more details:
+See the setup guide for each editor for more details:
 
-- [Zed](.zed/settings.json) (requires [extension](https://github.com/oxc-project/oxc-zed))
-- [Helix](.helix/languages.toml)
-- [VSCode](.vscode/settings.json) (requires [extension](https://marketplace.visualstudio.com/items?itemName=oxc.oxc-vscode))
+- [Zed](.zed/readme.md) (requires the `oxc` and `tsgo` extensions)
+- [Helix](.helix/readme.md)
+- [VSCode](.vscode/readme.md) (requires the Oxc and TypeScript 7 extensions)
 
 ### Vale
 

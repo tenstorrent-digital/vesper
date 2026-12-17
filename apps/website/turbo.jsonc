@@ -8,7 +8,7 @@
      *
      * every task that compiles or type checks a document depends on it,
      * because the modules `src/lib/mdx/remark-tsx-demos.mts` imports into a
-     * document have to exist before next (or `tsc`) reads it
+     * document have to exist before next (or `tsrs`) reads it
      */
     "generate:demos": {
       "inputs": [
@@ -53,7 +53,7 @@
       "passThroughEnv": ["VERCEL_*"]
     },
 
-    // `tsc` compiles `generated/**` along with the rest of the app
+    // `tsrs` compiles `generated/**` along with the rest of the app
     //
     // note: `lint` doesn't depend on `generate:demos` like this does, because
     // `generated/**` is gitignored and oxlint always skips gitignored files
