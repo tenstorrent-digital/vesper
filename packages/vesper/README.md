@@ -22,7 +22,6 @@ npm install --save-peer react@^19.0.0 react-dom@^19.0.0
 
 ```tsx
 import "@tenstorrent/vesper/styles.css";
-
 import { Button, Typography } from "@tenstorrent/vesper";
 
 export default function App() {

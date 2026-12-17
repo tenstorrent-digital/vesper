@@ -132,7 +132,7 @@ export const isPlainClick = (event: MouseEvent) =>
  */
 export const fitToVisualViewport = (element: HTMLElement | null) => {
   const viewport = window.visualViewport;
-  if (!element || !viewport) return;
+  if (!element || !viewport) return undefined;
 
   const update = () => {
     element.style.setProperty(

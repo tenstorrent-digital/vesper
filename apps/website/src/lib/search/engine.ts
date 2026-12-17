@@ -13,12 +13,7 @@
 
 import MiniSearch, { type SearchOptions } from "minisearch";
 
-import type {
-  SearchField,
-  SearchHit,
-  SearchIndex,
-  SearchRecord,
-} from "./types";
+import type { SearchField, SearchIndex, SearchRecord } from "./types";
 
 /** where the search records are served from, as JSON (`SearchRecord[]`) */
 export const SEARCH_INDEX_PATH = "/api/search/index.json";

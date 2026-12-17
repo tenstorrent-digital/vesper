@@ -18,7 +18,7 @@ export const useFullSearchRecords = (enabled: boolean) => {
   const [records, setRecords] = useState<SearchRecord[]>();
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) return undefined;
 
     let ignore = false;
 
