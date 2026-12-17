@@ -1,10 +1,12 @@
+import { PRODUCTION_HOST } from "@/lib/production-url.mts";
+
 /**
  * base URL for the current environment
  *
  * resolves based on the deployment environment:
  * - development: http://localhost:3000
  * - preview: https://{branch-url}
- * - production: https://vesper-docs.vercel.app (for now)
+ * - production: https://vesper.tenstorrent.com (see `PRODUCTION_HOST`)
  */
 export const BASE_URL: string =
   // development
@@ -12,9 +14,9 @@ export const BASE_URL: string =
     ? "http://localhost:3000"
     : // preview
       process.env.VERCEL_ENV === "preview"
-      ? `https://${process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL || "vesper-docs.vercel.app"}`
+      ? `https://${process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL || PRODUCTION_HOST}`
       : // otherwise, use production
-        `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || "vesper-docs.vercel.app"}`;
+        `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || PRODUCTION_HOST}`;
 
 /**
  * port Storybook runs on in @tenstorrent/vesper in dev

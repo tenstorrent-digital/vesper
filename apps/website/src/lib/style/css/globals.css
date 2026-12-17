@@ -103,19 +103,23 @@ body {
 
   /*
     color token previews (eg. in the color token tables) sit inline next to
-    the value they preview, at the size of a `ColorChip` (2x the preview's
-    10px). `pixelated` scales them up without blurring the checkerboard
+    the value they preview, at the size of a `ColorChip` (20px). `pixelated`
+    scales them up without blurring the checkerboard, and 20px is twice the
+    preview's 10px: any size that isn't a whole multiple of 10px draws uneven
+    checkerboard cells
 
     the previews are plain `<img>`s in the docs, so that they also show up in
-    the markdown served for each doc
+    the markdown served for each doc (and on github). docs point them at the
+    production site, and `remark-site-images` makes them relative on the site
 
     @see [`/api/token-color`](apps/website/src/app/api/token-color/route.ts)
+    @see [`remark-site-images`](apps/website/src/lib/mdx/remark-site-images.mts)
   */
   img[src*="/api/token-color"] {
     display: inline-block;
     vertical-align: middle;
-    width: var(--vesper-spacing-4);
-    height: var(--vesper-spacing-4);
+    width: var(--vesper-spacing-5);
+    height: var(--vesper-spacing-5);
     image-rendering: pixelated;
     outline: var(--vesper-outline-width-base) solid
       var(--vesper-color-border-primary);

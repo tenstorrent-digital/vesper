@@ -96,6 +96,20 @@ Links resolve to other documents by relative path, so the path resolves on GitHu
 | `[Icon Button](./icon-button.mdx)`          | `/components/icon-button` |
 | `[Getting Started](../getting-started.mdx)` | `/getting-started`        |
 
+## Images from the docs site
+
+Images that the docs site serves itself, like the color token previews from `/api/token-color`, use absolute URLs to the production site. A root-relative URL (`/api/...`) would load from `github.com` when a document is viewed on GitHub.
+
+When the site is built, these URLs are rewritten to root-relative URLs, so every deployment (including local development) serves its own images:
+
+| In `docs/` | On `@apps/website` |
+| --- | --- |
+| `<img src="https://vesper.tenstorrent.com/api/token-color?token=stone-0&theme=light" />` | `<img src="/api/token-color?token=stone-0&theme=light" />` |
+
+This only applies to `<img>` elements. Markdown images (`![alt](src)`) keep their URL.
+
+Add `loading="lazy"` to images below the top of a page (like the color token previews), so they load as they're scrolled to. GitHub removes the attribute, so it doesn't change how a document renders there.
+
 ## Callouts
 
 A blockquote renders as an [`Admonition`](./components/admonition.mdx). GitHub's alert syntax sets its variant, so a callout renders as a callout in both places:
