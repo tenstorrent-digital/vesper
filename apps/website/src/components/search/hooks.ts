@@ -48,6 +48,6 @@ const subscribeToNothing = () => () => {};
 export const useModifierKeyLabel = () =>
   useSyncExternalStore(
     subscribeToNothing,
-    () => (/mac|iphone|ipad/i.test(navigator.userAgent) ? "⌘" : "Ctrl "),
+    () => (/mac|iphone|ipad/i.test(navigator.userAgent) ? "⌘" : "^"),
     () => null,
   );
