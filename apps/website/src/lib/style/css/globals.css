@@ -101,6 +101,27 @@ body {
     line-height: var(--vesper-leading-normal);
   }
 
+  /*
+    color token previews (eg. in the color token tables) sit inline next to
+    the value they preview, at the size of a `ColorChip` (2x the preview's
+    10px). `pixelated` scales them up without blurring the checkerboard
+
+    the previews are plain `<img>`s in the docs, so that they also show up in
+    the markdown served for each doc
+
+    @see [`/api/token-color`](apps/website/src/app/api/token-color/route.ts)
+  */
+  img[src*="/api/token-color"] {
+    display: inline-block;
+    vertical-align: middle;
+    width: var(--vesper-spacing-4);
+    height: var(--vesper-spacing-4);
+    image-rendering: pixelated;
+    outline: var(--vesper-outline-width-base) solid
+      var(--vesper-color-border-primary);
+    border-radius: var(--vesper-radius-half);
+  }
+
   ul,
   ol {
     max-width: var(--content-width);
