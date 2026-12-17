@@ -29,6 +29,10 @@ const nextConfig: NextConfig = {
     },
   },
 
+  agentRules: false,
+
+  poweredByHeader: false,
+
   experimental: {
     /**
      * since we import components from `@tenstorrent/vesper` with turbo, and
