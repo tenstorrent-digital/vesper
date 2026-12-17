@@ -100,6 +100,7 @@ export function SearchPanel({
         <Typography
           as={Autocomplete.Input}
           ref={inputRef}
+          type="search"
           variant="copy-sm"
           placeholder="Search documentation"
           aria-label="Search documentation"
