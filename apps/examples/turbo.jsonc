@@ -1,0 +1,26 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    // `next build` exports every example as static files to `out/`
+    //
+    // its script clears `NEXT_ADAPTER_PATH`, which vercel sets to apply its
+    // next.js adapter during builds: the export is served from the docs site's
+    // `public/`, not deployed by vercel itself, and the adapter moves its
+    // chunks to `_next/static/immutable/`, a folder vercel reserves for its own
+    // build output (the deployment fails if it finds one in `public/`)
+    "build": {
+      "outputs": ["$TURBO_EXTENDS$", "out/**"]
+    },
+
+    // copies the export into the docs site, which serves it at `/examples`
+    // (see `scripts/copy-static.mjs`)
+    "build:static": {
+      "dependsOn": ["build"],
+      "outputs": [
+        "$TURBO_ROOT$/apps/website/public/examples/**",
+        "$TURBO_ROOT$/apps/website/public/examples-static/**"
+      ]
+    }
+  }
+}

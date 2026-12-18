@@ -1,0 +1,33 @@
+{
+  "name": "examples",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Example apps built with Vesper, exported as static files that the docs site serves at /examples",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3001",
+    "build": "NEXT_ADAPTER_PATH= next build",
+    "build:static": "node scripts/copy-static.mjs",
+    "clean": "npx --yes rimraf .next out",
+    "lint": "next typegen && oxlint .",
+    "lint:fix": "next typegen && oxlint --fix .",
+    "check-types": "next typegen && tsc --noEmit --incremental false"
+  },
+  "dependencies": {
+    "@tenstorrent/vesper": "^0.5.3",
+    "next": "^16.4.6",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.0",
+    "@types/node": "20.17.7",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "oxlint": "^1.82.0",
+    "oxlint-tsgolint": "^7.0.2001",
+    "postcss": "^8.5.15",
+    "tailwindcss": "^4.3.0",
+    "typescript": "^7.0.2"
+  }
+}

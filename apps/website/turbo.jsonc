@@ -26,7 +26,9 @@
       "dependsOn": [
         "^build",
         "generate:demos",
-        "@tenstorrent/vesper#build:storybook"
+        "@tenstorrent/vesper#build:storybook",
+        // the examples' static export, served at `/examples/*` from `public/`
+        "examples#build:static"
       ],
       "inputs": [
         "$TURBO_DEFAULT$",
@@ -80,8 +82,17 @@
        *
        * storybook on localhost:5173, proxied at `/storybook`
        * in dev by `apps/website/src/proxy.ts`
+       *
+       * (3) `examples#dev`
+       *
+       * the examples' dev server on localhost:3001, served at
+       * `/examples/*` in dev by the rewrites in `apps/website/next.config.ts`
        */
-      "with": ["@tenstorrent/vesper#watch", "@tenstorrent/vesper#dev"],
+      "with": [
+        "@tenstorrent/vesper#watch",
+        "@tenstorrent/vesper#dev",
+        "examples#dev"
+      ],
       "cache": false,
       "persistent": true
     }

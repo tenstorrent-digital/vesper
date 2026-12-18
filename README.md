@@ -24,7 +24,8 @@ yarn install
 yarn dev            # run the docs and the vesper package in dev mode
 yarn dev:vesper     # Storybook for the component library (http://localhost:5173)
 yarn dev:website    # documentation website (http://localhost:3000)
-                    #   (note: builds @packages/vesper)
+                    #   (note: builds @packages/vesper, and serves the examples at /examples)
+yarn dev:examples   # the example apps on their own (http://localhost:3001/examples/sprout)
 ```
 
 ## Building apps/packages
@@ -34,6 +35,7 @@ yarn build            # build all apps and packages
 yarn build:vesper     # build the component library only
 yarn build:website    # build the documentation website only
 yarn build:storybook  # build Storybook into apps/website/public/storybook
+yarn build:examples   # build the examples into apps/website/public/examples
 ```
 
 You usually don't need to build anything yourself locally.

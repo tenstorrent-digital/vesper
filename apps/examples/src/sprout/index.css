@@ -1,0 +1,320 @@
+@import "tailwindcss" source(none);
+@import "@tenstorrent/vesper/tailwind.css";
+
+@source "./";
+@source "../shared/";
+
+/*
+ * Vesper page foundation, from the vesper-design skill (assets/base.css).
+ * Vesper styles its components and leaves html and body to the app.
+ */
+@layer base {
+  :root {
+    color-scheme: light dark;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  :root[data-vesper-theme="light"] {
+    color-scheme: light;
+  }
+  :root[data-vesper-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  html {
+    font-family: var(--vesper-font-sans);
+    line-height: var(--vesper-leading-normal);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    background: var(--vesper-color-background-primary);
+    color: var(--vesper-color-text-primary);
+  }
+
+  b,
+  strong {
+    font-weight: 500;
+  }
+
+  ::selection {
+    background: var(--vesper-color-border-focus);
+    color: var(--vesper-color-text-primary);
+  }
+
+  #root {
+    isolation: isolate;
+  }
+  [data-base-ui-portal] > * {
+    z-index: 40;
+  }
+}
+
+/* Sprout */
+
+@layer components {
+  /* the categorical care colors (sky for water, purple for feed and pink for repot) */
+  :root {
+    --sprout-water: var(--vesper-color-sky-500);
+    --sprout-water-soft: var(--vesper-color-sky-300);
+    --sprout-water-fill: var(--vesper-color-sky-200);
+    --sprout-water-tint: var(--vesper-color-sky-100);
+    --sprout-feed: var(--vesper-color-purple-500);
+    --sprout-repot: var(--vesper-color-pink-500);
+    --sprout-tabbar-height: 4rem;
+  }
+
+  /* in dark mode the soft water steps get brighter, so water never sinks into the background */
+  :root[data-vesper-theme="dark"] {
+    --sprout-water-fill: var(--vesper-color-sky-400);
+    --sprout-water-soft: var(--vesper-color-sky-400);
+    --sprout-feed: var(--vesper-color-purple-600);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-vesper-theme="light"]) {
+      --sprout-water-fill: var(--vesper-color-sky-400);
+      --sprout-water-soft: var(--vesper-color-sky-400);
+      --sprout-feed: var(--vesper-color-purple-600);
+    }
+  }
+
+  /* hover only where there's a hover, so touch doesn't get stuck states */
+  @media (hover: hover) and (pointer: fine) {
+    .sprout-hover:hover {
+      background: var(--vesper-color-state-neutral-hover);
+    }
+  }
+
+  .sprout-focus:focus-visible {
+    outline: none;
+    box-shadow: var(--vesper-shadow-focus-ring);
+  }
+
+  /* rows whose name link covers the whole row show the focus ring on the row */
+  .sprout-row:has(a:focus-visible) {
+    box-shadow: var(--vesper-shadow-focus-ring);
+  }
+
+  /* repeated row menus recede until the row is hovered or focused, where there's a hover */
+  @media (hover: hover) and (pointer: fine) {
+    .sprout-reveal {
+      opacity: 0;
+      transition: opacity var(--vesper-transition-duration-fast) var(--ease-out);
+    }
+    .sprout-reveal-row:hover .sprout-reveal,
+    .sprout-reveal-row:focus-within .sprout-reveal,
+    .sprout-reveal[aria-expanded="true"],
+    .sprout-reveal:focus-visible {
+      opacity: 1;
+    }
+  }
+
+  /* a bigger touch target for small inline controls */
+  .sprout-hit::before {
+    content: "";
+    position: absolute;
+    inset: -0.5rem -0.75rem;
+  }
+  /* for a control under a row's name: grow down and sideways, never up into the name */
+  .sprout-hit-below::before {
+    content: "";
+    position: absolute;
+    inset: -0.5rem -0.75rem;
+  }
+  .sprout-hit-lg::before {
+    content: "";
+    position: absolute;
+    inset: -1rem -0.75rem;
+  }
+
+  .sprout-svg-focus:focus-visible {
+    outline: var(--vesper-outline-width-strong) solid
+      var(--vesper-color-border-focus);
+    outline-offset: 0;
+  }
+
+  /* press feedback for custom pressables */
+  .sprout-press {
+    transition: transform var(--vesper-transition-duration-fast) var(--ease-out);
+  }
+  .sprout-press:active {
+    transform: scale(0.97);
+  }
+
+  /*
+   * plant silhouettes
+   * Thirsty plants droop, more when late. Watering raises the soil first, then
+   * the plant straightens: under 900ms in all, and the duration tokens drop to
+   * 0s under reduced motion.
+   */
+  .sprout-foliage {
+    transform-box: view-box;
+    transform-origin: 16px 22px;
+    transition: transform calc(var(--vesper-transition-duration-default) * 1.4)
+      var(--ease-out) var(--vesper-transition-duration-default);
+  }
+  [data-pose="due"] .sprout-foliage {
+    transform: rotate(-11deg) scale(1.05, 0.84);
+  }
+  [data-pose="late"] .sprout-foliage {
+    transform: rotate(-16deg) scale(1.12, 0.68);
+  }
+  [data-pose="due"] .sprout-foliage,
+  [data-pose="late"] .sprout-foliage {
+    transition-delay: 0s;
+    transition-duration: var(--vesper-transition-duration-default);
+  }
+  .sprout-soil {
+    transform-box: view-box;
+    transform-origin: 16px 30px;
+    transition: transform var(--vesper-transition-duration-default)
+      var(--ease-out);
+  }
+  .sprout-waterline {
+    transform-box: view-box;
+    transition:
+      transform var(--vesper-transition-duration-default) var(--ease-out),
+      opacity var(--vesper-transition-duration-fast) var(--ease-out);
+  }
+
+  /* water meter: one segment per day, refills left to right */
+  .sprout-meter-cell {
+    transition: background-color var(--vesper-transition-duration-fast)
+      var(--ease-out);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sprout-meter-cell {
+      transition-delay: 0s !important;
+    }
+  }
+
+  /* round water button (the Things-style checkbox of this app) */
+  .sprout-water-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 9999px;
+    border: var(--vesper-border-width-base) solid
+      var(--vesper-color-border-primary);
+    background: var(--vesper-color-background-primary);
+    color: var(--vesper-color-icon-secondary);
+    cursor: pointer;
+    transition:
+      background-color var(--vesper-transition-duration-fast) var(--ease-out),
+      border-color var(--vesper-transition-duration-fast) var(--ease-out),
+      color var(--vesper-transition-duration-fast) var(--ease-out),
+      transform var(--vesper-transition-duration-fast) var(--ease-out);
+  }
+  .sprout-water-button:active {
+    transform: scale(0.94);
+  }
+  .sprout-water-button:focus-visible {
+    outline: none;
+    box-shadow: var(--vesper-shadow-focus-ring);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .sprout-water-button:hover {
+      background: var(--vesper-color-tint-neutral-200);
+      color: var(--vesper-color-icon-primary);
+    }
+  }
+  /* a ring shows the tap, where the finger is */
+  .sprout-water-button[data-just="true"]::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: 9999px;
+    border: var(--vesper-border-width-strong) solid var(--sprout-water);
+    pointer-events: none;
+    animation: sprout-ring var(--vesper-transition-duration-default)
+      var(--ease-out) forwards;
+  }
+  .sprout-water-button[data-kind="feed"][data-just="true"]::after {
+    border-color: var(--sprout-feed);
+  }
+
+  /* the feed button wears feed's color; done buttons step back to a quiet filled mark */
+  .sprout-water-button[data-kind="feed"] {
+    color: var(--sprout-feed);
+  }
+  .sprout-water-button:is([aria-pressed="true"], [data-pressed="true"]) {
+    border-color: var(--vesper-color-border-tertiary);
+    background: transparent;
+    color: var(--sprout-water);
+  }
+  .sprout-water-button[data-kind="feed"][aria-pressed="true"] {
+    color: var(--sprout-feed);
+  }
+
+  /* phones: bottom tab bar, and toasts above it */
+  .sprout-tabbar {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  @media (max-width: 1023px) {
+    .vesper-toasts-container {
+      bottom: calc(var(--sprout-tabbar-height) + env(safe-area-inset-bottom));
+    }
+    .sprout-has-actionbar .vesper-toasts-container {
+      bottom: calc(4.75rem + env(safe-area-inset-bottom));
+    }
+  }
+
+  /* a short Modal rises from the bottom on phones, under the thumb */
+  @media (max-width: 639px) {
+    .sheet-on-phone {
+      inset: auto 0 0;
+      margin: 0;
+      width: 100%;
+      max-width: 100%;
+    }
+    .sheet-on-phone > div {
+      width: 100% !important;
+      max-width: 100%;
+      border-bottom: 0;
+      border-radius: var(--vesper-radius-4) var(--vesper-radius-4) 0 0;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+  }
+
+  /* hatching for late days and dry spells */
+  .sprout-hatch-warning {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      var(--vesper-color-background-warning-base) 0 1.5px,
+      transparent 1.5px 4px
+    );
+  }
+
+  /* one-time entrance for the week strip marks */
+  @media (prefers-reduced-motion: no-preference) {
+    .sprout-rise {
+      animation: sprout-rise var(--vesper-transition-duration-slow)
+        var(--ease-out) backwards;
+    }
+  }
+  @keyframes sprout-ring {
+    from {
+      transform: scale(1);
+      opacity: 0.4;
+    }
+    to {
+      transform: scale(1.15);
+      opacity: 0;
+    }
+  }
+  @keyframes sprout-rise {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+}

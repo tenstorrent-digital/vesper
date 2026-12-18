@@ -1,0 +1,21 @@
+# dependencies
+/node_modules
+
+# next.js (written by `next dev`, `next build` and `next typegen`)
+/.next/
+next-env.d.ts
+
+# the static export from `next build`, copied into the docs site by `build:static`
+/out/
+
+# typescript
+*.tsbuildinfo
+
+# env files
+.env*
+
+# vercel
+.vercel
+
+# misc
+.DS_Store

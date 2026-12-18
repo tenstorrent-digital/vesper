@@ -7,7 +7,7 @@
 > Do not run these commands from this folder. Run everything from the **monorepo root** instead.
 
 ```bash
-yarn dev        # docs + storybook + the @tenstorrent/vesper watcher
+yarn dev        # docs + storybook + the examples + the @tenstorrent/vesper watcher
 ```
 
 | Service | URL |
@@ -15,12 +15,20 @@ yarn dev        # docs + storybook + the @tenstorrent/vesper watcher
 | Docs site | [localhost:3000](http://localhost:3000) |
 | Storybook | [localhost:5173](http://localhost:5173) |
 | Storybook (proxied in dev) | [localhost:3000/storybook](http://localhost:3000/storybook) |
+| Examples | [localhost:3000/examples](http://localhost:3000/examples) |
+| Examples dev server | [localhost:3001/examples/sprout](http://localhost:3001/examples/sprout) |
 
 ### Notes
 
 The docs app imports `@tenstorrent/vesper` from its **built output** (`packages/vesper/dist`), not its source. `yarn dev` therefore builds the package first, then keeps it in sync with the `@tenstorrent/vesper#watch` task, so edits under `packages/vesper/src` show up here automatically.
 
 Storybook runs with `--exact-port`, so a process already sitting on port 5173 fails the task instead of silently relocating and breaking the `/storybook` rewrite in [`src/proxy.ts`](./src/proxy.ts).
+
+### Examples
+
+The examples in [`apps/examples`](../examples) are a separate Next.js app that this site serves at `/examples/<name>`. This site's own [`/examples`](./src/app/examples/page.tsx) page lists them, from [`src/lib/examples.ts`](./src/lib/examples.ts), with the screenshots in [`public/images/examples`](./public/images/examples).
+
+This site's build depends on `examples#build:static`, which exports the examples as static files and copies them into `public/examples` and `public/examples-static` (both gitignored), the way `build:storybook` fills `public/storybook`. The rewrites in [`next.config.ts`](./next.config.ts) then send every path under an example to its page. In dev, they send `/examples/*` to the examples' dev server on [localhost:3001](http://localhost:3001) instead, which `yarn dev:website` starts. See [the examples' README](../examples/README.md#how-it-works) for more.
 
 ### Turbopack caching
 

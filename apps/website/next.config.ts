@@ -7,6 +7,15 @@ import { fileURLToPath } from "node:url";
 const appRoot = path.dirname(fileURLToPath(import.meta.url));
 const monorepoRoot = path.join(appRoot, "..", "..");
 
+/**
+ * the examples (`apps/examples`) dev server, which `yarn dev:website` starts
+ * too: in development, this site sends the examples' paths to it
+ *
+ * built, the examples are static files in `public/` instead (copied there by
+ * `examples#build:static`), and each example's paths are rewritten to its page
+ */
+const EXAMPLES_DEV_URL = "http://localhost:3001";
+
 const nextConfig: NextConfig = {
   /**
    * pin the workspace root so next's turbopack (not from the monorepo) can
@@ -61,13 +70,57 @@ const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
 
   async rewrites() {
-    return [
-      /**
-       * serves the source of a doc next to the page that renders it
-       * @see [`src/app/raw/[...doc]/route.ts`](apps/website/src/app/raw/[...doc]/route.ts)
-       */
-      { source: "/:doc+.md", destination: "/raw/:doc+" },
-    ];
+    /**
+     * serves each example at `/examples/<name>`, and the files under its asset
+     * prefix (the `/examples` page itself is this site's, in
+     * `src/app/examples/page.tsx`)
+     *
+     * must match `assetPrefix` in `apps/examples/next.config.ts`, and the
+     * paths in `apps/examples/src/shared/paths.ts`
+     */
+    const examples =
+      process.env.NODE_ENV === "development"
+        ? {
+            // before `public/`, so a static export left from a build can't
+            // stand in for the dev server
+            beforeFiles: [
+              {
+                source: "/examples/:path+",
+                destination: `${EXAMPLES_DEV_URL}/examples/:path+`,
+              },
+              {
+                source: "/examples-static/:path+",
+                destination: `${EXAMPLES_DEV_URL}/examples-static/:path+`,
+              },
+            ],
+            afterFiles: [],
+          }
+        : {
+            beforeFiles: [],
+            // after `public/`, so the export's own files (scripts, icons) are
+            // served as they are, and every other path under an example loads
+            // its page, where the example's router takes over
+            afterFiles: [
+              {
+                source: "/examples/:name/:path*",
+                destination: "/examples/:name.html",
+              },
+            ],
+          };
+
+    return {
+      beforeFiles: examples.beforeFiles,
+      afterFiles: [
+        ...examples.afterFiles,
+
+        /**
+         * serves the source of a doc next to the page that renders it
+         * @see [`src/app/raw/[...doc]/route.ts`](apps/website/src/app/raw/[...doc]/route.ts)
+         */
+        { source: "/:doc+.md", destination: "/raw/:doc+" },
+      ],
+      fallback: [],
+    };
   },
 
   async redirects() {
@@ -77,6 +130,17 @@ const nextConfig: NextConfig = {
        * @see [`src/app/raw/[...doc]/route.ts`](apps/website/src/app/raw/[...doc]/route.ts)
        */
       { source: "/raw/:doc+", destination: "/:doc+.md", permanent: false },
+
+      /**
+       * drops the trailing slash from the examples' paths, as next does for
+       * this site's own pages (this site skips that redirect)
+       */
+      { source: "/examples/", destination: "/examples", permanent: true },
+      {
+        source: "/examples/:path+/",
+        destination: "/examples/:path+",
+        permanent: true,
+      },
     ];
   },
 };

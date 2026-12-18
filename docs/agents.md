@@ -25,14 +25,57 @@ Every page of this documentation is also published as plain Markdown, so agents 
 >
 > You can also open the Markdown of any page with the **view as markdown** button below its title, and paste it into an agent chat directly.
 
+### Use the design skill
+
+The `@tenstorrent/vesper` package also includes an agent skill, `build-with-vesper`. It gives a coding agent the setup Vesper leaves to you, rules for designing with Vesper's components and tokens, and a routine for reviewing its own screenshots.
+
+#### Install the skill
+
+The [skills](https://skills.sh) CLI installs the skill for your coding agents. It needs Node.js 22.20 or later.
+
+In a project that depends on `@tenstorrent/vesper`, link the skill that matches your installed version. It updates when you update Vesper:
+
+```sh
+npx skills sync
+```
+
+To install it without the package, add it from Vesper's repository. Add `-g` to install it for every project on your machine:
+
+```sh
+npx skills add tenstorrent-digital/vesper --skill build-with-vesper
+```
+
+The skill reviews its work with a screenshot script, which needs Playwright and a browser in your app. Add `playwright` as a dev dependency with your package manager, then install Chromium:
+
+```sh
+npx playwright install chromium
+```
+
+If you already have Chrome, you can point `CHROME_PATH` at its binary instead of installing Chromium.
+
+#### Prompt your agent
+
+Most agents load the skill on their own when you ask them to build or review a UI with Vesper. You can also mention it in your prompt to make sure your agent uses it.
+
+The skill builds what you ask for and nothing more. Tell your agent who the UI is for and what they need to see first. Then say where the data comes from:
+
+```
+Use the build-with-vesper skill to build a status page for our on-call engineers.
+They check it on a laptop a few times a shift, and need to spot failing nodes
+before anything else. Get the data from the client in src/api/cluster.ts.
+It needs a node list with filters by state, and a detail view for each node.
+```
+
+With the skill, your agent first asks about anything your prompt leaves out. Then it builds the UI and critiques its screenshots in rounds. When it's done, it reports what it built, the assumptions it made, and any features it would suggest adding.
+
 ## For Agents
 
 ### Start here
 
-Two entry points cover the whole documentation set:
+Either of these entry points covers the whole documentation set:
 
 - [llms.txt](https://vesper.tenstorrent.com/llms.txt): an index of every page, linking to its Markdown source. Start here and fetch only the pages you need.
-- [llms-full.txt](https://vesper.tenstorrent.com/llms-full.txt): the full text of every page, inlined in a single response.
+- [llms-full.txt](https://vesper.tenstorrent.com/llms-full.txt): the full text of every page, inlined in one response.
 
 ### Markdown for any page
 
