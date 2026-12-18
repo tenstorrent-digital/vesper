@@ -120,6 +120,13 @@ const withMDX = createMDX({
       path.join(appRoot, "src/lib/mdx/remark-doc-links.mts"),
 
       /**
+       * rewrites `<img>`s that point at the production site (eg. the color
+       * token previews) to root-relative urls, which each deployment serves
+       * itself
+       */
+      path.join(appRoot, "src/lib/mdx/remark-site-images.mts"),
+
+      /**
        * adds support for github's alert syntax (`> [!NOTE]`, `> [!WARNING]`,
        * etc.), so a blockquote written as a callout renders as the matching
        * `Admonition` variant on the site and as a callout on GitHub
