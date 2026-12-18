@@ -1,6 +1,19 @@
 import { crc32, deflateSync } from "node:zlib";
 
-import { type RGBA, toByte } from "./rgba";
+/**
+ * the color of a pixel, in srgb, with channels from 0 to 1 (eg. a culori `rgb`
+ * color), where a missing `alpha` is opaque
+ */
+export interface PixelColor {
+  r: number;
+  g: number;
+  b: number;
+  alpha?: number;
+}
+
+/** converts a channel from 0 to 1 to a byte, clamping it to the range */
+const toByte = (channel: number) =>
+  Math.round(Math.min(Math.max(channel, 0), 1) * 255);
 
 /** every png file starts with these bytes */
 const PNG_SIGNATURE = Uint8Array.of(
@@ -44,12 +57,12 @@ const createChunk = (type: string, data: Uint8Array) => {
  * @param getPixel returns the color of the pixel at `x`, `y` (from the top left)
  *
  * @example
- * encodePng(10, 10, () => [5, 15, 14, 255]);
+ * encodePng(10, 10, () => ({ r: 0.02, g: 0.06, b: 0.05 }));
  */
 export const encodePng = (
   width: number,
   height: number,
-  getPixel: (x: number, y: number) => RGBA,
+  getPixel: (x: number, y: number) => PixelColor,
 ) => {
   // @see https://www.w3.org/TR/png-3/#11IHDR
   const header = Buffer.alloc(13);
@@ -68,7 +81,11 @@ export const encodePng = (
 
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      pixels.set(getPixel(x, y).map(toByte), y * rowLength + 1 + x * 4);
+      const { r, g, b, alpha = 1 } = getPixel(x, y);
+      pixels.set(
+        [toByte(r), toByte(g), toByte(b), toByte(alpha)],
+        y * rowLength + 1 + x * 4,
+      );
     }
   }
 

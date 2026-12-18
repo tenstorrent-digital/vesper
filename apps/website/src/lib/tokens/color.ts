@@ -1,8 +1,7 @@
+import { parse, type Rgb, toGamut } from "culori";
 import fs from "node:fs";
 import path from "node:path";
 import postcss from "postcss";
-
-import { clampChannel, type RGBA, TRANSPARENT } from "@/lib/image/rgba";
 
 /** the themes a color token can be resolved for */
 export const COLOR_THEMES = ["light", "dark"] as const;
@@ -239,81 +238,29 @@ export const resolveColorToken = (token: string, variant: ColorVariant) => {
   return resolveValue(value, declarations);
 };
 
-/** parses `#rgb`, `#rgba`, `#rrggbb` and `#rrggbbaa` */
-const parseHexColor = (value: string): RGBA | undefined => {
-  const hex = value.slice(1);
-  if (!/^[\da-f]+$/i.test(hex)) return undefined;
-
-  // expand the short forms, eg. `#abc` -> `#aabbcc`
-  const full =
-    hex.length === 3 || hex.length === 4 ? hex.replace(/./g, "$&$&") : hex;
-  if (full.length !== 6 && full.length !== 8) return undefined;
-
-  const channel = (index: number) =>
-    Number.parseInt(full.slice(index * 2, index * 2 + 2), 16);
-
-  return [
-    channel(0),
-    channel(1),
-    channel(2),
-    full.length === 8 ? channel(3) : 255,
-  ];
-};
+/**
+ * converts a color to srgb (the color space of the previews), and maps colors
+ * outside of it (eg. a wide gamut `oklch()` color) into it, with the gamut
+ * mapping from css color 4 (which reduces a color's chroma in oklch until it
+ * fits)
+ *
+ * (`oklch` is also the default, but `@types/culori` requires it)
+ */
+const toSrgb = toGamut("rgb", "oklch");
 
 /**
- * parses a number or a percentage, where 100% is `max`
+ * parses a css color, and converts it to srgb
  *
- * @returns the value scaled so that `max` is 255
+ * accepts the formats from css color 4, eg. hex colors, named colors,
+ * `transparent`, `rgb()`, `hsl()`, `oklch()` and `color()`
+ *
+ * @returns the color in srgb (with channels from 0 to 1), or `undefined` if
+ * the value isn't a color
+ *
+ * @example
+ * parseColor("rgba(7, 22, 20, 0.2)"); // { mode: "rgb", r: 0.027…, g: 0.086…, b: 0.078…, alpha: 0.2 }
  */
-const parseChannel = (value: string, max: number) => {
-  const number = Number.parseFloat(value);
-  if (!/^[\d.]+%?$/.test(value) || Number.isNaN(number)) return undefined;
-
-  return clampChannel(
-    value.endsWith("%") ? (number / 100) * 255 : (number / max) * 255,
-  );
-};
-
-/** parses `rgb()` and `rgba()`, with either comma or space separated channels */
-const parseRgbColor = (value: string): RGBA | undefined => {
-  const match = /^rgba?\(([^()]*)\)$/i.exec(value);
-  if (!match?.[1]) return undefined;
-
-  const [red, green, blue, alpha = "1", ...rest] = match[1]
-    .split(/[\s,/]+/)
-    .filter(Boolean);
-  if (!red || !green || !blue || rest.length > 0) return undefined;
-
-  const r = parseChannel(red, 255);
-  const g = parseChannel(green, 255);
-  const b = parseChannel(blue, 255);
-  const a = parseChannel(alpha, 1);
-  if (
-    r === undefined ||
-    g === undefined ||
-    b === undefined ||
-    a === undefined
-  ) {
-    return undefined;
-  }
-
-  return [r, g, b, a];
-};
-
-/**
- * parses a css color into its channels
- *
- * supports the formats the color tokens are written in: hex colors, `rgb()`,
- * `rgba()` and `transparent`
- *
- * @returns the color's channels, or `undefined` if the format isn't supported
- */
-export const parseColor = (value: string): RGBA | undefined => {
-  const color = value.trim().toLowerCase();
-
-  if (color === "transparent") return TRANSPARENT;
-  if (color.startsWith("#")) return parseHexColor(color);
-  if (color.startsWith("rgb")) return parseRgbColor(color);
-
-  return undefined;
+export const parseColor = (value: string): Rgb | undefined => {
+  const color = parse(value);
+  return color ? toSrgb(color) : undefined;
 };

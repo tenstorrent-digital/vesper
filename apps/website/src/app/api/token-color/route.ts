@@ -1,8 +1,9 @@
 import type { NextRequest } from "next/server";
 
+import { blend } from "culori";
+
 import { BASE_URL } from "@/lib/constants";
 import { encodePng } from "@/lib/image/png";
-import { compositeOver } from "@/lib/image/rgba";
 import {
   COLOR_CONTRASTS,
   COLOR_THEMES,
@@ -159,10 +160,12 @@ export function GET(request: NextRequest) {
     );
   }
 
-  const filledCellColor = compositeOver(checkerboardColor, surfaceColor);
+  // `blend` layers colors from the bottom up, like a browser paints them
+  const emptyCellPixel = blend([surfaceColor, color]);
+  const filledCellPixel = blend([surfaceColor, checkerboardColor, color]);
 
   const png = encodePng(PREVIEW_SIZE, PREVIEW_SIZE, (x, y) =>
-    compositeOver(color, isFilledCell(x, y) ? filledCellColor : surfaceColor),
+    isFilledCell(x, y) ? filledCellPixel : emptyCellPixel,
   );
 
   return new Response(new Uint8Array(png), {
