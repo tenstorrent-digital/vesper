@@ -104,7 +104,7 @@ When the site is built, these URLs are rewritten to root-relative URLs, so every
 
 | In `docs/` | On `@apps/website` |
 | --- | --- |
-| `<img src="https://vesper.tenstorrent.com/api/token-color?token=stone-0&theme=light" />` | `<img src="/api/token-color?token=stone-0&theme=light" />` |
+| `<img src="https://vesper.tenstorrent.com/api/token-color/standard/light/stone-0.png" />` | `<img src="/api/token-color/standard/light/stone-0.png" />` |
 
 This only applies to `<img>` elements. Markdown images (`![alt](src)`) keep their URL.
 

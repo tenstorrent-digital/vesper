@@ -8,12 +8,12 @@
  * which every deployment (including local development) serves itself
  *
  * eg.
- * - `<img src="https://vesper.tenstorrent.com/api/token-color?token=stone-0&theme=light" />`
- *   -> `<img src="/api/token-color?token=stone-0&theme=light" />`
+ * - `<img src="https://vesper.tenstorrent.com/api/token-color/standard/light/stone-0.png" />`
+ *   -> `<img src="/api/token-color/standard/light/stone-0.png" />`
  *
  * only `<img>` elements are rewritten: markdown images (`![alt](src)`) render
  * with `next/image` when their url is relative (see `src/mdx-components.tsx`),
- * which can't load urls with a query string
+ * which stretches them to the full width of the page
  *
  * @see [`PRODUCTION_URL`](apps/website/src/lib/production-url.mts)
  */
@@ -26,8 +26,8 @@ import { PRODUCTION_URL } from "../production-url.mts";
 
 /**
  * the root-relative url of an image on the production site, eg.
- * `https://vesper.tenstorrent.com/api/token-color?token=stone-0` ->
- * `/api/token-color?token=stone-0`
+ * `https://vesper.tenstorrent.com/api/token-color/standard/light/stone-0.png` ->
+ * `/api/token-color/standard/light/stone-0.png`
  *
  * @returns the relative url, or `undefined` for images hosted anywhere else
  */

@@ -112,7 +112,7 @@ body {
     the markdown served for each doc (and on github). docs point them at the
     production site, and `remark-site-images` makes them relative on the site
 
-    @see [`/api/token-color`](apps/website/src/app/api/token-color/route.ts)
+    @see [`/api/token-color`](apps/website/src/app/api/token-color/[contrast]/[variant]/[token]/route.ts)
     @see [`remark-site-images`](apps/website/src/lib/mdx/remark-site-images.mts)
   */
   img[src*="/api/token-color"] {

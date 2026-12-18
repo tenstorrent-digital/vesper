@@ -239,6 +239,22 @@ export const resolveColorToken = (token: string, variant: ColorVariant) => {
 };
 
 /**
+ * the names of every color token, without their prefix (see
+ * `COLOR_TOKEN_PREFIX`), eg. `background-primary`
+ */
+export const getColorTokenNames = () => {
+  const names = new Set<string>();
+
+  for (const declarations of getColorTokens().values()) {
+    for (const name of declarations.keys()) {
+      names.add(name.slice(COLOR_TOKEN_PREFIX.length));
+    }
+  }
+
+  return [...names];
+};
+
+/**
  * converts a color to srgb (the color space of the previews), and maps colors
  * outside of it (eg. a wide gamut `oklch()` color) into it, with the gamut
  * mapping from css color 4 (which reduces a color's chroma in oklch until it
