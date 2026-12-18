@@ -78,7 +78,7 @@ You can use the following commands from the repository root to validate your wor
 yarn quality:agent          # check everything: linting, formatting and types
 yarn lint --format agent    # check for linting problems only (oxlint, does not write)
 yarn format                 # check formatting only (oxfmt --check, does not write)
-yarn check-types            # check for type errors only (tsc --noEmit, per workspace)
+yarn check-types            # check for type errors only (tsrs --noEmit, per workspace)
 yarn vale [files/*|file.ts] # check prose with vale
 yarn vale:diff              # check prose with vale against `main`
 ```

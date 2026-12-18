@@ -29,7 +29,7 @@
     "check-types": {
       // NOT a transit node: `docs` resolves `@tenstorrent/vesper` subpaths to
       // declaration files under `dist`, so this is a real build-output
-      // dependency and `tsc` cannot run until vesper has been built
+      // dependency and `tsrs` cannot run until vesper has been built
       "dependsOn": ["^build"]
     },
     "check-types:ci": {

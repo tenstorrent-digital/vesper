@@ -17,6 +17,10 @@
   // oxlint discovers the nested `oxlint.config.mts` in each workspace on its
   // own, so it needs no equivalent of `eslint.workingDirectories`
 
+  // typescript
+  "js/ts.experimental.useTsgo": true,
+  "js/ts.tsdk.path": "./node_modules/tsrs/tsdk",
+
   // tailwind
   "tailwindCSS.experimental.classRegex": [
     ["clsx\\(([^)]*)\\)", "cn\\(([^)]*)\\)", "(?:'|\"|`)([^']*)(?:'|\"|`)"]

@@ -6,12 +6,31 @@
   // since we have oxlint and oxfmt in the monorepo
   // package.json, oxc-zed resolves the binaries
   // from node_modules
+  //
+  // for typescript support in zed you will need to
+  // download the "TypeScript Language Server" (`tsgo`)
+  // extension, which we point at the `tsrs` language
+  // server in node_modules (see `typescript-ls` below):
+  // https://github.com/zed-extensions/tsgo
 
   // keep this here so zed doesn't fall back to
   // using its built-in prettier
   "prettier": { "allowed": false },
 
   "lsp": {
+    // the `tsgo` extension's language server, run with the `tsrs` binary
+    // pinned in our lockfile instead of the `typescript` package the
+    // extension would download (zed resolves the relative `path` from the
+    // worktree root)
+    //
+    // `tsrs` is a rust port of the typescript 7 compiler and language server
+    // see: https://oxc.rs/docs/guide/usage/typechecker.html
+    "typescript-ls": {
+      "binary": {
+        "path": "node_modules/tsrs/bin/tsrs",
+        "arguments": ["--lsp", "--stdio"]
+      }
+    },
     "oxlint": {
       "initialization_options": {
         "settings": {
@@ -47,14 +66,17 @@
     // `language_servers` REPLACES zed's default list rather than extending it,
     // so the default entries have to be repeated verbatim:
     //   ["!typescript-language-server", "vtsls", "..."]
+    // `typescript-ls` (`tsrs`, see `lsp` above) takes the place of `vtsls`,
+    // since `typescript` 7 doesn't include the `tsserver` that `vtsls` runs
     // `!eslint` is ours: this repo migrated to oxlint and has no eslint config,
     // so zed's bundled eslint server only ever emits `eslint/noLibrary` errors.
     // `"..."` still pulls in oxlint, oxfmt and tailwindcss-language-server
     "TypeScript": {
       "language_servers": [
+        "typescript-ls",
+        "!vtsls",
         "!typescript-language-server",
         "!eslint",
-        "vtsls",
         "oxlint",
         "..."
       ],
@@ -65,9 +87,10 @@
     },
     "TSX": {
       "language_servers": [
+        "typescript-ls",
+        "!vtsls",
         "!typescript-language-server",
         "!eslint",
-        "vtsls",
         "oxlint",
         "..."
       ],
@@ -78,9 +101,10 @@
     },
     "JavaScript": {
       "language_servers": [
+        "typescript-ls",
+        "!vtsls",
         "!typescript-language-server",
         "!eslint",
-        "vtsls",
         "oxlint",
         "..."
       ],

@@ -1,6 +1,6 @@
 # project-local helix config
 #
-# both binaries are this project's pinned versions from node_modules, so the
+# all binaries are this project's pinned versions from node_modules, so the
 # editor and `yarn lint` / `yarn format` always agree
 #
 # note: the relative command paths assume helix is started from the repo root
@@ -14,13 +14,27 @@
 command = "node_modules/oxlint/bin/oxlint"
 args = ["--lsp"]
 
+# `tsrs` is a rust port of the typescript 7 compiler and language server, and
+# replaces `typescript-language-server` (`typescript` 7 doesn't include the
+# `tsserver` it runs)
+# see: https://oxc.rs/docs/guide/usage/typechecker.html
+#
+# note: `tsrs` only sends type errors when the editor asks for them (lsp "pull
+# diagnostics"), which helix doesn't support in a release yet (25.07.1 is the
+# latest) - builds from helix `master` since september 2025 do (see
+# helix-editor/helix#11315). with 25.07.1, hover, completion, go to definition
+# and rename still work, and `yarn check-types` reports type errors
+[language-server.tsrs]
+command = "node_modules/tsrs/bin/tsrs"
+args = ["--lsp", "--stdio"]
+
 # note: oxfmt is wired up per-language as a `formatter` rather than as a
 # language server, because an explicit `formatter` entry is the only way to
 # displace the global prettier formatters
 
 [[language]]
 name = "typescript"
-language-servers = ["typescript-language-server", "oxlint"]
+language-servers = ["tsrs", "oxlint"]
 formatter = { command = "node_modules/oxfmt/bin/oxfmt", args = [
   "--stdin-filepath",
   "%{buffer_name}",
@@ -29,7 +43,7 @@ auto-format = true
 
 [[language]]
 name = "tsx"
-language-servers = ["typescript-language-server", "oxlint"]
+language-servers = ["tsrs", "oxlint"]
 formatter = { command = "node_modules/oxfmt/bin/oxfmt", args = [
   "--stdin-filepath",
   "%{buffer_name}",
@@ -38,7 +52,7 @@ auto-format = true
 
 [[language]]
 name = "javascript"
-language-servers = ["typescript-language-server", "oxlint"]
+language-servers = ["tsrs", "oxlint"]
 formatter = { command = "node_modules/oxfmt/bin/oxfmt", args = [
   "--stdin-filepath",
   "%{buffer_name}",
@@ -47,7 +61,7 @@ auto-format = true
 
 [[language]]
 name = "jsx"
-language-servers = ["typescript-language-server", "oxlint"]
+language-servers = ["tsrs", "oxlint"]
 formatter = { command = "node_modules/oxfmt/bin/oxfmt", args = [
   "--stdin-filepath",
   "%{buffer_name}",
